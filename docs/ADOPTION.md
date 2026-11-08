@@ -507,3 +507,8 @@ BusinessLogExplorer、StructuredLogExplorer、ApiKeyManager 和 Chart 数据视�
 本轮仅增加 runtime 的 `/analytics` 子入口，不要求现有产品升级或启用。先决定产品独立资源/ID、正式域名、同意/撤回入口和静态事件目录；自部署默认关闭。已有路由在确认导航后调用 `page`，业务成功按结果调用，不能将默认控件点击全局上报。React StrictMode 重复 effect 使用同一 controller 与导航 key。GA 产品数据流关闭增强衡量与额外标签，避免绕过手动白名单；官网统计设置不是产品默认。
 
 按 [公开合同](PUBLIC_API.md#可选使用统计4248) 验证默认关闭、预览不采集、拒绝/撤回（含加载竞态）、重复导航、未知事件/敏感字段、标签失败、真实后台配置及请求。库模拟测试不等于真实消费项目或生产 GA 验收；不把测试访问当自然增长。
+
+
+### 表格行语义外观定向升级（4.2.51）
+
+仅实际需要行级业务提示的表格选择 `TABLE-TONE-001～002`：将事实投影到既有 `rowState(row).tone` 或 `TableRow.tone`，用 `default/success/warning/error`；业务资格、状态文字与操作授权仍由项目负责。已有 selected/expanded、rowKey、Controller、请求及分页接线保留。使用正式主题即可呈现，不改 tr 私有CSS、不复制皮肤、不以重挂表格或选中状态实现资格色。完整合同和示例见[行语义外观](COMPONENTS.md#行语义外观4251)。未使用行语义的页面无需增加状态或重跑本专项。

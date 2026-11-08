@@ -121,7 +121,7 @@ components:
 
 采用 Overview、Colors、Typography、Layout、Elevation & Depth、Shapes、Components、Do's and Don'ts 八段及可选 YAML token 前言组织。此组织方式不要求安装组件库、外部服务、特定设计工具或格式 CLI。
 
-规范版本：4.2.50。以4.2.1为基准仅维护一条版本线，后续所有改动均递增末位（4.2.17、4.2.18…），不再分发或回补旧版本兼容包；架构变化也不递增前两位。版本号不承诺语义兼容，公共语义变化必须记录实际影响与迁移要求。三个包与规范同步版本，以固定源码 SHA、sourceGeneration 和正式产物核对交付。采用项目记录规范版本和产品扩展，不必搬迁原技术实现。
+规范版本：4.2.51。以4.2.1为基准仅维护一条版本线，后续所有改动均递增末位（4.2.17、4.2.18…），不再分发或回补旧版本兼容包；架构变化也不递增前两位。版本号不承诺语义兼容，公共语义变化必须记录实际影响与迁移要求。三个包与规范同步版本，以固定源码 SHA、sourceGeneration 和正式产物核对交付。采用项目记录规范版本和产品扩展，不必搬迁原技术实现。
 
 ### React 唯一 UI 与运行时边界
 
@@ -699,6 +699,8 @@ Button 的 link 变体默认使用 action-primary 与透明底；hover及悬停�
     --table-row-background: var(--layer-raised);
     --table-row-stripe-background: color-mix(in oklab, var(--palette-shell) 25%, var(--palette-raised));
     --table-row-expanded-background: var(--interaction-hover);
+    --table-row-tone-hover-background: color-mix(in oklab, var(--interaction-hover) 30%, transparent);
+    --table-row-tone-selected-background: color-mix(in oklab, var(--interaction-selected) 40%, transparent);
     --data-table-column-resize-min: calc(var(--control-height-lg) + var(--table-cell-padding-inline) * 2);
     --data-table-column-resize-max: calc(var(--layout-field-min) * 8);
     --table-header-min-height: var(--control-height);
@@ -2485,6 +2487,12 @@ Calendar共享model独立管理查看月份与已选日期。公开month/onMonth
 ### DataTable 行交互扩展
 
 公开rowEvents在现有语义tr上分发当前记录与稳定键，不新增伪按钮/自动tabIndex、选择引擎、查询或提交owner。独立cell交互和已取消事件由共享边界隔离，busy/disabled抑制行快捷动作，保留既有单元与读取能力；鼠标快捷方式配正常Button/link键盘等价入口。状态/布局/分页及皮肤不变，完整合同见[数据表格](COMPONENTS.md#数据表格)。
+
+### 表格行语义外观（4.2.51）
+
+DataTable 的既有 `rowState(row)` 可同时投影 `tone: default | success | warning | error`、selected 与 expanded；基础 TableRow 使用同一 tone/状态类型。宿主只传业务事实，xui 不判定交易资格、权限、成功结果或可执行动作。省略 tone 与 default 等价；不以 selected 代替业务资格，不单凭颜色表达结果，相关状态须有可读文本。
+
+语义行使用既有 status-success / warning / error 的 soft 背景与 foreground 字色，独立于品牌配色。语义背景优先于条纹及展开背景；悬停用 interaction-hover 的30%透明覆盖，选中用 interaction-selected 的40%透明覆盖并沿用选中文字，语义底色仍可见。无 tone 行保持原条纹、悬停、选中与展开规则。固定单元格继承完整背景，横滚不透出后方文字；字体、行高、分隔线、焦点和滚动合同不变。刷新及disabled不改写资格颜色，也不由颜色解除busy/disabled的事件约束。仅投影变化，不重建rowKey/DOM、Controller或请求。
 
 ### 接入反馈的状态与输入扩展
 

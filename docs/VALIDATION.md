@@ -2,6 +2,18 @@
 
 > 证据可用性：本文件保留历次执行记录；标注“历史本地路径”的报告与截图未随 Git 提供，不是可点击或可由干净检出复核的证据。历史通过结论不等于本次复验；当前验证范围与限制见对应日期章节。仍有相对链接的文件继续由文档检查严格核验。
 
+## 表格行语义外观（4.2.51，2026-11-08）
+
+核对 main `c3b96465b8395f7b992fcb2e76cfea07591a932b` / 4.2.50 后确认缺口。复用既有 rowState 投影，React TableRow 新增可选 tone，DataTable 的 rowState 可返回同一 TableRowState；TableRowTone 支持 default/success/warning/error，类型从 /table、/data-table 和根入口导出。没有新增查询、交易资格、选择、分页或权限 owner；业务仍提供当前记录、状态文字及可执行动作。原 selected/expanded 回调兼容。
+
+行色使用现有 status-* soft/foreground；仅增加两个透明交互覆盖 Token，保留条纹/展开默认行、选中反馈、固定列不透底、busy/disabled事件约束。默认 Token 447→449，其他默认值不变。critical+floating CSS gzip 23346→23431 字节（增加85）；仅对应CSS门禁增加128字节至23488，其余预算不变。无新依赖、重挂组件或产品私有样式。
+
+build、typecheck、52 项定向 Node 测试（0失败/跳过）及三 tarball 独立消费者通过；117 个正式 ESM/CSS/types 入口、正负类型用例及 React/ReactDOM19.2.8、Base UI1.7.0 单实例检查通过。sourceGeneration：`1f9fa8ebb21fce2a1b1c38f2edb6e696a4c134123046758ddae8d8ede52cb7b5`。
+
+正式包 Chromium **51/51通过，0失败/跳过/重试**：包括15项tone专项及既有行事件/分隔线回归，覆盖light/dark/system、1280/390px、长中文、200%阅读缩放和真实Chrome200%缩放、强制颜色模式；四种行语义与hover/selected/expanded、刷新/失败/disabled、原节点/焦点/资源快照、翻页当前记录、语义Token覆盖、滚轮/固定列与真实按钮命中。六套公开配色在明暗下的选中态正文对比度均至少4.5:1。人工检查桌面浅/深、窄屏及缩放截图；示例新增状态列已设置明确宽度，避免桌面两字竖排。
+
+复现：`pnpm build`、`pnpm typecheck`、`node --test tests/{contract,docs,data-table,data-table-row-events,data-table-layout,data-table-sizing,table-actions}.test.mjs`、`pnpm test:consumer`；`pnpm exec playwright test tests/browser/data-table-tone.spec.mjs tests/browser/row-events.spec.mjs tests/browser/table-dividers.spec.mjs --workers=2 --retries=0`。正式归档 `validation/evidence/` 包含checks、对比度实测和截图。仅验证公共合成示例，未跑全仓套件、Firefox/WebKit、读屏器或Argus业务页/真实后端；本轮未修改/升级或部署消费项目。
+
 ## 表格滚动、固定操作列与少列铺满（4.2.50，2026-11-05）
 
 4.2.49 正式消费者复现：无界 document 长表随整页滚；API Key 表横滚 100px 时操作列也离开 100px；净宽 1166px 的两列表确认 220/120px 偏好后仅占 340px。4.2.50 在公共 TableContainer 和 DataTable 的 natural / workspace / document 统一表内滚动，表头整组固定；短表不填充空行，标准操作尾列固定，纯数据尾列不冻结。未改变分页、请求或列宽 Controller。

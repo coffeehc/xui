@@ -1127,10 +1127,23 @@ React 推荐组合：`<Dialog.Header closeButtonProps={{'aria-label':'关闭设�
 
 完整消费者：[React](../examples/data-table-react/app.tsx)，共用[合成只读模型](../examples/shared/data-table-model.ts)。它们只安装正式 tarball，不依赖 `packages/src` alias、私有 CSS、产品 DOM 或真实业务服务。默认示例使用自然高度；`?layout=workspace` / `?layout=document` 对比显式布局，`?unbounded` 检查无高度边界，`?local` 演示宿主本地分页，`?cursor` 演示不请求总数的服务端游标（`?cursor-total` 可同时带真实总数），`?no-search`、`?no-actions`、`?no-pagination`、`?fixed-page-size` 检查可选能力。本节不代表任何产品完成迁移。
 
+### 行语义外观（4.2.51）
+
+`DataTableProps<T>.rowState(row): TableRowState` 兼容新增 `tone?: TableRowTone`；类型从 `/data-table`、`/table` 和 React 根入口导出。`TableRowTone = 'default' | 'success' | 'warning' | 'error'`。`TableRow` 原语也支持 `tone`。省略和 default 保持原有外观，既有 selected/expanded 回调无需修改。
+
+```tsx
+<DataTable rows={contracts} columns={columns} rowKey={row => row.id}
+  rowState={row => ({tone: row.eligible ? 'success' : 'default'})} />
+```
+
+资格/结果由宿主按当前记录决定；列内保留“可操作/不可操作”等事实文字，不能只靠颜色或伪造 selected。tone 不改变请求、分页、rowKey、行事件、焦点和权限。资格更新直接重绘原行，不能通过重挂表格生效；busy/disabled 保留行色和原事件约束。
+
+语义背景与字色复用 status-* Token，优先于条纹/展开背景；悬停和选中叠加公共透明反馈，选中仍用 interaction-selected-foreground。固定列使用同一不透明行表面；自定义 cell 中 Button、Badge 等保留其自身语义颜色，不强行把危险动作变绿。行不自动增加 aria-selected、aria-live 或可点击角色。高对比模式允许系统颜色覆盖，文字仍须表达业务状态。完整合成示例 `/data-table-react/?row-tones&internal&size=50&column-mode=sized` 可切换首行外观；本例不接真实交易API。
+
 ### 责任与最小接口
 
 - 库提供表格整体、表体滚动、自然流底栏、列头/单元结构、筛选排列、状态反馈、键盘与默认视觉。宿主提供数据、列/行键、业务筛选、权限、排序/选择事实与业务动作。
-- `rowState(row)` 可提供 `selected/expanded` 事实。这里没有选择、排序、虚拟化或编辑状态引擎；展开明细、复杂合并单元格继续按已有 Table 原语组合，不伪装成已支持的 DataTable 特性。
+- `rowState(row)` 可提供 `selected/expanded/tone` 事实；tone 的公共合同见下方行语义外观。这里没有选择、排序、虚拟化或编辑状态引擎；展开明细、复杂合并单元格继续按已有 Table 原语组合，不伪装成已支持的 DataTable 特性。
 - 可选 rowEvents 提供 onClick/onDoubleClick/onContextMenu/onKeyDown，每个回调接收 `(row:T, context:DataTableRowContext, event)`。context 的 rowIndex 是当前可见页零基索引，rowKey 是稳定宿主键；数据更新/排序/分页后按当前记录发布。React 回调接收对应行的 synthetic event。
 - 行事件默认抑制 loading/refreshing/disabled、defaultPrevented、嵌套表格和 cell 内独立 button/link/input/label/select/textarea/summary、编辑区、对应交互 role。自定义动作容器可在宿主自身Node上声明公开 data-xui-row-action；open-shadow控件也过滤。不需要消费者 stopPropagation，也不修改原动作传播/浏览器默认行为。
 - 双击保留真实 DOM 顺序（两次 click、一回 dblclick）；不要同时绑定 click/dblclick 执行同一业务而要求库猜测去重。没有新查询/选择/提交 owner，不给 tr 自动 role=button/tabIndex 或自动 Enter 激活。键盘等价主动作放正常 cell Button/link；被动可聚焦 cell 的 onKeyDown 可显式处理并自行 preventDefault。刷新时独立只读 cell 仍可由宿主决定是否可用；新增行快捷动作在busy时不执行。

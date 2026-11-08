@@ -3,7 +3,7 @@ import {isDataTableRowEvent} from './data-table-row-events.js';
 import {observeDataTableLayout} from './data-table-layout.js';
 import * as React from 'react';
 import {validateDataTableKeys,type DataTableViewOptions,type DataTableColumnWidth,type DataTableRowContext,type DataTableColumnResizeOptions} from '@coffeehc/xui-runtime/data-table';
-import {Table,TableContainer,TableRow,TableCell,TableHeaderCell} from './table.js';
+import {Table,TableContainer,TableRow,TableCell,TableHeaderCell,type TableRowState} from './table.js';
 import {Toolbar} from './layout.js';
 import {Field,type FieldProps} from './forms.js';
 import {DataRegion,LoadingState} from './feedback.js';
@@ -12,6 +12,7 @@ import {useCollectionView,CollectionFooter} from './collection-view.js';
 import {OverflowTextInteraction} from './overflow-text-context.js';
 export type {DataTablePagination,DataTableCursorPagination,DataTableLabels,DataTableCount,DataTableStatus,DataTableLayout,DataTableViewOptions,DataTableColumnWidth,DataTableRowContext,DataTableColumnResizeOptions} from '@coffeehc/xui-runtime/data-table';
 export type {DataTableColumnSizingProps} from './data-table-sizing.js';
+export type {TableRowState,TableRowTone} from './table.js';
 export interface DataTableCellContext extends DataTableRowContext {}
 /** React row callbacks receive synthetic events with currentTarget equal to the semantic tr. */
 export interface DataTableRowEvents<T> {
@@ -34,7 +35,7 @@ export interface DataTableColumn<T> {
 }
 export interface DataTableProps<T> extends DataTableViewOptions {
   rows:readonly T[]; columns:readonly DataTableColumn<T>[]; rowKey:(row:T)=>string|number;
-  rowState?:(row:T)=>{selected?:boolean;expanded?:boolean};
+  rowState?:(row:T)=>TableRowState;
   /** Optional guarded row shortcuts; provide a normal cell Button/link for keyboard access. */
   rowEvents?:DataTableRowEvents<T>;
   /** Use this OR the existing pageToolbar slot, never duplicate controls in both. */
@@ -52,7 +53,7 @@ function stickyEdge<T>({id,sticky}:DataTableColumn<T>) {
   return sticky===false?undefined:sticky??(id==='actions'?'end':undefined);
 }
 /** One stable row surface lends existing actions to passive text reveal. */
-function DataRow<T>({row,columns,context,state,events}:{row:T;columns:readonly DataTableColumn<T>[];context:DataTableCellContext;state?:{selected?:boolean;expanded?:boolean};events:React.HTMLAttributes<HTMLTableRowElement>}){
+function DataRow<T>({row,columns,context,state,events}:{row:T;columns:readonly DataTableColumn<T>[];context:DataTableCellContext;state?:TableRowState;events:React.HTMLAttributes<HTMLTableRowElement>}){
   const interaction=React.useRef<HTMLTableRowElement>(null);
   return <OverflowTextInteraction.Provider value={interaction}><TableRow ref={interaction} {...state} {...events}>{columns.map(column=><TableCell key={column.id} sticky={stickyEdge(column)} className={column.cellClassName}>{column.cell(row,context)}</TableCell>)}</TableRow></OverflowTextInteraction.Provider>;
 }

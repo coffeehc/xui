@@ -437,6 +437,8 @@ Icon/color参数从1.2.0提供；固定1.1.3消费方须先升级正式包再验
 | TABLE-SCROLL-001 | 自然高度表体无纵向溢出 | 指针位于单元格时，上下滚轮交给既有页面/内容owner；viewport的header/侧栏不随正文移动；不依赖表格外空白或wheel补丁 | 实际wheel输入、表体及祖先scrollTop/clientHeight/scrollHeight、header/侧栏矩形 | [DataTable滚动](COMPONENTS.md#页面标题筛选与滚动) |
 | TABLE-SCROLL-002 | 真实有界表体、少/多/空行及尺寸变化 | 有纵向范围时表体滚动且首末边界保留；范围消失后不阻断祖先；数据/字号/视口更新保留DOM和焦点 | 滚轮前中后范围、节点身份、两种200%、键盘入口 | [DataTable滚动](COMPONENTS.md#页面标题筛选与滚动) |
 | TABLE-SCROLL-003 | 表格横向溢出及sticky列 | natural/workspace/document 各按实际使用验证：纵滚表头坐标不变；横滚只有数据移动，尾部操作持续可见可点，纯数据表不冻结末列；少列、调宽和隐藏列后铺满净宽，页脚可达 | 记录滚动前/中/末端 scrollLeft/Top、表头和操作单元格坐标、表宽与可视净宽；键盘和指针实际操作 | [DataTable列宽](COMPONENTS.md#页面标题筛选与滚动) |
+| TABLE-TONE-001 | 使用 rowState.tone / TableRow.tone | 业务事实决定语义，省略/default保持原外观；资格文字与颜色一致，不用selected冒充；动态变化保留rowKey/节点/分页/请求 | 当前记录、可见状态文字、更新前后节点和请求次数 | [行语义外观](COMPONENTS.md#行语义外观4251) |
+| TABLE-TONE-002 | 带tone的条纹/展开/选中/悬停、busy/disabled与固定列 | 四种tone在light/dark/system可读；选中反馈与语义底色同时保留；busy/disabled事件约束不变；横纵滚、焦点、窄屏及两种200%可达 | 状态组合、实际点击/键盘、表头/操作列坐标、截图与对比度 | [表格行语义](DESIGN.md#表格行语义外观4251) |
 
 ## API 接入公共底座
 

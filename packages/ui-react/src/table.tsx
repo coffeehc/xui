@@ -11,7 +11,10 @@ export function TableContainer({className,onFocus,...props}:React.ComponentProps
 export function TableCaption({className,...props}:React.ComponentProps<'caption'>){return <caption {...props} className={cx('xui-table-caption',className)}/>;}
 export function TableHead(props:React.ComponentProps<'thead'>){return <thead {...props}/>;}
 export function TableBody(props:React.ComponentProps<'tbody'>){return <tbody {...props}/>;}
-export function TableRow({className,selected,expanded,...props}:React.ComponentProps<'tr'> & {selected?:boolean;expanded?:boolean}){return <tr {...props} className={cx('xui-table-row',className)} data-selected={selected} data-expanded={expanded}/>;}
+export type TableRowTone='default'|'success'|'warning'|'error';
+/** Host-owned presentation facts. Tone never implies selection or permission. */
+export interface TableRowState {selected?:boolean;expanded?:boolean;tone?:TableRowTone}
+export function TableRow({className,selected,expanded,tone,...props}:React.ComponentProps<'tr'> & TableRowState){return <tr {...props} className={cx('xui-table-row',className)} data-selected={selected} data-expanded={expanded} data-tone={tone}/>;}
 export interface StickyCellProps {sticky?:'start'|'end';stickyOffset?:React.CSSProperties['insetInlineStart']}
 function stickyStyle(sticky:StickyCellProps['sticky'],offset:StickyCellProps['stickyOffset'],style:React.CSSProperties|undefined){return sticky&&offset!==undefined?{...style,[sticky==='start'?'insetInlineStart':'insetInlineEnd']:offset}:style;}
 export function TableHeaderCell({sticky,stickyOffset,style,...props}:React.ComponentProps<'th'>&StickyCellProps){return <th scope="col" {...props} data-sticky={sticky} style={stickyStyle(sticky,stickyOffset,style)}/>;}

@@ -90,3 +90,18 @@ const resizingViews=[<DataTable {...base} columnSizing={{}}/>,<DataTable {...bas
 const duplicateSizing=<DataTable {...base} columnSizing={{controller:sizing,defaultWidths:widths}}/>;
 // @ts-expect-error exact user widths are CSS pixel numbers, not CSS declarations
 const invalidSizing=<DataTable {...base} columnSizing={{widths:{name:'12rem'}}}/>;
+
+// Row semantics use one typed contract across the primitive, DataTable and root.
+import {TableRow,type TableRowState,type TableRowTone} from '@coffeehc/xui-react/table';
+import type {TableRowState as DataTableRowState,TableRowTone as DataTableRowTone} from '@coffeehc/xui-react/data-table';
+import type {TableRowState as RootRowState} from '@coffeehc/xui-react';
+const tone:TableRowTone='success',rowPresentation:RootRowState={tone,selected:true};
+const tablePresentation:DataTableRowState=rowPresentation;
+const defaultTone:DataTableRowTone='default';
+const tonedRows=<DataTable {...base} rowState={row=>({tone:row.id==='one'?tone:defaultTone,expanded:false})}/>;
+const primitiveRow=<TableRow {...tablePresentation}><td>Result</td></TableRow>;
+void tonedRows;void primitiveRow;
+// @ts-expect-error tone is a semantic value, not a CSS color
+const invalidTone:TableRowState={tone:'green'};
+// @ts-expect-error row projection has the same strict tone type
+const invalidRowPresentation=<DataTable {...base} rowState={()=>({tone:'danger'})}/>;

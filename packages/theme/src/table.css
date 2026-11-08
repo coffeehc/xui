@@ -17,6 +17,13 @@
   .xui-table-row[data-expanded='true'],.xui-table-expanded-row {background-color:var(--table-row-expanded-background);}
   .xui-table-row:hover {background-image:linear-gradient(var(--interaction-hover),var(--interaction-hover));}
   .xui-table-row[data-selected='true'] {background-image:linear-gradient(var(--interaction-selected),var(--interaction-selected));color:var(--interaction-selected-foreground);}
+  /* Domain tone remains visible beneath interaction feedback, including in
+     frozen cells that inherit the same opaque row surface. */
+  .xui-table-row[data-tone='success'] {background-color:var(--status-success-soft);color:var(--status-success-foreground);}
+  .xui-table-row[data-tone='warning'] {background-color:var(--status-warning-soft);color:var(--status-warning-foreground);}
+  .xui-table-row[data-tone='error'] {background-color:var(--status-error-soft);color:var(--status-error-foreground);}
+  .xui-table-row:where([data-tone='success'],[data-tone='warning'],[data-tone='error']):hover {background-image:linear-gradient(var(--table-row-tone-hover-background),var(--table-row-tone-hover-background));}
+  .xui-table-row:where([data-tone='success'],[data-tone='warning'],[data-tone='error'])[data-selected='true'] {background-image:linear-gradient(var(--table-row-tone-selected-background),var(--table-row-tone-selected-background));color:var(--interaction-selected-foreground);}
   .xui-table :is(th,td)[data-sticky] {position:sticky;z-index:var(--z-sticky);background:inherit;}
   .xui-table :is(th,td)[data-sticky='start'] {inset-inline-start:0;}
   .xui-table :is(th,td)[data-sticky='end'] {inset-inline-end:0;}

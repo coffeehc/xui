@@ -1340,3 +1340,8 @@ await analytics.setConsent('denied');
 ```
 
 官方依据：[手动页面浏览](https://developers.google.com/analytics/devguides/collection/ga4/views)、[Consent Mode](https://developers.google.com/tag-platform/security/guides/consent)、[关闭 Google Analytics](https://developers.google.com/tag-platform/security/guides/privacy)。本模块未配置任何真实产品，也不向生产统计发送测试数据。
+
+
+### 表格行语义外观（4.2.51）
+
+React `/table`、`/data-table` 与根入口正式导出 `TableRowTone`、`TableRowState`；`TableRow` 新增 `tone?: 'default'|'success'|'warning'|'error'`，`DataTableProps<T>.rowState` 在原 selected/expanded 对象中可选返回相同 tone。默认外观、回调形式和状态owner兼容；无新增 runtime UI/请求接口。公开主题新增 `table-row-tone-hover-background`、`table-row-tone-selected-background` 两个交互覆盖 Token，基础行色沿用 status-*。规则与例子见[行语义外观](COMPONENTS.md#行语义外观4251)，`style.css`、`critical.css`、`table.css` 均包含。

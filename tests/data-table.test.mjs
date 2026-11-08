@@ -140,3 +140,16 @@ test('React feedback lives beside the existing count and an omitted count/pagina
   const empty=render({pagination:undefined,labels:{count:()=>''}});assert.match(empty,/<footer class="xui-data-table-footer" hidden=""/);
   const feedback=render({pagination:undefined,labels:{count:()=>''},feedback:React.createElement('button',null,'Read details')});assert.match(feedback,/<footer class="xui-data-table-footer">/);assert.match(feedback,/Read details/);
 });
+
+test('row tone projects host records independently of selected/expanded and retained busy rows',()=>{
+  const facts=[{id:'ok',name:'Ready',tone:'success'},{id:'warn',name:'Check',tone:'warning'},{id:'bad',name:'Failed',tone:'error'},{id:'plain',name:'Plain',tone:'default'}];
+  for(const status of ['ready','refreshing','error']){
+    const markup=render({rows:facts,status,rowState:row=>({tone:row.tone,selected:row.id==='ok',expanded:row.id==='warn'})});
+    assert.equal((markup.match(/data-tone=/g)||[]).length,4);
+    assert.match(markup,/data-selected="true" data-expanded="false" data-tone="success"/);
+    assert.match(markup,/data-selected="false" data-expanded="true" data-tone="warning"/);
+    for(const tone of ['error','default'])assert.match(markup,new RegExp('data-tone="'+tone+'"'));
+    assert.doesNotMatch(markup,/tone="green"|role="button"/);
+  }
+  assert.doesNotMatch(render({}),/data-tone=/);
+});
