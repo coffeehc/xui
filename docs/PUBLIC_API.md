@@ -1345,3 +1345,10 @@ await analytics.setConsent('denied');
 ### 表格行语义外观（4.2.51）
 
 React `/table`、`/data-table` 与根入口正式导出 `TableRowTone`、`TableRowState`；`TableRow` 新增 `tone?: 'default'|'success'|'warning'|'error'`，`DataTableProps<T>.rowState` 在原 selected/expanded 对象中可选返回相同 tone。默认外观、回调形式和状态owner兼容；无新增 runtime UI/请求接口。公开主题新增 `table-row-tone-hover-background`、`table-row-tone-selected-background` 两个交互覆盖 Token，基础行色沿用 status-*。规则与例子见[行语义外观](COMPONENTS.md#行语义外观4251)，`style.css`、`critical.css`、`table.css` 均包含。
+
+
+## Live API Key presentation and date/time labels (4.2.52)
+
+`ApiKeyManagerController.updatePresentation(ApiKeyManagerPresentation)` and React `ApiKeyManager.presentation` update `labels`, permission labels/descriptions, expiry labels and an existing confirmation label. Option IDs must already exist; requirements, disabled flags, adapters, defaults and capabilities cannot be changed. Partial display updates merge into the current immutable presentation and identical updates do not emit. Existing list, action and built-in field errors follow the new labels; pure host validators reproject only existing custom field errors. In-flight operations resolve their error labels at completion. No request, controller replacement, dialog close, draft reset or secret read/copy is performed.
+
+`DateTimePickerLabels` adds optional `choose`, `previousMonth`, `nextMonth` and `clearDate` for the visible trigger and nested Calendar. Pass `locale` and all translated labels together; text does not change the wire value, calendar selection, open state or input node. Existing hosts keep their Chinese defaults.

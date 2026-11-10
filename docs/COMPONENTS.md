@@ -1919,3 +1919,10 @@ React `/language`及根入口公开`LanguageSelect` / `LanguageSelectProps`。�
 LoginViewBinding可选i18n借用同一公开服务，React默认及注入Controller模式都会在绑定时接线。语言/资源更新仅投影标题、字段、显隐、必填错误、忙态、认证/交接反馈；不重建AuthClient/Controller/form/input，不重置草稿/选择/焦点，不调用login/refresh/session/logout，不重放在途写入或改变密码清理。关闭语言浮层回到同一触发器；真实退出才释放语言订阅，服务由其owner销毁。宿主需要自定义翻译时更新现有config/资源，禁止key=locale重挂页面。
 
 正式演示：`/login-react/?i18n`，`&injected`对比注入Controller，`&storageKey=project.locale`演示指定存储key；统一demo的“用户登录”已开启相同示例能力。全部请求仍为原合成mock，实际产品与现有宿主语言owner的同步须独立验收。
+
+
+### Live language presentation (4.2.52)
+
+Keep `ApiKeyManager` and its controller mounted and pass live `presentation`, `locale` and `tableLabels`. Runtime `updatePresentation` owns immutable text snapshots and reprojects current feedback without IO. Permission/expiry entries contain existing IDs and display text only. Host validation callbacks must be pure; they may be called to translate an already-visible custom field error.
+
+For `DateTimePicker`, translate `labels.choose`, `previousMonth`, `nextMonth` and `clearDate` as well as the existing popup labels. `locale` controls month/day formatting. Updating labels preserves the current input and open nested picker.

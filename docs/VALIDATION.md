@@ -1994,3 +1994,8 @@ sourceGeneration：`e7ab9b6afdb4b9ff908e8ad1072dd59b0e566e2f62c58af14b79559a82ac
 - 最终 `pnpm test:consumer` 全通过：正式三包独立安装、全部公开ESM/CSS/声明/运行时导出、示例与所有体积门禁、单份React/ReactDOM/Base UI核验通过。chart JS 167728/172032 gzip bytes、chart CSS 23163/24576、foundation JS 148294/161792、critical CSS 23287/23360。最终sourceGeneration为 `1cc75b476fda5ea56c1b16a522d316a9d7f665ffc022e994df7733d67d593ea7`；没有放宽预算、减少功能或使用源码alias。
 - 新增Playwright隔离用例仅模拟Google脚本，不调用真实GA。云环境Chromium启动因 `socket() failed: Operation not permitted` 失败，用例未执行成功；浏览器行为、真实后台增强衡量关闭和请求级采集仍需消费环境验收。未取消安全沙箱或绕过限制。
 - 未运行CI、未运行无关watch/cold-start及完整浏览器套件，不以定向结果宣称完整verify通过。GA后台关闭增强衡量、独立产品ID、同意UI/持久化/跨标签同步、业务结果真实性均为宿主接入前置，见PUBLIC_API。
+
+
+## 4.2.52 live localized presentation
+
+Scope: API Key runtime/React presentation updates and DateTimePicker trigger/nested Calendar labels. No theme/token or backend/auth contract change. Local `pnpm build`, `pnpm typecheck`, targeted API Key v1/v2/v3 and date/time Node tests (38/38), and `pnpm check:tokens` passed. New tests preserve controller-owned rows, draft, transient secret and authority, reject invented option IDs, prevent identical-update loops, reproject existing errors and resolve an in-flight unknown write with the current language without replay. These are unit/build results; actual consumer browser/clipboard/popup acceptance is recorded by Lead after installing the formal archive.

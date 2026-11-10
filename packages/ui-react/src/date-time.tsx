@@ -56,7 +56,7 @@ export function DateTimePicker(props:DateTimePickerProps){
     <Input ref={input} id={id??generated} name={name} form={form} type="text" value={state.draft} disabled={state.disabled} readOnly={state.readOnly} required={state.required} placeholder={placeholder} autoComplete={autoComplete} aria-invalid={!!message} aria-describedby={[describedBy,message?(id??generated)+'-error':undefined].filter(Boolean).join(' ')||undefined}
      onChange={event=>{resetRevision.current++;model.edit(event.target.value);}} onBlur={()=>model.commit()} onInvalid={()=>model.commit()}
      onKeyDown={event=>{if(event.nativeEvent.isComposing)return;if(event.key==='Enter'){event.preventDefault();model.commit();}else if(event.key==='ArrowDown'&&event.altKey){event.preventDefault();model.open();}}}/>
-    <Popover.Trigger render={<InputGroup.Button ref={trigger} disabled={blocked} aria-label={labels.open+' '+label}/>}>选择</Popover.Trigger>
+    <Popover.Trigger render={<InputGroup.Button ref={trigger} disabled={blocked} aria-label={labels.open+' '+label}/>}>{labels.choose}</Popover.Trigger>
     <InputGroup.Button hidden={!state.draft&&!state.value} disabled={blocked} aria-label={labels.clear+' '+label} onClick={()=>{input.current?.focus();model.clear();}}>×</InputGroup.Button>
    </InputGroup.Root>
   </Field><div className="xui-feedback-slot" hidden={!state.invalid&&!message} aria-live="polite" tabIndex={message?0:-1}>{message&&<p className="xui-error" id={(id??generated)+'-error'}>{message}</p>}</div></div>
@@ -68,7 +68,7 @@ export function DateTimePicker(props:DateTimePickerProps){
   }}>
    <Stack>
     <Popover.Title ref={title} tabIndex={-1}>{labels.title}</Popover.Title>
-    <Calendar label={labels.date} mode="single" month={state.month} value={state.date} today={options.today} locale={options.locale} weekStartsOn={options.weekStartsOn} disabled={blocked} onMonthChange={model.setMonth} onValueChange={value=>model.setDate(value as string|null)}/>
+    <Calendar previousLabel={labels.previousMonth} nextLabel={labels.nextMonth} clearLabel={labels.clearDate} label={labels.date} mode="single" month={state.month} value={state.date} today={options.today} locale={options.locale} weekStartsOn={options.weekStartsOn} disabled={blocked} onMonthChange={model.setMonth} onValueChange={value=>model.setDate(value as string|null)}/>
     <Toolbar>
      {(['hour','minute'] as const).map(part=><Field key={part} label={labels[part]} controlId={generated+'-'+part}><BaseSelect.Root value={state[part]} disabled={blocked} onOpenChange={(next,details)=>{if(next)innerOpen.current.add(part);else{if(details.reason==='escape-key')innerEscapes.current.add(details.event);innerOpen.current.delete(part);}}} onValueChange={value=>{if(value!==null)model.setTime(part,value);}}><Select.Trigger id={generated+'-'+part} aria-label={labels[part]}><Select.Value>{value=>String(value).padStart(2,'0')}</Select.Value></Select.Trigger><Select.Content><Select.List>{Array.from({length:part==='hour'?24:60},(_,i)=><Select.Item key={i} value={i}><Select.ItemText>{String(i).padStart(2,'0')}</Select.ItemText></Select.Item>)}</Select.List></Select.Content></BaseSelect.Root></Field>)}
     </Toolbar>

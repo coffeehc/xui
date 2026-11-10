@@ -20,11 +20,14 @@ export interface DateTimeOptions {
 }
 /** Copy is overrideable independently from the Calendar locale. */
 export interface DateTimePickerLabels {
+ /** Visible trigger and nested calendar copy; optional for existing hosts. */
+ choose?:string;previousMonth?:string;nextMonth?:string;clearDate?:string;
  open:string;clear:string;apply:string;cancel:string;title:string;date:string;hour:string;minute:string;
  invalid:string;required:string;externalError:string;
 }
 /** Shared Chinese defaults; hosts may override copy without changing value semantics. */
 export const dateTimeDefaultLabels:Readonly<DateTimePickerLabels>=/*@__PURE__*/Object.freeze({
+ choose:'选择',previousMonth:'上个月',nextMonth:'下个月',clearDate:'清除日期',
  open:'选择日期时间',clear:'清空日期时间',apply:'确认',cancel:'取消',title:'选择日期与时间',date:'日期',hour:'小时',minute:'分钟',
  invalid:'请输入有效的日期时间（YYYY-MM-DDTHH:mm）',required:'请选择日期时间',externalError:'请检查字段错误',
 });

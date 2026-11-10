@@ -512,3 +512,8 @@ BusinessLogExplorer、StructuredLogExplorer、ApiKeyManager 和 Chart 数据视�
 ### 表格行语义外观定向升级（4.2.51）
 
 仅实际需要行级业务提示的表格选择 `TABLE-TONE-001～002`：将事实投影到既有 `rowState(row).tone` 或 `TableRow.tone`，用 `default/success/warning/error`；业务资格、状态文字与操作授权仍由项目负责。已有 selected/expanded、rowKey、Controller、请求及分页接线保留。使用正式主题即可呈现，不改 tr 私有CSS、不复制皮肤、不以重挂表格或选中状态实现资格色。完整合同和示例见[行语义外观](COMPONENTS.md#行语义外观4251)。未使用行语义的页面无需增加状态或重跑本专项。
+
+
+### Live language updates (4.2.52)
+
+Supply `ApiKeyManager.presentation` from the current host locale, using the same service and stable permission/expiry IDs. Do not recreate the controller by locale. Verify already-open create/update dialogs, existing field/action/list errors, pagination, focus, drafts, one-time result and in-flight writes across language changes with no extra requests. Date/time consumers pass translated labels including the visible trigger and nested Calendar labels plus the current locale. Verify a retained input, selection, manual draft and popup in both languages. The host still owns persistence and account initialization.

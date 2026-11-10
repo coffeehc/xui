@@ -1,5 +1,5 @@
 import {createApiKeyManagerViewController,type ApiKeyManagerViewController} from '@coffeehc/xui-runtime/component-views';
-import type {ApiKeyManagerOptions} from '@coffeehc/xui-runtime/api-key';
+import type {ApiKeyManagerOptions,ApiKeyManagerPresentation} from '@coffeehc/xui-runtime/api-key';
 import {useOwnedController,useViewRelease,assertControllerProps} from './controller.js';
 import {getClipboardService} from '@coffeehc/xui-runtime/clipboard';
 import {Dialog as PeerDialog} from '@base-ui/react/dialog';
@@ -20,11 +20,13 @@ import {DataTable,type DataTableColumn,type DataTableLabels,type DataTableColumn
 import {Dialog} from './dialog.js';
 import {cx} from './shared.js';
 import {useCopyFeedback} from './copy-feedback.js';
-export type {ApiKeyMetadata,ApiKeyManagerController,ApiKeyManagerOptions,ApiKeyAdapter,ApiKeyDraft,CreatedApiKey,ApiKeyWriteContext,ApiKeyUpdateDraft} from '@coffeehc/xui-runtime/api-key';
+export type {ApiKeyMetadata,ApiKeyManagerController,ApiKeyManagerOptions,ApiKeyManagerPresentation,ApiKeyAdapter,ApiKeyDraft,CreatedApiKey,ApiKeyWriteContext,ApiKeyUpdateDraft} from '@coffeehc/xui-runtime/api-key';
 /** Client pagination over the complete metadata collection returned by adapter.list. */
 export type {ApiKeyManagerPagination} from '@coffeehc/xui-runtime/component-views';
 import type {ApiKeyManagerPagination} from '@coffeehc/xui-runtime/component-views';
 interface ApiKeyManagerSlots {
+ /** Live display text only; keeps the borrowed service, requests, pagination and drafts. */
+ presentation?:ApiKeyManagerPresentation;
  /** Omit/false for passive masked values; provide the authenticated reader to enable cell copy. */
  keyCopy?:ApiKeyCellCopyOptions|false;
  toastController?:ToastController;
@@ -45,7 +47,7 @@ function KeyTimestamp({value,unknown,locale,timeZone}:{value:string|null;unknown
 }
 /** The caller owns the controller and backend. Unmount releases the transient result. */
 export function ApiKeyManager(props:ApiKeyManagerProps){const content=<ApiKeyManagerContent {...props}/>;return props.toastController?<Toast.Provider controller={props.toastController}>{content}</Toast.Provider>:<Toast.Provider>{content}<Toast.View/></Toast.Provider>;}
-function ApiKeyManagerContent({viewController:injected,controller:borrowed,options:initialOptions,className,headerActions,writeClipboard,pagination,tableLabels,columnSizing={},locale,timeZone,rowActions,keyCopy}:ApiKeyManagerProps){
+function ApiKeyManagerContent({viewController:injected,controller:borrowed,options:initialOptions,className,headerActions,writeClipboard,pagination,tableLabels,presentation,columnSizing={},locale,timeZone,rowActions,keyCopy}:ApiKeyManagerProps){
   assertControllerProps(injected,{controller:borrowed,options:initialOptions,pagination},['controller','options','pagination']);
   if(borrowed&&initialOptions)throw new TypeError('controller cannot be combined with options');
   const viewController=useOwnedController(injected,()=>createApiKeyManagerViewController(borrowed?{service:borrowed,pagination}:{options:initialOptions!,pagination}),borrowed);
@@ -53,6 +55,7 @@ function ApiKeyManagerContent({viewController:injected,controller:borrowed,optio
   const activeOwner=React.useRef(controller);activeOwner.current=controller;
   React.useEffect(()=>viewController.start(),[viewController]);
   const state=React.useSyncExternalStore(controller.subscribe,controller.getState,controller.getState),{options,labels}=controller;
+  React.useLayoutEffect(()=>{if(presentation)controller.updatePresentation(presentation);},[controller,presentation]);
   useCopyFeedback(controller,state=>state.phase==='result',labels);
   const formId=React.useId(),nameRef=React.useRef<HTMLInputElement>(null),secretRef=React.useRef<HTMLTextAreaElement>(null),createRef=React.useRef<HTMLButtonElement>(null),refreshRef=React.useRef<HTMLButtonElement>(null),confirmationRef=React.useRef<HTMLInputElement>(null),dialogRef=React.useRef<HTMLDivElement>(null),lastTrigger=React.useRef<HTMLElement|null>(null);
   const copyAbort=React.useRef(new Map<ApiKeyManagerController,AbortController>());

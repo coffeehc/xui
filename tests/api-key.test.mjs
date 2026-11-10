@@ -56,3 +56,31 @@ test('API key subscription rebinding is deferred to the next notification',()=>{
  const manager=make();let count=0,off=()=>{};const listener=()=>{count++;off();if(count<8)off=manager.subscribe(listener);};off=manager.subscribe(listener);
  manager.openCreate();assert.equal(count,1);manager.setDraft({name:'New'});assert.equal(count,2);off();manager.destroy();
 });
+
+test('live presentation retains rows, dialog drafts, authority and the transient secret without IO',async()=>{
+ let calls=0;const manager=make({confirmationLabel:'Confirm permissions',adapter:{list:async()=>{calls++;return [row()];},create:async()=>{calls++;return {metadata:row(),secret:value};},revoke:async()=>{calls++;}}});
+ await manager.refresh();manager.openCreate();manager.setDraft({name:'draft stays',permissionIds:['demo.read'],confirmed:true});
+ const before=manager.getState(),options=manager.options;let changes=0;manager.subscribe(()=>changes++);
+ const presentation={labels:{name:'名称',create:'创建'},permissions:[{id:'demo.read',label:'读取信息',description:'说明'}],expiryOptions:[{id:'host.never',label:'永久有效'}],confirmationLabel:'确认权限'};
+ manager.updatePresentation(presentation);
+ assert.equal(manager.labels.name,'名称');assert.equal(manager.options.permissions[0].label,'读取信息');assert.equal(manager.options.permissions[1].disabled,true);assert.equal(manager.options.adapter,options.adapter);
+ assert.equal(manager.getState().draft,before.draft);assert.equal(manager.getState().rows,before.rows);assert.equal(manager.getState().phase,'create');assert.equal(calls,1);
+ manager.updatePresentation(presentation);assert.equal(changes,1,'identical text does not loop');
+ assert.throws(()=>manager.updatePresentation({permissions:[{id:'invented',label:'bad'}]}),TypeError);assert.equal(manager.options.permissions[0].label,'读取信息');
+ await manager.submitCreate();assert.equal(manager.readSecret(),value);const result=manager.getState();manager.updatePresentation({labels:{name:'Name'}});
+ assert.equal(manager.readSecret(),value);assert.equal(manager.getState().resultMetadata,result.resultMetadata);assert.equal(calls,2);manager.destroy();
+});
+test('live presentation updates existing validation and list errors without submitting',async()=>{
+ let nameError='Host invalid name',reads=0;const manager=make({validateCreate:()=>({name:nameError}),adapter:{list:async()=>{reads++;throw Error('private');},create:async()=>{throw Error('must not submit');},revoke:async()=>{}}});
+ await manager.refresh();manager.openCreate();await manager.submitCreate();
+ manager.updatePresentation({labels:{nameRequired:'名称必填',listError:'列表读取失败'}});assert.equal(manager.getState().fieldErrors.name,'名称必填');assert.equal(manager.getState().listError,'列表读取失败');
+ manager.setDraft({name:'custom invalid'});await manager.submitCreate();nameError='宿主名称无效';manager.updatePresentation({labels:{create:'创建'}});
+ assert.equal(manager.getState().fieldErrors.name,'宿主名称无效');assert.equal(reads,1);manager.destroy();
+});
+test('an inflight write uses the latest localized failure and is never replayed',async()=>{
+ const pending=deferred();let creates=0,reads=0;const manager=make({adapter:{list:async()=>{reads++;return [];},create:()=>{creates++;return pending.promise;},revoke:async()=>{}}});
+ manager.openCreate();manager.setDraft({name:'pending'});const draft=manager.getState().draft,writing=manager.submitCreate();await tick();
+ manager.updatePresentation({labels:{createError:'创建结果尚未确认'}});assert.equal(manager.getState().actionBusy,true);assert.equal(manager.getState().draft.name,draft.name);
+ pending.reject(Error('private transport failure'));await writing;assert.equal(manager.getState().actionError,'创建结果尚未确认');assert.equal(creates,1);assert.equal(reads,1);
+ manager.updatePresentation({labels:{createError:'Creation remains unconfirmed'}});assert.equal(manager.getState().actionError,'Creation remains unconfirmed');assert.equal(creates,1);assert.equal(reads,1);manager.destroy();
+});

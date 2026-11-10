@@ -42,6 +42,13 @@ export interface ApiKeyManagerOptions {
   validateCreate?:(draft:Readonly<ApiKeyDraft>)=>ApiKeyFieldErrors|void;
   labels?:Partial<ApiKeyLabels>;
 }
+/** Display-only updates. IDs, permission requirements, expiry choices and authority stay fixed. */
+export interface ApiKeyManagerPresentation {
+  labels?:Partial<ApiKeyLabels>;
+  permissions?:readonly Pick<ApiKeyPermission,'id'|'label'|'description'>[];
+  expiryOptions?:readonly ApiKeyExpiry[];
+  confirmationLabel?:string;
+}
 export const apiKeyDefaultLabels={
   updateWarning:'Changing permissions or disabling this key may stop existing clients. Revoked keys cannot be restored.',edit:'Edit',updateTitle:'Edit API key',enabled:'Enabled',save:'Save changes',saving:'Saving changes…',updateError:'The update result is unconfirmed. Check the list before saving again.',updateRejected:'The key update was rejected.',updatePending:'Closing cancels local waiting. The server may still update this key.',disabled:'Disabled',
   lastUsedAtPending:'Pending persistence',
@@ -63,6 +70,9 @@ export interface ApiKeyManagerState {
 }
 export interface ApiKeyManagerController {
   readonly options:Readonly<ApiKeyManagerOptions>;readonly labels:Readonly<ApiKeyLabels>;
+  /** Updates text in place without IO, closing a dialog or replacing drafts/secrets.
+   * Existing custom field errors are reprojected by the host's pure validators. */
+  updatePresentation:(presentation:ApiKeyManagerPresentation)=>void;
   getState:()=>Readonly<ApiKeyManagerState>;subscribe:(listener:()=>void)=>()=>void;
   refresh:()=>Promise<void>;cancelList:()=>void;openCreate:()=>void;setDraft:(draft:Partial<ApiKeyDraft>)=>void;
   openUpdate:(id:string)=>void;setUpdateDraft:(draft:Partial<ApiKeyUpdateDraft>)=>void;submitUpdate:()=>Promise<void>;canUpdate:(key:Readonly<ApiKeyMetadata>)=>boolean;
@@ -93,15 +103,18 @@ export function createApiKeyManagerController(input:ApiKeyManagerOptions):ApiKey
   if(new Set(input.defaultPermissionIds??[]).size!==(input.defaultPermissionIds??[]).length||(input.defaultPermissionIds??[]).some(id=>!permissionIds.has(id)||permissions.find(item=>item.id===id)?.disabled))throw new TypeError('Invalid default permission');
   if(!input.adapter||['list','create','revoke'].some(key=>typeof input.adapter[key as keyof ApiKeyAdapter]!=='function'))throw new TypeError('Declare list, create and revoke callbacks');
   for(const key of ['update','deleteRecord'] as const)if(input.adapter[key]!==undefined&&typeof input.adapter[key]!=='function')throw new TypeError('Invalid API key adapter callback');
-  const labels=Object.freeze(Object.fromEntries(Object.entries(apiKeyDefaultLabels).map(([key,value])=>{const override=input.labels?.[key as keyof ApiKeyLabels];if(override!==undefined&&typeof override!=='string')throw new TypeError('Labels must be strings');return [key,override??value];}))) as Readonly<ApiKeyLabels>;
+  let labels=Object.freeze(Object.fromEntries(Object.entries(apiKeyDefaultLabels).map(([key,value])=>{const override=input.labels?.[key as keyof ApiKeyLabels];if(override!==undefined&&typeof override!=='string')throw new TypeError('Labels must be strings');return [key,override??value];}))) as Readonly<ApiKeyLabels>;
   if(input.confirmationLabel!==undefined&&(typeof input.confirmationLabel!=='string'||!input.confirmationLabel.trim()))throw new TypeError('Declare a confirmation label');
-  const options=Object.freeze({adapter:Object.freeze({list:input.adapter.list,create:input.adapter.create,revoke:input.adapter.revoke,update:input.adapter.update,deleteRecord:input.adapter.deleteRecord}),permissions,expiryOptions,defaultExpiryId:input.defaultExpiryId,defaultPermissionIds:Object.freeze([...new Set([...(input.defaultPermissionIds??[]),...permissions.filter(item=>item.required).map(item=>item.id)])]),canCreate:input.canCreate,canUpdate:input.canUpdate,validateUpdate:input.validateUpdate,canRevoke:input.canRevoke,canDeleteRecord:input.canDeleteRecord,confirmationLabel:input.confirmationLabel,validateCreate:input.validateCreate,labels});
+  let options=Object.freeze({adapter:Object.freeze({list:input.adapter.list,create:input.adapter.create,revoke:input.adapter.revoke,update:input.adapter.update,deleteRecord:input.adapter.deleteRecord}),permissions,expiryOptions,defaultExpiryId:input.defaultExpiryId,defaultPermissionIds:Object.freeze([...new Set([...(input.defaultPermissionIds??[]),...permissions.filter(item=>item.required).map(item=>item.id)])]),canCreate:input.canCreate,canUpdate:input.canUpdate,validateUpdate:input.validateUpdate,canRevoke:input.canRevoke,canDeleteRecord:input.canDeleteRecord,confirmationLabel:input.confirmationLabel,validateCreate:input.validateCreate,labels});
   const freshDraft=()=>Object.freeze({name:'',permissionIds:options.defaultPermissionIds,expiryId:options.defaultExpiryId,...(options.confirmationLabel?{confirmed:false}:{})});
   const freshUpdate=()=>Object.freeze({name:'',permissionIds:Object.freeze([]) as readonly string[],enabled:false});
   let state:Readonly<ApiKeyManagerState>=Object.freeze({rows:Object.freeze([]),listBusy:false,hasLoaded:false,listError:null,phase:'closed',updateDraft:freshUpdate(),updateTarget:null,draft:freshDraft(),fieldErrors:Object.freeze({}),actionBusy:false,actionError:null,resultMetadata:null,revokeTarget:null,copyStatus:'idle'});
   let dead=false,secret:string|null=null,listGeneration=0,actionGeneration=0,copyGeneration=0,listAbort:AbortController|undefined,actionAbort:AbortController|undefined,verificationAbort:AbortController|undefined;
   const listeners=new Set<()=>void>();
-  const emit=(patch:Partial<ApiKeyManagerState>)=>{state=Object.freeze({...state,...patch});for(const listener of Array.from(listeners))if(listeners.has(listener))try{listener();}catch{/* View failures cannot replay a write. */}};
+  let actionErrorKey:keyof ApiKeyLabels|undefined;
+  let fieldLabelKeys:Partial<Record<keyof ApiKeyFieldErrors,keyof ApiKeyLabels>>={};
+  const actionFailure=(key:keyof ApiKeyLabels)=>{actionErrorKey=key;return labels[key];};
+  const emit=(patch:Partial<ApiKeyManagerState>)=>{if(patch.actionError===null)actionErrorKey=undefined;state=Object.freeze({...state,...patch});for(const listener of Array.from(listeners))if(listeners.has(listener))try{listener();}catch{/* View failures cannot replay a write. */}};
   const stopList=()=>{const generation=++listGeneration,previous=listAbort;listAbort=undefined;previous?.abort();return generation;};
   const cancelList=()=>{if(dead)return;const generation=stopList();if(!dead&&generation===listGeneration)emit({listBusy:false,listError:null});};
   const closeAction=(patch:Partial<ApiKeyManagerState>={})=>{if(dead)return;const generation=++actionGeneration;copyGeneration++;secret=null;const previous=actionAbort;actionAbort=undefined;previous?.abort();if(verificationAbort&&listAbort===verificationAbort)stopList();verificationAbort=undefined;if(dead||generation!==actionGeneration)return;emit({phase:'closed',updateDraft:freshUpdate(),updateTarget:null,draft:freshDraft(),fieldErrors:Object.freeze({}),actionBusy:false,actionError:null,...(listAbort?{}:{listBusy:false}),resultMetadata:null,revokeTarget:null,copyStatus:'idle',...patch});};
@@ -132,31 +145,31 @@ export function createApiKeyManagerController(input:ApiKeyManagerOptions):ApiKey
     catch{if(!dead&&generation===actionGeneration&&listSession===listGeneration)emit({listBusy:false,listError:labels.listError});}
     finally{action.signal.removeEventListener('abort',abort);if(listAbort===controller)listAbort=undefined;if(verificationAbort===controller)verificationAbort=undefined;}
   }
-  async function write<T>(send:(context:ApiKeyWriteContext)=>Promise<T>,success:(result:T,current:()=>boolean)=>void|Promise<void>,errorLabel:string,rejectedLabel:string,patch:Partial<ApiKeyManagerState>={}){
+  async function write<T>(send:(context:ApiKeyWriteContext)=>Promise<T>,success:(result:T,current:()=>boolean)=>void|Promise<void>,errorLabel:keyof ApiKeyLabels,rejectedLabel:keyof ApiKeyLabels,patch:Partial<ApiKeyManagerState>={}){
     const generation=++actionGeneration,controller=new AbortController(),current=()=>!dead&&generation===actionGeneration&&!controller.signal.aborted;actionAbort=controller;stopList();if(!current())return;emit({...patch,...(listAbort?{}:{listBusy:false}),actionBusy:true,fieldErrors:Object.freeze({}),actionError:null});
     if(!current())return;
     try{const result=await wait(()=>send({signal:controller.signal}),controller);if(!current())return;stopList();if(!current())return;await success(result,current);if(current())actionAbort=undefined;}
-    catch(error){if(!current())return;secret=null;const unknown=uncertain(error);if(unknown)await verifyList(generation,controller);if(!current())return;actionAbort=undefined;emit({actionBusy:false,actionError:unknown?errorLabel:rejectedLabel});}
+    catch(error){if(!current())return;secret=null;const unknown=uncertain(error);if(unknown)await verifyList(generation,controller);if(!current())return;actionAbort=undefined;emit({actionBusy:false,actionError:actionFailure(unknown?errorLabel:rejectedLabel)});}
   }
   const permissionError=(draft:Readonly<ApiKeyDraft>|Readonly<ApiKeyUpdateDraft>)=>new Set(draft.permissionIds).size!==draft.permissionIds.length||draft.permissionIds.some(id=>!permissionIds.has(id)||permissions.find(item=>item.id===id)?.disabled)||permissions.some(item=>item.required&&!draft.permissionIds.includes(item.id));
   async function submitCreate(){
     if(dead||state.phase!=='create'||state.actionBusy||options.canCreate!==true)return;
     const session=actionGeneration,original=state.draft,current=()=>!dead&&session===actionGeneration&&state.phase==='create'&&state.draft===original&&!state.actionBusy;
     const draft=Object.freeze({...original,name:original.name.trim(),permissionIds:Object.freeze([...original.permissionIds])});
-    let errors:ApiKeyFieldErrors={};if(!draft.name)errors.name=labels.nameRequired;if(permissionError(draft))errors.permissions=labels.permissionsInvalid;if(!expiryIds.has(draft.expiryId))errors.expiry=labels.expiryInvalid;if(options.confirmationLabel&&draft.confirmed!==true)errors.confirmation=labels.confirmationRequired;
-    try{const host=options.validateCreate?.(draft),safe:ApiKeyFieldErrors={};for(const key of ['name','permissions','expiry','confirmation'] as const){const message=host?.[key];if(message!==undefined&&typeof message!=='string')throw new TypeError('Field errors must be display-safe strings');if(message)safe[key]=message;}errors={...safe,...errors};}catch{if(current())emit({actionError:labels.createRejected});return;}
+    fieldLabelKeys={};let errors:ApiKeyFieldErrors={};if(!draft.name){errors.name=labels.nameRequired;fieldLabelKeys.name='nameRequired';}if(permissionError(draft)){errors.permissions=labels.permissionsInvalid;fieldLabelKeys.permissions='permissionsInvalid';}if(!expiryIds.has(draft.expiryId)){errors.expiry=labels.expiryInvalid;fieldLabelKeys.expiry='expiryInvalid';}if(options.confirmationLabel&&draft.confirmed!==true){errors.confirmation=labels.confirmationRequired;fieldLabelKeys.confirmation='confirmationRequired';}
+    try{const host=options.validateCreate?.(draft),safe:ApiKeyFieldErrors={};for(const key of ['name','permissions','expiry','confirmation'] as const){const message=host?.[key];if(message!==undefined&&typeof message!=='string')throw new TypeError('Field errors must be display-safe strings');if(message)safe[key]=message;}errors={...safe,...errors};}catch{if(current())emit({actionError:actionFailure('createRejected')});return;}
     if(!current())return;if(Object.values(errors).some(Boolean)){emit({fieldErrors:Object.freeze(errors),actionError:null});return;}
-    await write(context=>options.adapter.create(draft,context),(result,current)=>{const metadata=parseApiKeyMetadata(result.metadata),value=result.secret;if(typeof value!=='string'||!value)throw new TypeError('Expected a one-time value');if(!current())return;secret=value;emit({phase:'result',listBusy:!!listAbort,actionBusy:false,resultMetadata:metadata,copyStatus:'idle',rows:Object.freeze([...state.rows.filter(row=>row.id!==metadata.id),metadata])});},labels.createError,labels.createRejected,{draft});
+    await write(context=>options.adapter.create(draft,context),(result,current)=>{const metadata=parseApiKeyMetadata(result.metadata),value=result.secret;if(typeof value!=='string'||!value)throw new TypeError('Expected a one-time value');if(!current())return;secret=value;emit({phase:'result',listBusy:!!listAbort,actionBusy:false,resultMetadata:metadata,copyStatus:'idle',rows:Object.freeze([...state.rows.filter(row=>row.id!==metadata.id),metadata])});},'createError','createRejected',{draft});
   }
   async function submitUpdate(){
     const target=state.updateTarget,session=actionGeneration,original=state.updateDraft;
     if(dead||state.phase!=='update'||state.actionBusy||!target||!canUpdate(target))return;
     const current=()=>!dead&&session===actionGeneration&&state.phase==='update'&&state.updateTarget===target&&state.updateDraft===original&&!state.actionBusy;
     const draft=Object.freeze({name:original.name.trim(),permissionIds:Object.freeze([...original.permissionIds]),enabled:original.enabled});
-    let errors:ApiKeyFieldErrors={};if(!draft.name)errors.name=labels.nameRequired;if(permissionError(draft))errors.permissions=labels.permissionsInvalid;if(typeof draft.enabled!=='boolean'){if(current())emit({actionError:labels.updateRejected});return;}
-    try{const host=options.validateUpdate?.(draft,target),safe:ApiKeyFieldErrors={};for(const key of ['name','permissions'] as const){const message=host?.[key];if(message!==undefined&&typeof message!=='string')throw new TypeError('Invalid field error');if(message)safe[key]=message;}errors={...safe,...errors};}catch{if(current())emit({actionError:labels.updateRejected});return;}
+    fieldLabelKeys={};let errors:ApiKeyFieldErrors={};if(!draft.name){errors.name=labels.nameRequired;fieldLabelKeys.name='nameRequired';}if(permissionError(draft)){errors.permissions=labels.permissionsInvalid;fieldLabelKeys.permissions='permissionsInvalid';}if(typeof draft.enabled!=='boolean'){if(current())emit({actionError:actionFailure('updateRejected')});return;}
+    try{const host=options.validateUpdate?.(draft,target),safe:ApiKeyFieldErrors={};for(const key of ['name','permissions'] as const){const message=host?.[key];if(message!==undefined&&typeof message!=='string')throw new TypeError('Invalid field error');if(message)safe[key]=message;}errors={...safe,...errors};}catch{if(current())emit({actionError:actionFailure('updateRejected')});return;}
     if(!current())return;if(Object.values(errors).some(Boolean)){emit({fieldErrors:Object.freeze(errors),actionError:null});return;}
-    await write(context=>options.adapter.update!(target,draft,context),(result,current)=>{const metadata=parseApiKeyMetadata(result);if(metadata.id!==target.id)throw new TypeError('Mismatched API key update');if(!current())return;closeAction({rows:Object.freeze(state.rows.map(row=>row.id===target.id?metadata:row)),listBusy:!!listAbort});},labels.updateError,labels.updateRejected,{updateDraft:draft});
+    await write(context=>options.adapter.update!(target,draft,context),(result,current)=>{const metadata=parseApiKeyMetadata(result);if(metadata.id!==target.id)throw new TypeError('Mismatched API key update');if(!current())return;closeAction({rows:Object.freeze(state.rows.map(row=>row.id===target.id?metadata:row)),listBusy:!!listAbort});},'updateError','updateRejected',{updateDraft:draft});
   }
   async function confirmAction(operation:'revoke'|'delete'){
     const target=state.revokeTarget,session=actionGeneration;if(dead||state.phase!==operation||state.actionBusy||!target)return;
@@ -170,7 +183,33 @@ export function createApiKeyManagerController(input:ApiKeyManagerOptions):ApiKey
       emit({rows:Object.freeze(state.rows.map(row=>row.id===target.id?Object.freeze({...row,status:'revoked' as const,capabilities:Object.freeze({...row.capabilities,revoke:false,deleteRecord:false})}):row))});
       if(!current())return;await verifyList(actionGeneration,actionAbort!);
       if(current())closeAction({listBusy:!!listAbort});
-    },operation==='revoke'?labels.revokeError:labels.deleteError,operation==='revoke'?labels.revokeRejected:labels.deleteRejected);
+    },operation==='revoke'?'revokeError':'deleteError',operation==='revoke'?'revokeRejected':'deleteRejected');
+  }
+  function updatePresentation(presentation:ApiKeyManagerPresentation) {
+    if(dead)return;
+    const nextLabels=Object.freeze({...labels,...presentation.labels});
+    for(const key of Object.keys(apiKeyDefaultLabels) as (keyof ApiKeyLabels)[])
+      if(typeof nextLabels[key]!=='string')throw new TypeError('Labels must be strings');
+    const project=<T extends {id:string;label:string;description?:string}>(current:readonly T[],updates:readonly {id:string;label:string;description?:string}[]|undefined)=>{
+      if(!updates)return current;
+      ids(updates);
+      if(updates.some(item=>!current.some(original=>original.id===item.id)||item.description!==undefined&&typeof item.description!=='string'))throw new TypeError('Presentation cannot add API key options');
+      return Object.freeze(current.map(item=>{
+        const update=updates.find(next=>next.id===item.id);
+        return update?Object.freeze({...item,label:update.label,...('description'in update?{description:update.description}:{})}):item;
+      }));
+    };
+    const nextPermissions=project(options.permissions,presentation.permissions),nextExpiry=project(options.expiryOptions,presentation.expiryOptions);
+    const confirmationLabel=presentation.confirmationLabel??options.confirmationLabel;
+    if(presentation.confirmationLabel!==undefined&&(options.confirmationLabel===undefined||typeof presentation.confirmationLabel!=='string'||!presentation.confirmationLabel.trim()))throw new TypeError('Presentation cannot change confirmation requirements');
+    const sameOptions=(left:readonly {label:string;description?:string}[],right:readonly {label:string;description?:string}[])=>left.every((item,index)=>item.label===right[index].label&&item.description===right[index].description);
+    if(Object.keys(apiKeyDefaultLabels).every(key=>labels[key as keyof ApiKeyLabels]===nextLabels[key as keyof ApiKeyLabels])&&sameOptions(options.permissions,nextPermissions)&&sameOptions(options.expiryOptions,nextExpiry)&&confirmationLabel===options.confirmationLabel)return;
+    labels=nextLabels;options=Object.freeze({...options,labels,permissions:nextPermissions,expiryOptions:nextExpiry,confirmationLabel});
+    const fieldErrors={...state.fieldErrors};let host:ApiKeyFieldErrors|void=undefined;
+    if(Object.keys(fieldErrors).length)try{host=state.phase==='create'?options.validateCreate?.(state.draft):state.phase==='update'&&state.updateTarget?options.validateUpdate?.(state.updateDraft,state.updateTarget):undefined;}catch{/* Keep an existing custom message when the validator cannot project it. */}
+    if(dead)return;
+    for(const key of Object.keys(fieldErrors) as (keyof ApiKeyFieldErrors)[]){const labelKey=fieldLabelKeys[key];if(labelKey)fieldErrors[key]=labels[labelKey];else if(typeof host?.[key]==='string')fieldErrors[key]=host[key];}
+    emit({fieldErrors:Object.freeze(fieldErrors),...(state.listError?{listError:labels.listError}:{}),...(state.actionError&&actionErrorKey?{actionError:labels[actionErrorKey]}:{})});
   }
   async function copySecret(writeText:(value:string)=>Promise<void>){
     if(dead||state.phase!=='result'||secret===null||state.copyStatus==='copying')return;const generation=++copyGeneration;emit({copyStatus:'copying'});
@@ -178,7 +217,7 @@ export function createApiKeyManagerController(input:ApiKeyManagerOptions):ApiKey
     try{await writeText(secret);if(!dead&&generation===copyGeneration)emit({copyStatus:'copied'});}catch{if(!dead&&generation===copyGeneration)emit({copyStatus:'error'});}
   }
   function destroy(){if(dead)return;dead=true;actionGeneration++;copyGeneration++;secret=null;actionAbort?.abort();actionAbort=undefined;verificationAbort=undefined;stopList();emit({phase:'closed',updateDraft:freshUpdate(),updateTarget:null,rows:Object.freeze([]),hasLoaded:false,listBusy:false,listError:null,draft:freshDraft(),fieldErrors:Object.freeze({}),actionBusy:false,actionError:null,resultMetadata:null,revokeTarget:null,copyStatus:'idle'});listeners.clear();}
-  return {options,labels,getState:()=>state,subscribe(listener){if(dead)return()=>{};listeners.add(listener);return()=>{listeners.delete(listener);};},refresh,cancelList,
+  return {get options(){return options;},get labels(){return labels;},updatePresentation,getState:()=>state,subscribe(listener){if(dead)return()=>{};listeners.add(listener);return()=>{listeners.delete(listener);};},refresh,cancelList,
     openCreate(){if(dead||state.actionBusy||state.phase!=='closed'||options.canCreate!==true)return;emit({phase:'create',draft:freshDraft(),fieldErrors:Object.freeze({}),actionError:null});},
     setDraft(patch){if(dead||state.phase!=='create'||state.actionBusy)return;const draft={...state.draft,...patch};emit({draft:Object.freeze({name:draft.name,expiryId:draft.expiryId,permissionIds:Object.freeze([...draft.permissionIds]),...(options.confirmationLabel?{confirmed:draft.confirmed===true}:{})}),fieldErrors:Object.freeze({}),actionError:null});},
     canUpdate,submitUpdate,openUpdate(id){if(dead||state.phase!=='closed')return;const target=state.rows.find(row=>row.id===id);if(target&&canUpdate(target))emit({phase:'update',updateTarget:target,updateDraft:Object.freeze({name:target.name,permissionIds:Object.freeze([...target.permissionIds]),enabled:target.enabled!}),fieldErrors:Object.freeze({}),actionError:null});},

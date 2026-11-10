@@ -121,7 +121,7 @@ components:
 
 采用 Overview、Colors、Typography、Layout、Elevation & Depth、Shapes、Components、Do's and Don'ts 八段及可选 YAML token 前言组织。此组织方式不要求安装组件库、外部服务、特定设计工具或格式 CLI。
 
-规范版本：4.2.51。以4.2.1为基准仅维护一条版本线，后续所有改动均递增末位（4.2.17、4.2.18…），不再分发或回补旧版本兼容包；架构变化也不递增前两位。版本号不承诺语义兼容，公共语义变化必须记录实际影响与迁移要求。三个包与规范同步版本，以固定源码 SHA、sourceGeneration 和正式产物核对交付。采用项目记录规范版本和产品扩展，不必搬迁原技术实现。
+规范版本：4.2.52。以4.2.1为基准仅维护一条版本线，后续所有改动均递增末位（4.2.17、4.2.18…），不再分发或回补旧版本兼容包；架构变化也不递增前两位。版本号不承诺语义兼容，公共语义变化必须记录实际影响与迁移要求。三个包与规范同步版本，以固定源码 SHA、sourceGeneration 和正式产物核对交付。采用项目记录规范版本和产品扩展，不必搬迁原技术实现。
 
 ### React 唯一 UI 与运行时边界
 
@@ -2620,3 +2620,8 @@ Icon 保留 plain 默认；显式 variant=tile 使用 icon-container-size（默�
 ### 可选统计边界（4.2.48）
 
 统计属于可选 runtime 能力，不是公共 UI 默认行为，不自动接入 bootstrap。宿主明确启用、指定生产环境/提供方/ID并获得访客同意后才运行；xui 不内置品牌采集 ID，不给自部署实例默认回传。统一 typed 事件、静态目录、页面导航去重与错误隔离；业务结果只能由宿主事实确认。路由、同意UI及持久化仍由既有 owner 管理，不增加全局业务总线。详情及 GA 后台前置见 [可选使用统计](PUBLIC_API.md#可选使用统计4248)。
+
+
+### Live localized component text (4.2.52)
+
+Language changes update API Key presentation and nested date/time labels through public contracts. They retain the same controller, pending request, page, draft, confirmation, transient secret and focus. Display changes never alter permission IDs, requirements, expiry IDs, capabilities, CAS facts or mutation outcomes, and never trigger HTTP or clipboard work.
