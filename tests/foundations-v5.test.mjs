@@ -59,3 +59,14 @@ test('rich content preserves literal code, native targets and optional inspector
    assert.throws(()=>compileComponentTheme('reader',[{component,part,size:'sm',style:{}}]), /size/);
  }
 });
+
+test('selection is local to each Item and never implies an interactive row role', async () => {
+  const {Item} = await import('@coffeehc/xui-react/display');
+  const h = React.createElement;
+  const inner = h(Item, {title:'Nested', description:'Independent'});
+  const markup = renderToStaticMarkup(h(Item, {selected:true, title:'Parent', description:'Selected', metadata:inner}));
+  assert.match(markup, /data-xui-part="description" data-selected="true">Selected</);
+  assert.match(markup, /data-xui-part="description">Independent</);
+  assert.doesNotMatch(markup, /aria-selected|role="option"|tabindex/i);
+  assert.throws(() => compileComponentTheme('reader', [{component:'field', part:'label', state:'selected', style:{}}]), /state/);
+});

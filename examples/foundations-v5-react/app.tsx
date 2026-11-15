@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 import { ControlSizeProvider, ThemeScope, compileComponentTheme, Stack, Grid, Toolbar, FormLayout, FormGrid, PageHeader, type ControlSize } from '@coffeehc/xui-react/layout';
-import { Field, Input, SimpleSelect } from '@coffeehc/xui-react/forms';
+import { Checkbox, Field, Input, SimpleSelect } from '@coffeehc/xui-react/forms';
 import { InputGroup } from '@coffeehc/xui-react/forms';
 import { Item } from '@coffeehc/xui-react/display';
 import { Button } from '@coffeehc/xui-react/button';
@@ -15,12 +15,15 @@ const componentCss = compileComponentTheme('research', [
     { component: 'button', part: 'root', variant: 'secondary', style: { borderRadius: 'var(--radius-lg)' } },
     { component: 'button', part: 'root', variant: 'secondary', state: 'hover', style: { color: 'var(--action-primary)' } },
     { component: 'field', part: 'label', style: { fontWeight: 'var(--font-weight-heading)' } },
+    { component: 'field', part: 'label', size: 'sm', state: 'invalid', style: {color: 'var(--status-error-foreground)'} },
+    { component: 'item', part: 'description', state: 'selected', style: {fontWeight: 'var(--font-weight-heading)'} },
     { component: 'select', part: 'control', style: { borderRadius: 'var(--radius-lg)' } },
 ]);
 function App() {
     const [size, setSize] = React.useState<ControlSize>('sm'), [search, setSearch] = React.useState(''), [kind, setKind] = React.useState('all');
     const [draft, setDraft] = React.useState(''), [applied, setApplied] = React.useState(''), [requests, setRequests] = React.useState(0);
     const [open, setOpen] = React.useState(false), [name, setName] = React.useState('Research project'), [error, setError] = React.useState('');
+    const [selected, setSelected] = React.useState(false);
     const trigger = React.useRef<HTMLButtonElement>(null);
     return <><style>{componentCss}</style><ThemeScope name="research">
     <Stack paddingInline="section" paddingBlock="section">
@@ -36,7 +39,8 @@ function App() {
           <DateTimePicker label="Planned time" value={null} onValueChange={() => { }}/>
         </Grid>
         <ThemeScope name="baseline"><Button variant="secondary">Baseline appearance</Button></ThemeScope>
-        <Item title="Research project" align="start" actions={
+        <Item title="Research project" description="Shared research workspace" align="start" selected={selected}
+          leading={<Checkbox label="Select project" checked={selected} onChange={event => setSelected(event.target.checked)}/>} actions={
           <Button ref={trigger} variant="secondary" onClick={() => setOpen(true)}>Edit record</Button>
         }/>
         <Sheet.Root open={open} onOpenChange={setOpen}>

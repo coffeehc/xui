@@ -72,6 +72,13 @@ const css = compileComponentTheme('research', [
 | field | root、label、control、help、status |
 | input、select、textarea | control |
 | inputGroup | root、addon、action |
+| item | root、content、leading、body、title、description、metadata、actions |
+| metadataList | root、entry、label、value |
+| tokenizer | root、input、token、remove、popup、option |
+| contentWorkspace | root、panes、main、inspector |
+| codeBlock | root、code |
+
+例如 `{component: 'field', part: 'label', size: 'sm', state: 'invalid', style: {color: 'var(--status-error-foreground)'}}` 命中当前尺寸下无效字段的标签。Toolbar、Field 和 InputGroup 的部件从最近的尺寸作用域取值。`{component: 'item', part: 'description', state: 'selected', style: {fontWeight: 'var(--font-weight-heading)'}}` 仅命中宿主标为 `selected` 的条目说明。宿主的选择控件负责键盘和辅助技术语义。
 
 状态支持 hover、pressed、focus-visible、disabled、readOnly、invalid。变体与尺寸可以和状态共同匹配，规则按提供的顺序编译，同等优先级由后项覆盖。hover 和 pressed 排除已禁用控件。环境 when 支持 pointer 为 coarse/fine，以及带 px/rem/em 单位的 minWidth/maxWidth。明暗外观通过语义变量取值，视口条件和容器布局分别按自己的作用域生效。
 
@@ -168,6 +175,8 @@ import { CodeBlock, MetadataList } from '@coffeehc/xui-react/display';
 对于对话记录与编辑框，给工作区的有界父级指定高度，并使用 `fill`。工作区分配剩余空间，每个需要独立滚动的区域由宿主放置有名称的 ScrollArea；需要固定在底部的编辑框放在该 ScrollArea 外。[工作区示例](../examples/workspace-react/app.tsx)
 
 [结构化日志示例](../examples/log-react/app.tsx)使用 `?workspace` 启用 `StructuredLogExplorer.detailLayout="workspace"`。在记录详情内用方向键切换正文与堆栈，同一条详情供两个标签页和元数据使用。过期记录展示留存提示与元数据。关闭后回到打开详情的行按钮。
+
+[会话示例](../examples/workspace-react/app.tsx)使用 `?tools` 展示合成工具调用。单次调用在当前回合内直接显示，多次调用复用 Disclosure 折叠，摘要按实际状态计数。未提供结果的调用显示为未知。输入框与历史分别由宿主管理。
 
 设计参考取自 Astryx 的逻辑布局和源码展示约定。[LayoutPanel](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/docs/specs/components/Layout/LayoutPanel.spec.md) · [CodeBlock](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/docs/specs/components/CodeBlock/CodeBlock.spec.md)
 

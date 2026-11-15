@@ -136,3 +136,42 @@ import { Tabs } from '@coffeehc/xui-react/tabs';
 将正文放在主区，相关元数据放入 inspector。Tabs 在同一份已读取的记录上切换正文与堆栈。需要保留列对齐时用 CodeBlock 的 wrap={false}。结构化日志可直接设置 detailLayout="workspace"。
 
 [配置和用法](FOUNDATIONS_V5.md#富内容工作区) · [日志行详情示例](../examples/log-react/app.tsx) · [阅读与回焦用例](../tests/browser/content-workspace.spec.mjs) · [BROWSER-012](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 排列工具栏并设置局部密度
+
+关键词：工具栏分组、局部密度、紧凑工具栏、可换行布局、网格布局、局部尺寸
+
+```tsx
+import { Stack, Grid, Toolbar, ControlSizeProvider } from '@coffeehc/xui-react/layout';
+```
+
+用 Stack 排列一行或一列，用 Grid 按容器宽度分列。Toolbar.Group 组织同组动作，Toolbar.controlSize 或 ControlSizeProvider.size 提供局部默认尺寸，实例可显式指定。
+
+[布局与尺寸](FOUNDATIONS_V5.md#尺寸) · [即时和手动查询示例](../examples/foundations-v5-react/app.tsx) · [SHELL-016](ADOPTION_CHECKLIST.md#页面框架与具名-slot)
+
+## 配置表单字段和局部主题
+
+关键词：横排表单、字段部件、字段错误样式、局部主题、组件配方、选中条目样式、选中行的次要文字
+
+```tsx
+import { Field, FormLayout } from '@coffeehc/xui-react/forms';
+import { ThemeScope, compileComponentTheme } from '@coffeehc/xui-react/layout';
+import { Item } from '@coffeehc/xui-react/display';
+```
+
+Field.Root 关联标签、控件、帮助和错误。用 ThemeScope 限定配方范围，在 compileComponentTheme 中选择 component、part 和适用的尺寸或状态。由宿主把当前选中值传给 Item.selected，说明文字可单独匹配 selected。
+
+[部件和配方](FOUNDATIONS_V5.md#组件配方) · [选择条目和编辑字段示例](../examples/foundations-v5-react/app.tsx) · [BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 在会话回合里展示工具调用摘要
+
+关键词：工具调用摘要、折叠工具调用、会话工具状态、调用结果未知、tool calls
+
+```tsx
+import { Disclosure } from '@coffeehc/xui-react/navigation';
+import { Item } from '@coffeehc/xui-react/display';
+```
+
+按回合取宿主提供的调用记录，单条用 Item 展示，多条用 Disclosure 折叠。摘要列出各状态的数量，缺失的结果显示为未知。当前回合内展开明细，输入草稿仍保留在工作区。
+
+[工作区用法](FOUNDATIONS_V5.md#富内容工作区) · [会话示例](../examples/workspace-react/app.tsx) · [SHELL-017](ADOPTION_CHECKLIST.md#页面框架与具名-slot)

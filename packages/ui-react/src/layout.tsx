@@ -20,7 +20,7 @@ export type ShellContentInset='standard'|'edge';
 export type SidebarTogglePlacement='top'|'bottom';
 import {useSidebarReveal} from './sidebar-reveal.js';
 import {ShellNavigationContext} from './shell-context.js';
-import {ControlSizeProvider,spaceValue,type Space,type ControlSize,type ThemeStyle} from './foundation.js';
+import {ControlSizeProvider,useControlSize,spaceValue,type Space,type ControlSize,type ThemeStyle} from './foundation.js';
 export {FormLayout} from './forms.js';
 export {ContentWorkspace, type ContentWorkspaceProps} from './content-workspace.js';
 export {ControlSizeProvider,ThemeScope,compileComponentTheme} from './foundation.js';
@@ -94,7 +94,8 @@ export type ToolbarProps = React.ComponentProps<'div'> & {
     controlSize?: ControlSize;
 };
 function ToolbarRoot({ className, orientation, gap, align, justify, wrap, controlSize, style, ...props }: ToolbarProps) {
-    const content = <div role="group" {...props} data-xui-component="toolbar" data-xui-part="root" className={cx('xui-toolbar', className)} style={{ ...(orientation ? { flexDirection: orientation === 'vertical' ? 'column' : 'row' } : {}), ...(gap ? { gap: spaceValue(gap) } : {}), alignItems: align, justifyContent: justify, ...(wrap !== undefined ? { flexWrap: wrap ? 'wrap' : 'nowrap' } : {}), ...style }}/>;
+    const size = useControlSize(controlSize);
+    const content = <div role="group" data-control-size={size} {...props} data-xui-component="toolbar" data-xui-part="root" className={cx('xui-toolbar', className)} style={{ ...(orientation ? { flexDirection: orientation === 'vertical' ? 'column' : 'row' } : {}), ...(gap ? { gap: spaceValue(gap) } : {}), alignItems: align, justifyContent: justify, ...(wrap !== undefined ? { flexWrap: wrap ? 'wrap' : 'nowrap' } : {}), ...style }}/>;
     return controlSize ? <ControlSizeProvider size={controlSize}>{content}</ControlSizeProvider> : content;
 }
 /** A flexible logical group within a toolbar. */
@@ -104,7 +105,8 @@ export function ToolbarGroup({ align = 'start', grow = false, wrap = true, gap =
     wrap?: boolean;
     gap?: Space;
 }) {
-    return <div {...props} data-xui-component="toolbar" data-xui-part="group" className={cx('xui-toolbar-group', className)} style={{ justifyContent: align === 'start' ? 'flex-start' : align === 'end' ? 'flex-end' : 'center', flexGrow: grow ? 1 : 0, flexWrap: wrap ? 'wrap' : 'nowrap', gap: spaceValue(gap), ...style }}/>;
+    const size = useControlSize();
+    return <div {...props} data-control-size={size} data-xui-component="toolbar" data-xui-part="group" className={cx('xui-toolbar-group', className)} style={{ justifyContent: align === 'start' ? 'flex-start' : align === 'end' ? 'flex-end' : 'center', flexGrow: grow ? 1 : 0, flexWrap: wrap ? 'wrap' : 'nowrap', gap: spaceValue(gap), ...style }}/>;
 }
 export const Toolbar = Object.assign(ToolbarRoot, { Group: ToolbarGroup });
 export type PageHeaderProps=Omit<React.ComponentProps<'header'>,'title'> & {title:React.ReactNode;description?:React.ReactNode;actions?:React.ReactNode;meta?:React.ReactNode};

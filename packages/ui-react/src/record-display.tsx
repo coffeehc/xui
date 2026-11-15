@@ -37,23 +37,28 @@ export type ItemProps = Omit<React.ComponentProps<'div'>, 'title' | 'children'> 
   description?: React.ReactNode;
   metadata?: React.ReactNode;
   actions?: React.ReactNode;
+  /** Presentation of the host's selected record. The interactive owner supplies ARIA semantics. */
+  selected?: boolean;
   gap?: Space;
   align?: 'start' | 'center' | 'end';
   wrap?: boolean;
 };
 
 /** Composes a record inside a cell or list item. Links and buttons supply their own semantics. */
-export function Item({ title, leading, description, metadata, actions, gap, align, wrap = true, style, className, ...props }: ItemProps) {
-  return <div {...props} className={cx('xui-item', className)} data-xui-component="item" data-xui-part="root"
+export function Item({ title, leading, description, metadata, actions, selected = false, gap, align, wrap = true, style, className, ...props }: ItemProps) {
+  const part = (name: string) => ({
+    'data-xui-component': 'item', 'data-xui-part': name, 'data-selected': selected || undefined,
+  });
+  return <div {...props} className={cx('xui-item', className)} {...part('root')}
     style={{ gap: gap && spaceValue(gap), alignItems: align, flexWrap: wrap ? undefined : 'nowrap', ...style }}>
-    <div className="xui-item-content" data-xui-component="item" data-xui-part="content">
-      {hasContent(leading) && <div data-xui-component="item" data-xui-part="leading">{leading}</div>}
-      <div className="xui-item-body" data-xui-component="item" data-xui-part="body">
-        <div data-xui-component="item" data-xui-part="title">{title}</div>
-        {hasContent(description) && <div className="xui-help" data-xui-component="item" data-xui-part="description">{description}</div>}
+    <div className="xui-item-content" {...part('content')}>
+      {hasContent(leading) && <div {...part('leading')}>{leading}</div>}
+      <div className="xui-item-body" {...part('body')}>
+        <div {...part('title')}>{title}</div>
+        {hasContent(description) && <div className="xui-help" {...part('description')}>{description}</div>}
       </div>
     </div>
-    {hasContent(metadata) && <div data-xui-component="item" data-xui-part="metadata">{metadata}</div>}
-    {hasContent(actions) && <div className="xui-item-actions" data-xui-component="item" data-xui-part="actions">{actions}</div>}
+    {hasContent(metadata) && <div {...part('metadata')}>{metadata}</div>}
+    {hasContent(actions) && <div className="xui-item-actions" {...part('actions')}>{actions}</div>}
   </div>;
 }

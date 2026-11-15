@@ -45,11 +45,18 @@ function FieldRoot({ controlId, required = false, invalid = false, orientation, 
         }
     };
     describe(children);
+    const size = useControlSize();
     const field = { id, required, invalid, describedBy: [...new Set([...initial, ...ids])].join(' ') || undefined, register };
-    return <FieldContext.Provider value={field}><div {...props} data-xui-component="field" data-xui-part="root" data-invalid={invalid || undefined} data-orientation={orientation ?? layout} className={cx('xui-field', className)}>{children}</div></FieldContext.Provider>;
+    return <FieldContext.Provider value={field}><div {...props} data-control-size={size} data-xui-component="field" data-xui-part="root" data-invalid={invalid || undefined} data-orientation={orientation ?? layout} className={cx('xui-field', className)}>{children}</div></FieldContext.Provider>;
 }
-function FieldLabel({ className, children, ...props }: React.ComponentProps<'label'>) { const field = React.useContext(FieldContext); return <label {...props} htmlFor={field?.id ?? props.htmlFor} data-xui-component="field" data-xui-part="label" className={cx('xui-label', className)}>{children}{field?.required && <span aria-hidden="true"> *</span>}</label>; }
-function FieldControl({ className, ...props }: React.ComponentProps<'div'>) { return <div {...props} data-xui-component="field" data-xui-part="control" className={cx('xui-field-control', className)}/>; }
+function FieldLabel({ className, children, ...props }: React.ComponentProps<'label'>) {
+    const field = React.useContext(FieldContext), size = useControlSize();
+    return <label {...props} htmlFor={field?.id ?? props.htmlFor} data-xui-component="field" data-xui-part="label" data-control-size={size} data-invalid={field?.invalid || undefined} className={cx('xui-label', className)}>{children}{field?.required && <span aria-hidden="true"> *</span>}</label>;
+}
+function FieldControl({ className, ...props }: React.ComponentProps<'div'>) {
+    const field = React.useContext(FieldContext), size = useControlSize();
+    return <div {...props} data-xui-component="field" data-xui-part="control" data-control-size={size} data-invalid={field?.invalid || undefined} className={cx('xui-field-control', className)}/>;
+}
 /** Status color does not replace the host's invalid fact. Empty messages have no description ID. */
 export type FieldStatusProps = React.ComponentProps<'p'> & {
     tone?: 'neutral' | 'error' | 'warning' | 'success';
@@ -59,7 +66,8 @@ function FieldDescription({ tone = 'neutral', status = false, className, id: pro
 }) {
     const field = React.useContext(FieldContext), generated = React.useId(), id = provided ?? (field ? field.id + (status ? '-status' : '-help') : generated), present = children !== null && children !== undefined && children !== false && children !== '';
     React.useLayoutEffect(() => { field?.register?.(id, present); return () => field?.register?.(id, false); }, [field?.register, id, present]);
-    return present ? <p {...props} id={id} data-xui-component="field" data-xui-part={status ? 'status' : 'help'} data-tone={tone} className={cx(status && tone === 'error' ? 'xui-error' : 'xui-help', className)}>{children}</p> : null;
+    const size = useControlSize();
+    return present ? <p {...props} id={id} data-xui-component="field" data-control-size={size} data-invalid={field?.invalid || undefined} data-xui-part={status ? 'status' : 'help'} data-tone={tone} className={cx(status && tone === 'error' ? 'xui-error' : 'xui-help', className)}>{children}</p> : null;
 }
 function FieldHelp(props: React.ComponentProps<'p'>) { return <FieldDescription {...props}/>; }
 function FieldStatus(props: FieldStatusProps) { return <FieldDescription {...props} status/>; }
@@ -88,9 +96,10 @@ function FieldFrame({ label, children, help, error, required = false, controlId,
                 return nested;
         }
     } };
+    const size = useControlSize();
     const id = controlId ?? childId(children) ?? autoId;
     const describedBy = [help ? `${id}-help` : '', error ? `${id}-error` : ''].filter(Boolean).join(' ') || undefined;
-    return <FieldContext.Provider value={{ id, describedBy, invalid: Boolean(error), required }}><div {...props} data-xui-component="field" data-xui-part="root" data-invalid={!!error || undefined} data-orientation={orientation} className={cx('xui-field', className)}>
+    return <FieldContext.Provider value={{ id, describedBy, invalid: Boolean(error), required }}><div {...props} data-control-size={size} data-xui-component="field" data-xui-part="root" data-invalid={!!error || undefined} data-orientation={orientation} className={cx('xui-field', className)}>
     <FieldLabel>{label}</FieldLabel>{children}
     {help && <FieldHelp id={`${id}-help`}>{help}</FieldHelp>}{error && <FieldStatus tone="error" id={`${id}-error`}>{error}</FieldStatus>}
   </div></FieldContext.Provider>;
@@ -144,8 +153,8 @@ export interface InputGroupRootProps extends React.ComponentProps<'div'> {
 /** One Field control; addons never receive its id or input semantics. */
 export const InputGroup={
  Root:function InputGroupRoot({className,layout='inline',controlSize,children,...props}:InputGroupRootProps){const size=useControlSize(controlSize),field=React.useContext(FieldContext);return <ControlSizeProvider size={size}><div {...props} data-control-size={size} data-xui-component="inputGroup" data-xui-part="root" className={cx('xui-input-group',className)} data-layout={layout} data-invalid={field?.invalid||undefined}>{children}</div></ControlSizeProvider>;},
- Addon:function InputGroupAddon({className,...props}:React.ComponentProps<'span'>){return <span {...props} data-xui-component="inputGroup" data-xui-part="addon" className={cx('xui-input-addon',className)}/>;},
+ Addon:function InputGroupAddon({className,...props}:React.ComponentProps<'span'>){const size=useControlSize();return <span {...props} data-control-size={size} data-xui-component="inputGroup" data-xui-part="addon" className={cx('xui-input-addon',className)}/>;},
  Input,
  Textarea,
- Button:function InputGroupButton({className,type='button',shape,'data-icon':icon,...props}:React.ComponentProps<'button'>&{shape?:IconShape;'data-icon'?:boolean|'true'|'false'}){return <button {...props} data-xui-component="inputGroup" data-xui-part="action" data-icon={icon} {...(shape?{'data-icon-shape':shape}:{})} type={type} className={cx('xui-input-action',icon===true||icon==='true'?'xui-icon-paint':undefined,className)}/>;},
+ Button:function InputGroupButton({className,type='button',shape,'data-icon':icon,...props}:React.ComponentProps<'button'>&{shape?:IconShape;'data-icon'?:boolean|'true'|'false'}){const size=useControlSize();return <button {...props} data-control-size={size} data-xui-component="inputGroup" data-xui-part="action" data-icon={icon} {...(shape?{'data-icon-shape':shape}:{})} type={type} className={cx('xui-input-action',icon===true||icon==='true'?'xui-icon-paint':undefined,className)}/>;},
 };

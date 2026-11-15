@@ -60,7 +60,7 @@ export type ComponentThemeRule = {
         part: (typeof componentParts)[C][number];
         variant?: C extends 'button' ? 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'link' | 'text' : never;
         size?: C extends 'item' | 'metadataList' | 'contentWorkspace' | 'codeBlock' ? never : ControlSize | 'xs';
-        state?: 'hover' | 'pressed' | 'focus-visible' | 'disabled' | 'readOnly' | 'invalid';
+        state?: 'hover' | 'pressed' | 'focus-visible' | 'disabled' | 'readOnly' | 'invalid' | (C extends 'item' ? 'selected' : never);
         /** Environment conditions are combined, preserving rule order. */
         when?: {
             pointer?: 'coarse' | 'fine';
@@ -75,6 +75,7 @@ const states = {
     pressed: ':is(:active,[data-pressed="true"]):not(:disabled,[aria-disabled="true"],[data-disabled])',
     'focus-visible': ':focus-visible',
     disabled: ':is(:disabled,[aria-disabled="true"],[data-disabled])',
+    selected: '[data-selected="true"]',
     readOnly: ':is([readonly],[aria-readonly="true"])',
     invalid: ':is([aria-invalid="true"],[data-invalid="true"])',
 };
@@ -93,7 +94,7 @@ export function compileComponentTheme(name: string, rules: readonly ComponentThe
             throw new TypeError('Unknown component theme variant');
         if (rule.size !== undefined && (['item', 'metadataList', 'contentWorkspace', 'codeBlock'].includes(rule.component) || !['sm', 'default', 'lg', 'xs'].includes(rule.size)))
             throw new TypeError('Unknown component theme size');
-        if (rule.state !== undefined && !Object.hasOwn(states, rule.state))
+        if (rule.state !== undefined && (!Object.hasOwn(states, rule.state) || (rule.state === 'selected' && rule.component !== 'item')))
             throw new TypeError('Unknown component theme state');
         const selector = `[data-xui-component="${rule.component}"][data-xui-part="${rule.part}"]`
             + (rule.variant ? `[data-variant="${rule.variant}"]` : '')

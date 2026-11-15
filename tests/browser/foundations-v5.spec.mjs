@@ -91,3 +91,45 @@ test('standalone item wraps its action while keeping the same keyboard target',a
   await page.keyboard.press('Escape');
   await expect(edit).toBeFocused();
 });
+
+test('size, validation and selection recipes follow the displayed parts', async ({page}) => {
+  await page.goto('/foundations-v5-react/');
+  const description = page.getByText('Shared research workspace', {exact:true});
+  const original = await description.evaluate(node => getComputedStyle(node).fontWeight);
+  const select = page.getByRole('checkbox', {name:'Select project'});
+  await select.check();
+  await expect(description).toHaveCSS('font-weight', await description.evaluate(node =>
+    getComputedStyle(node).getPropertyValue('--font-weight-heading').trim()));
+  await select.uncheck();
+  await expect(description).toHaveCSS('font-weight', original);
+
+  const group = page.locator('[data-xui-component="inputGroup"][data-xui-part="root"]').first();
+  await expect(group.locator('[data-xui-part="addon"]')).toHaveAttribute('data-control-size', 'sm');
+  await page.getByRole('button', {name:'Edit record'}).click();
+  const label = page.getByText('Record name', {exact:true});
+  const before = await label.evaluate(node => getComputedStyle(node).color);
+  await page.getByRole('button', {name:'Save', exact:true}).click();
+  await expect(label).toHaveAttribute('data-invalid', 'true');
+  await expect(label).not.toHaveCSS('color', before);
+  await page.getByRole('textbox', {name:'Record name'}).fill('Correction');
+  await expect(label).toHaveCSS('color', before);
+});
+
+test('conversation tools show real counts and unknown results, and folding preserves the draft', async ({page}) => {
+  await page.setViewportSize({width:390,height:720});
+  await page.goto('/workspace-react/?tools');
+  const single = page.getByRole('region', {name:'Read the latest notes'});
+  await expect(single.getByText('Read notes')).toBeVisible();
+  await expect(single.getByRole('button')).toHaveCount(0);
+  const multi = page.getByRole('region', {name:'Prepare the weekly report'});
+  const toggle = multi.getByRole('button', {name:'3 tool calls · 1 completed, 1 running, 1 result unknown'});
+  const draft = page.getByRole('textbox', {name:'Message draft'});
+  await draft.fill('Keep this message');
+  await toggle.focus();
+  await toggle.press('Enter');
+  await expect(multi.getByText('Result unknown', {exact:true})).toBeVisible();
+  await toggle.press('Space');
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await expect(draft).toHaveValue('Keep this message');
+});
