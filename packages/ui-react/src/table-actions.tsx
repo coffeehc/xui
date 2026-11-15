@@ -1,3 +1,4 @@
+import {compoundPart} from './foundation.js';
 import * as React from 'react';
 import {Button, type ButtonTone} from './button.js';
 import {Menu} from './menu.js';
@@ -28,7 +29,7 @@ function ActionButton({action, ref, returnFocus}: {
   ref?: React.Ref<HTMLButtonElement>;
   returnFocus?: () => HTMLButtonElement | null;
 }) {
-  return <Button ref={ref} variant="text" size="xs" tone={action.tone}
+  return <Button {...compoundPart('tableActions', 'inlineAction')} ref={ref} variant="text" size="xs" tone={action.tone}
     aria-label={action.ariaLabel} disabled={action.disabled} onClick={event => {
       const button = event.currentTarget;
       action.onAction(returnFocus ?? (() => button.isConnected ? button : null));
@@ -37,7 +38,7 @@ function ActionButton({action, ref, returnFocus}: {
 
 /** Children remain inline. Only configured actions participate in the overflow policy. */
 export function TableActions({items, overflow, children, className, ...props}: TableActionsProps) {
-  const layout = {...props, className: cx('xui-table-actions', className)};
+  const layout = {...props, ...compoundPart('tableActions', 'root'), className: cx('xui-table-actions', className)};
   if (items && new Set(items.map(item => item.id)).size !== items.length)
     throw new TypeError('TableActions requires distinct action IDs');
   if (overflow && items)
@@ -117,7 +118,7 @@ function OverflowActions({items, overflow, children, ...props}: LayoutProps & {i
         setMenuLayout(null);
       }
     }}>
-      {menu.length > 0 && <Menu.Trigger ref={more} render={<Button variant="text" size="xs"/>}
+      {menu.length > 0 && <Menu.Trigger {...compoundPart('tableActions', 'overflowTrigger')} ref={more} render={<Button variant="text" size="xs"/>}
         aria-label={overflow.ariaLabel}>{overflow.label}</Menu.Trigger>}
       <Menu.Content ref={popup} finalFocus={finalFocus} positionerProps={{align:'end'}}>
         {menu.map(item => <Menu.Item key={item.id} disabled={item.disabled} tone={item.tone} aria-label={item.ariaLabel}

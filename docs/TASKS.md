@@ -149,6 +149,18 @@ import { Stack, Grid, Toolbar, ControlSizeProvider } from '@coffeehc/xui-react/l
 
 [布局与尺寸](FOUNDATIONS_V5.md#尺寸) · [即时和手动查询示例](../examples/foundations-v5-react/app.tsx) · [SHELL-016](ADOPTION_CHECKLIST.md#页面框架与具名-slot)
 
+## 配置记录页主题
+
+关键词：记录页主题、表格主题、选中行的编号、行操作样式、危险菜单项、详情标题、活动标签、record page theme
+
+```tsx
+import { ThemeScope, compileComponentTheme } from '@coffeehc/xui-react/layout';
+```
+
+按行选中状态配置主列的说明。行内操作和更多按钮用 tableActions 配方，收入菜单的危险动作用 menu.item 的 tone。在同一作用域内分别配置 Sheet、Dialog 标题和选中的 Tabs.Tab。
+
+[部件与配置示例](FOUNDATIONS_V5.md#记录页主题) · [手动查询与行详情示例](../examples/query-page-react/app.tsx) · [BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
 ## 配置表单字段和局部主题
 
 关键词：横排表单、字段部件、字段错误样式、局部主题、组件配方、选中条目样式、选中行的次要文字

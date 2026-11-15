@@ -44,7 +44,13 @@ export function ThemeScope({ name, style, children, ...props }: Omit<React.Compo
 export function spaceValue(space: Space): string {
     return space === 'none' ? '0' : `var(--space-${space}-gap)`;
 }
+const overlayParts = ['popup', 'backdrop', 'header', 'title', 'description', 'body', 'footer', 'closeButton'] as const;
 const componentParts = {
+    dataTable: ['root', 'row', 'headerCell', 'cell'],
+    tableActions: ['root', 'inlineAction', 'overflowTrigger'],
+    menu: ['trigger', 'popup', 'item', 'separator', 'heading', 'icon'],
+    dialog: overlayParts, sheet: overlayParts,
+    tabs: ['root', 'list', 'tab', 'panel'],
     button: ['root'], toolbar: ['root', 'group'], field: ['root', 'label', 'control', 'help', 'status'],
     item: ['root', 'content', 'leading', 'body', 'title', 'description', 'metadata', 'actions'],
     metadataList: ['root', 'entry', 'label', 'value'],
@@ -54,21 +60,32 @@ const componentParts = {
 } as const;
 /** Public component names and parts accepted by the theme compiler. */
 export type ThemeComponent = keyof typeof componentParts;
+type Part<C extends ThemeComponent> = (typeof componentParts)[C][number];
+// Compound parts can share a DOM node with Button or another public component.
+const compoundAttributes = {
+    dataTable: 'data-xui-table-part', tableActions: 'data-xui-actions-part', menu: 'data-xui-menu-part',
+    dialog: 'data-xui-dialog-part', sheet: 'data-xui-sheet-part', tabs: 'data-xui-tabs-part',
+} as const;
+export function compoundPart<C extends keyof typeof compoundAttributes>(component: C, part: Part<C>) {
+    return { [compoundAttributes[component]]: part };
+}
+const sizedComponents = ['button', 'toolbar', 'field', 'tokenizer', 'input', 'inputGroup', 'select', 'textarea'] as const;
+const selectedParts = {item: componentParts.item, dataTable: ['row', 'cell'], tabs: ['tab']} as const;
+type SelectionState<C, P> = C extends keyof typeof selectedParts
+    ? P extends (typeof selectedParts)[C][number] ? 'selected' : never : never;
+type ThemeRule<C extends ThemeComponent, P extends Part<C>> = {
+    component: C;
+    part: P;
+    variant?: C extends 'button' ? 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'link' | 'text' : never;
+    tone?: C extends 'menu' ? P extends 'item' ? 'default' | 'danger' : never : never;
+    size?: C extends (typeof sizedComponents)[number] ? ControlSize | 'xs' : never;
+    state?: 'hover' | 'pressed' | 'focus-visible' | 'disabled' | 'readOnly' | 'invalid' | SelectionState<C, P>;
+    /** Environment conditions are combined, preserving rule order. */
+    when?: {pointer?: 'coarse' | 'fine'; minWidth?: string; maxWidth?: string};
+    style: ThemeStyle;
+};
 export type ComponentThemeRule = {
-    [C in ThemeComponent]: {
-        component: C;
-        part: (typeof componentParts)[C][number];
-        variant?: C extends 'button' ? 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'link' | 'text' : never;
-        size?: C extends 'item' | 'metadataList' | 'contentWorkspace' | 'codeBlock' ? never : ControlSize | 'xs';
-        state?: 'hover' | 'pressed' | 'focus-visible' | 'disabled' | 'readOnly' | 'invalid' | (C extends 'item' ? 'selected' : never);
-        /** Environment conditions are combined, preserving rule order. */
-        when?: {
-            pointer?: 'coarse' | 'fine';
-            minWidth?: string;
-            maxWidth?: string;
-        };
-        style: ThemeStyle;
-    };
+    [C in ThemeComponent]: { [P in Part<C>]: ThemeRule<C, P> }[Part<C>];
 }[ThemeComponent];
 const states = {
     hover: ':hover:not(:disabled,[aria-disabled="true"],[data-disabled])',
@@ -92,14 +109,20 @@ export function compileComponentTheme(name: string, rules: readonly ComponentThe
             throw new TypeError('Unknown component theme part');
         if (rule.variant !== undefined && (rule.component !== 'button' || !['primary', 'secondary', 'outline', 'ghost', 'destructive', 'link', 'text'].includes(rule.variant)))
             throw new TypeError('Unknown component theme variant');
-        if (rule.size !== undefined && (['item', 'metadataList', 'contentWorkspace', 'codeBlock'].includes(rule.component) || !['sm', 'default', 'lg', 'xs'].includes(rule.size)))
+        if (rule.size !== undefined && (!(sizedComponents as readonly string[]).includes(rule.component) || !['sm', 'default', 'lg', 'xs'].includes(rule.size)))
             throw new TypeError('Unknown component theme size');
-        if (rule.state !== undefined && (!Object.hasOwn(states, rule.state) || (rule.state === 'selected' && rule.component !== 'item')))
+        if (rule.tone !== undefined && (rule.component !== 'menu' || rule.part !== 'item' || !['default', 'danger'].includes(rule.tone)))
+            throw new TypeError('Unknown component theme tone');
+        const selectable = selectedParts[rule.component as keyof typeof selectedParts] as readonly string[] | undefined;
+        if (rule.state !== undefined && (!Object.hasOwn(states, rule.state) || (rule.state === 'selected' && !selectable?.includes(rule.part))))
             throw new TypeError('Unknown component theme state');
-        const selector = `[data-xui-component="${rule.component}"][data-xui-part="${rule.part}"]`
+        const attribute = compoundAttributes[rule.component as keyof typeof compoundAttributes];
+        const target = attribute ? `[${attribute}="${rule.part}"]` : `[data-xui-component="${rule.component}"][data-xui-part="${rule.part}"]`;
+        const selector = target
+            + (rule.tone ? `[data-tone="${rule.tone}"]` : '')
             + (rule.variant ? `[data-variant="${rule.variant}"]` : '')
             + (rule.size ? `:is([data-control-size="${rule.size}"],[data-size="${rule.size}"])` : '')
-            + (rule.state ? states[rule.state] : '');
+            + (rule.state === 'selected' && rule.component === 'tabs' ? '[aria-selected="true"]' : rule.state ? states[rule.state] : '');
         const declarations = Object.entries(rule.style).filter(([, value]) => value !== undefined).map(([key, value]) => {
             const property = key.startsWith('--') ? key : key.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase());
             if (!/^(--)?[a-z][a-z0-9-]*$/.test(property) || /[{};<>]/.test(String(value)))
@@ -108,7 +131,9 @@ export function compileComponentTheme(name: string, rules: readonly ComponentThe
                 throw new TypeError('Use a CSS unit for dimensional theme values');
             return `${property}:${value}`;
         });
-        let result = `${selector}{${declarations.join(';')}}`;
+        // A projected portal can be both scope root and part. An implicit scoped
+        // selector only reaches descendants. :where keeps the original specificity.
+        let result = `:where(:scope, :scope *)${selector}{${declarations.join(';')}}`;
         if (rule.when) {
             const conditions = [];
             for (const [key, value] of Object.entries(rule.when)) {

@@ -70,3 +70,19 @@ test('selection is local to each Item and never implies an interactive row role'
   assert.doesNotMatch(markup, /aria-selected|role="option"|tabindex/i);
   assert.throws(() => compileComponentTheme('reader', [{component:'field', part:'label', state:'selected', style:{}}]), /state/);
 });
+
+test('record themes validate the combination of part, tone and selection at runtime', () => {
+  for (const [rule, why] of [
+    [{component:'menu',part:'item',tone:'warning'}, /tone/],
+    [{component:'menu',part:'popup',tone:'danger'}, /tone/],
+    [{component:'tableActions',part:'overflowTrigger',tone:'danger'}, /tone/],
+    [{component:'tabs',part:'panel',state:'selected'}, /state/],
+    [{component:'dataTable',part:'headerCell',state:'selected'}, /state/],
+    [{component:'sheet',part:'title',size:'sm'}, /size/],
+  ]) assert.throws(() => compileComponentTheme('records', [{...rule,style:{}}]), why);
+  for (const component of ['dialog','sheet']) {
+    for (const part of ['popup','backdrop','header','title','description','body','footer','closeButton']) {
+      assert.ok(compileComponentTheme('records', [{component,part,style:{color:'inherit'}}]).includes('color:inherit'));
+    }
+  }
+});

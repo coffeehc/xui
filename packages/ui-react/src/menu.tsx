@@ -1,4 +1,4 @@
-import {usePortalTheme} from './foundation.js';
+import {compoundPart,usePortalTheme} from './foundation.js';
 import {useOwnedController} from './controller.js';
 import {Button} from './button.js';
 import {assertControllerProps} from './controller.js';
@@ -21,27 +21,27 @@ function Popup({className,ref,...props}:React.ComponentProps<typeof Base.Popup>)
  const theme=usePortalTheme(),popup=React.useRef<HTMLDivElement>(null);
  React.useImperativeHandle(ref,()=>popup.current!);
  React.useLayoutEffect(()=>popup.current?bindMenuKeyboardFocus(popup.current):undefined,[]);
- return <Base.Popup {...theme} {...props} style={{...theme.style,...props.style}} ref={popup} className={branded('xui-layer xui-floating xui-menu-popup',className)}/>;
+ return <Base.Popup {...compoundPart('menu', 'popup')} {...theme} {...props} style={{...theme.style,...props.style}} ref={popup} className={branded('xui-layer xui-floating xui-menu-popup',className)}/>;
 }
 export const Menu = {
  ...Base,Root,RadioGroup,
  /** Uncomposed inline triggers use the shared text action; explicit render keeps its presentation. */
- Trigger:function Trigger({render,...props}:React.ComponentProps<typeof Base.Trigger>){return <Base.Trigger {...props} render={render??<Button variant="text"/>}/>;},
+ Trigger:function Trigger({render,...props}:React.ComponentProps<typeof Base.Trigger>){return <Base.Trigger {...props} {...compoundPart('menu', 'trigger')} render={render??<Button variant="text"/>}/>;},
  Popup,
  /** Serializable menu composition with an owned default or fully replaced public controller. */
  View:MenuView,
  /** Standalone, noninteractive title. GroupLabel names an enclosing Group instead. */
- Heading:function Heading({className,...props}:React.ComponentProps<'div'>){return <div role="presentation" {...props} className={cx('xui-help',className)}/>;},
- Separator:function Separator({className,...props}:MenuSeparatorProps){return <Base.Separator {...props} className={branded('xui-menu-separator',className)}/>;},
+ Heading:function Heading({className,...props}:React.ComponentProps<'div'>){return <div role="presentation" {...props} {...compoundPart('menu', 'heading')} className={cx('xui-help',className)}/>;},
+ Separator:function Separator({className,...props}:MenuSeparatorProps){return <Base.Separator {...props} {...compoundPart('menu', 'separator')} className={branded('xui-menu-separator',className)}/>;},
  /** Decorative icon slot. Its direct SVG child follows the shared control icon size. */
- Icon: function Icon({className,...props}:React.ComponentProps<'span'>){return <span aria-hidden="true" {...props} className={cx('xui-icon-container xui-menu-icon',className)}/>;},
- SubmenuTrigger:function SubmenuTrigger({className,...props}:React.ComponentProps<typeof Base.SubmenuTrigger>){return <Base.SubmenuTrigger {...props} className={branded('xui-menu-item',className)}/>;},
- Item: function Item({className,tone='default',...props}:MenuItemProps){return <Base.Item {...props} data-tone={tone} className={branded('xui-menu-item',className)}/>;},
- LinkItem: function LinkItem({className,...props}:React.ComponentProps<typeof Base.LinkItem>){return <Base.LinkItem {...props} className={branded('xui-menu-item',className)}/>;},
- CheckboxItem: function CheckboxItem(allProps:MenuCheckboxItemProps){const {className,controller,checked,defaultChecked,onCheckedChange,...props}=allProps;assertControllerProps(controller,allProps,['checked','defaultChecked','onCheckedChange']);const state=useValue({controller,value:checked,defaultValue:defaultChecked??false,onValueChange:onCheckedChange});return <Base.CheckboxItem {...props} checked={state.value} onCheckedChange={state.onValueChange} className={branded('xui-menu-item',className)}/>;},
- RadioItem: function RadioItem({className,...props}:React.ComponentProps<typeof Base.RadioItem>){return <Base.RadioItem {...props} className={branded('xui-menu-item',className)}/>;},
- GroupLabel: function GroupLabel({className,...props}:React.ComponentProps<typeof Base.GroupLabel>){return <Base.GroupLabel {...props} className={branded('xui-help',className)}/>;},
- Content: function Content({positionerProps,...props}:React.ComponentProps<typeof Base.Popup> & {positionerProps?:React.ComponentProps<typeof Base.Positioner>}){const theme=usePortalTheme();return <Base.Portal><Base.Positioner side="bottom" align="start" {...positionerProps} className={branded('xui-positioner',positionerProps?.className)}><Popup {...props}/></Base.Positioner></Base.Portal>;},
+ Icon: function Icon({className,...props}:React.ComponentProps<'span'>){return <span aria-hidden="true" {...props} {...compoundPart('menu', 'icon')} className={cx('xui-icon-container xui-menu-icon',className)}/>;},
+ SubmenuTrigger:function SubmenuTrigger({className,...props}:React.ComponentProps<typeof Base.SubmenuTrigger>){return <Base.SubmenuTrigger {...props} {...compoundPart('menu', 'item')} className={branded('xui-menu-item',className)}/>;},
+ Item: function Item({className,tone='default',...props}:MenuItemProps){return <Base.Item {...props} {...compoundPart('menu', 'item')} data-tone={tone} className={branded('xui-menu-item',className)}/>;},
+ LinkItem: function LinkItem({className,...props}:React.ComponentProps<typeof Base.LinkItem>){return <Base.LinkItem {...props} {...compoundPart('menu', 'item')} className={branded('xui-menu-item',className)}/>;},
+ CheckboxItem: function CheckboxItem(allProps:MenuCheckboxItemProps){const {className,controller,checked,defaultChecked,onCheckedChange,...props}=allProps;assertControllerProps(controller,allProps,['checked','defaultChecked','onCheckedChange']);const state=useValue({controller,value:checked,defaultValue:defaultChecked??false,onValueChange:onCheckedChange});return <Base.CheckboxItem {...props} {...compoundPart('menu', 'item')} checked={state.value} onCheckedChange={state.onValueChange} className={branded('xui-menu-item',className)}/>;},
+ RadioItem: function RadioItem({className,...props}:React.ComponentProps<typeof Base.RadioItem>){return <Base.RadioItem {...props} {...compoundPart('menu', 'item')} className={branded('xui-menu-item',className)}/>;},
+ GroupLabel: function GroupLabel({className,...props}:React.ComponentProps<typeof Base.GroupLabel>){return <Base.GroupLabel {...props} {...compoundPart('menu', 'heading')} className={branded('xui-help',className)}/>;},
+ Content: function Content({positionerProps,...props}:React.ComponentProps<typeof Base.Popup> & {positionerProps?:React.ComponentProps<typeof Base.Positioner>}){return <Base.Portal><Base.Positioner side="bottom" align="start" {...positionerProps} className={branded('xui-positioner',positionerProps?.className)}><Popup {...props}/></Base.Positioner></Base.Portal>;},
 };
 
 interface MenuViewParts {

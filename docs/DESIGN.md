@@ -2639,6 +2639,9 @@ Field.Root/Label/Control/Help/Status 支持独立组合，FormLayout 提供按�
 
 ThemeScope 和 compileComponentTheme 以公开 component/part、变体、尺寸、状态及环境条件编译作用域 CSS。产品可以在公开部件的 className/style、Input/Select 的 controlProps 和主题配方配置样式，配方使用语义变量并验收可访问性。派生浮层接收 React 作用域的主题变量与尺寸，主控件 ref、表单值与事件仍按其公开接口连接。CSS归属检查允许这些已公开的部件和配置，推荐配方作为默认主题提供。
 
+记录页的表格行与单元格读取 DataTable.rowState 的选中事实，单元格可用 context.selected 配置 Item 的说明。TableActions 的行内操作、更多入口、派生 Menu 的危险项、Dialog 与 Sheet 的标题和 Tabs 的选中项可在一个局部主题中分别配置。产品沿用 TableActions 的回焦函数，将弹层关闭后的焦点送回当前有效的行操作入口。[记录页主题](FOUNDATIONS_V5.md#记录页主题)
+
+
 记录主列和列表条目使用 Item 组合标题、前置内容、描述、元信息与操作。宿主选择能打开记录的链接或按钮。MetadataList 用原生描述列表呈现只读名称和值，各 Entry 在同一行组内保留阅读顺序。横排时标签可调宽，列表自身净宽不超过 24rem 时值移至标签下方；显式纵排适合长文本。两者使用 Space 调间距，具名部件通过作用域主题配置。具体入口与部件见[记录展示](FOUNDATIONS_V5.md#记录展示)。
 
 表格行操作按行内可用宽度收纳。宿主指定常驻、窄时收纳与固定菜单动作；同一动作的名称、禁用、危险语义与执行入口保持一致。打开菜单时保持该次操作的排列，键盘关闭后回到所属行。详见[行操作与溢出菜单](FOUNDATIONS_V5.md#行操作与溢出菜单)。

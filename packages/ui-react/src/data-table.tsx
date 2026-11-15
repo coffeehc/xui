@@ -1,6 +1,7 @@
 import {useDataTableColumnSizing,ColumnResizeHandle,type DataTableColumnSizingProps} from './data-table-sizing.js';
 import {isDataTableRowEvent} from './data-table-row-events.js';
 import {observeDataTableLayout} from './data-table-layout.js';
+import {compoundPart} from './foundation.js';
 import * as React from 'react';
 import {validateDataTableKeys,type DataTableViewOptions,type DataTableColumnWidth,type DataTableRowContext,type DataTableColumnResizeOptions} from '@coffeehc/xui-runtime/data-table';
 import {Table,TableContainer,TableRow,TableCell,TableHeaderCell,type TableRowState} from './table.js';
@@ -13,7 +14,10 @@ import {OverflowTextInteraction} from './overflow-text-context.js';
 export type {DataTablePagination,DataTableCursorPagination,DataTableLabels,DataTableCount,DataTableStatus,DataTableLayout,DataTableViewOptions,DataTableColumnWidth,DataTableRowContext,DataTableColumnResizeOptions} from '@coffeehc/xui-runtime/data-table';
 export type {DataTableColumnSizingProps} from './data-table-sizing.js';
 export type {TableRowState,TableRowTone} from './table.js';
-export interface DataTableCellContext extends DataTableRowContext {}
+export interface DataTableCellContext extends DataTableRowContext {
+  /** Mirrors rowState.selected for composed cell content. */
+  selected?: boolean;
+}
 /** React row callbacks receive synthetic events with currentTarget equal to the semantic tr. */
 export interface DataTableRowEvents<T> {
   onClick?:(row:T,context:DataTableRowContext,event:React.MouseEvent<HTMLTableRowElement>)=>void;
@@ -55,7 +59,13 @@ function stickyEdge<T>({id,sticky}:DataTableColumn<T>) {
 /** One stable row surface lends existing actions to passive text reveal. */
 function DataRow<T>({row,columns,context,state,events}:{row:T;columns:readonly DataTableColumn<T>[];context:DataTableCellContext;state?:TableRowState;events:React.HTMLAttributes<HTMLTableRowElement>}){
   const interaction=React.useRef<HTMLTableRowElement>(null);
-  return <OverflowTextInteraction.Provider value={interaction}><TableRow ref={interaction} {...state} {...events}>{columns.map(column=><TableCell key={column.id} sticky={stickyEdge(column)} className={column.cellClassName}>{column.cell(row,context)}</TableCell>)}</TableRow></OverflowTextInteraction.Provider>;
+  const cellContext = {...context, selected: state?.selected};
+  return <OverflowTextInteraction.Provider value={interaction}>
+    <TableRow ref={interaction} {...state} {...events} {...compoundPart('dataTable', 'row')}>
+      {columns.map(column => <TableCell key={column.id} sticky={stickyEdge(column)} className={column.cellClassName}
+        {...compoundPart('dataTable', 'cell')} data-selected={state?.selected}>{column.cell(row, cellContext)}</TableCell>)}
+    </TableRow>
+  </OverflowTextInteraction.Provider>;
 }
 /** Query facts stay controlled. Optional local sizing never requests data or changes page facts. */
 export function DataTable<T>({rows,columns,rowKey,rowState,rowEvents,toolbar,idleState,emptyState,errorState,feedback,footer,striped=false,stickyHeader=true,className,id,columnSizing:resizeOptions,...options}:DataTableProps<T>) {
@@ -115,14 +125,14 @@ export function DataTable<T>({rows,columns,rowKey,rowState,rowEvents,toolbar,idl
   React.useLayoutEffect(()=>{layoutOwner.current?.update();});
   const hasRows=rows.length>0,loading=state.status==='loading'&&!state.hasValue,showError=state.status==='error';
   const error=errorState??view.error,empty=emptyState??view.empty;
-  return <DataRegion id={id} className={cx('xui-data-table',className)} data-layout={state.layout} aria-label={options.label} busy={state.busy}>
+  return <DataRegion {...compoundPart('dataTable', 'root')} id={id} className={cx('xui-data-table',className)} data-layout={state.layout} aria-label={options.label} busy={state.busy}>
     <div ref={layoutFrame} className="xui-data-table-frame">
       {hasContent(toolbar)&&<div className="xui-data-table-tools">{toolbar}</div>}
       <TableContainer ref={layoutBody} data-column-sizing={columnSizing} className="xui-data-table-body" aria-label={options.label+(state.hasValue?' — '+labels.count({rowCount:rows.length,total:state.total}):'')}>
         <div ref={widthProbes} className="xui-data-table-widths" aria-hidden="true" hidden={!columnSizing&&!resizeOptions}>{columns.map(column=><div key={column.id} style={column.width===undefined?undefined:{width:column.width}}/>)}{resizeOptions&&<><div ref={minimum} style={{width:'var(--data-table-column-resize-min)'}}/><div ref={maximum} style={{width:'var(--data-table-column-resize-max)'}}/></>}</div>
         <Table ref={layoutTable} data-column-sizing={columnSizing} striped={striped} stickyHeader={stickyHeader} data-resizable={!!resizeOptions||undefined} aria-label={options.label}>
           <colgroup ref={columnGroup}>{columns.map(column=><col key={column.id} style={column.width===undefined?undefined:{width:column.width}}/>)}</colgroup>
-          <thead><TableRow>{columns.map(column=><TableHeaderCell key={column.id} sticky={stickyEdge(column)} aria-label={typeof column.header==='string'?column.header:undefined} data-resizable={resizeOptions&&column.resize!==false||undefined} aria-sort={column.ariaSort}>{column.header}{resizeOptions&&column.resize!==false&&<ColumnResizeHandle onCommitWidth={onCommitWidth} columnId={column.id} label={column.resize?.label??`Resize ${typeof column.header==='string'?column.header:column.id}`} bounds={column.resize} blocked={state.blocked} controller={sizing.controller} table={layoutTable} ids={columns.map(column=>column.id)} minimum={minimum} maximum={maximum}/>}</TableHeaderCell>)}</TableRow></thead>
+          <thead><TableRow>{columns.map(column=><TableHeaderCell {...compoundPart('dataTable', 'headerCell')} key={column.id} sticky={stickyEdge(column)} aria-label={typeof column.header==='string'?column.header:undefined} data-resizable={resizeOptions&&column.resize!==false||undefined} aria-sort={column.ariaSort}>{column.header}{resizeOptions&&column.resize!==false&&<ColumnResizeHandle onCommitWidth={onCommitWidth} columnId={column.id} label={column.resize?.label??`Resize ${typeof column.header==='string'?column.header:column.id}`} bounds={column.resize} blocked={state.blocked} controller={sizing.controller} table={layoutTable} ids={columns.map(column=>column.id)} minimum={minimum} maximum={maximum}/>}</TableHeaderCell>)}</TableRow></thead>
           <tbody>{hasRows?rows.map((row,index)=><DataRow key={keys[index]} row={row} columns={columns} context={{rowIndex:index,rowKey:keys[index],busy:state.busy,disabled:state.blocked}} state={rowState?.(row)} events={{
             onClick:rowEvents?.onClick?event=>rowEvent(row,index,event,rowEvents.onClick):undefined,
             onDoubleClick:rowEvents?.onDoubleClick?event=>rowEvent(row,index,event,rowEvents.onDoubleClick):undefined,

@@ -26,3 +26,13 @@ compileComponentTheme('records', [{component:'item',part:'actions',style:{gap:'v
 compileComponentTheme('records', [{component:'item',part:'value',style:{}}]);
 // @ts-expect-error Read-only entry spacing is expressed with gap.
 compileComponentTheme('records', [{component:'metadataList',part:'entry',size:'sm',style:{}}]);
+
+compileComponentTheme('records', [
+  {component:'dataTable',part:'cell',state:'selected',style:{fontWeight:600}},
+  {component:'menu',part:'item',tone:'danger',state:'disabled',style:{opacity:0.5}},
+  {component:'tabs',part:'tab',state:'selected',style:{textDecoration:'underline'}},
+]);
+// @ts-expect-error The popup itself has no item tone.
+compileComponentTheme('records', [{component:'menu',part:'popup',tone:'danger',style:{}}]);
+// @ts-expect-error The tab, not its list, owns the selection.
+compileComponentTheme('records', [{component:'tabs',part:'list',state:'selected',style:{}}]);

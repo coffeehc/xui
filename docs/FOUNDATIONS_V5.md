@@ -77,6 +77,29 @@ const css = compileComponentTheme('research', [
 | tokenizer | root、input、token、remove、popup、option |
 | contentWorkspace | root、panes、main、inspector |
 | codeBlock | root、code |
+| dataTable | root、headerCell、row、cell |
+| tableActions | root、inlineAction、overflowTrigger |
+| menu | trigger、popup、item、separator、heading、icon |
+| dialog、sheet | popup、backdrop、header、title、description、body、footer、closeButton |
+| tabs | root、list、tab、panel |
+
+### 记录页主题
+
+把 DataTable、TableActions 和详情组件放进同一个 ThemeScope。使用 MenuLayout 时，作用域包住整个记录页，页面级 Sheet 和确认 Dialog 与 MenuLayout 并列，使它们各自拥有顶层遮罩。表格的 `rowState(row).selected` 同时供 row、cell 配方和 `cell(row, context)` 使用。主列包含 Item 时，把 `context.selected` 传给 Item.selected，即可单独配置编号等次要文字。
+
+~~~tsx
+const css = compileComponentTheme('records', [
+  {component:'item', part:'description', state:'selected', style:{color:'var(--interaction-selected-foreground)'}},
+  {component:'tableActions', part:'overflowTrigger', style:{textDecorationLine:'underline'}},
+  {component:'menu', part:'item', tone:'danger', style:{fontWeight:'var(--font-weight-heading)'}},
+  {component:'sheet', part:'title', style:{color:'var(--action-primary)'}},
+  {component:'tabs', part:'tab', state:'selected', style:{backgroundColor:'var(--interaction-selected)'}},
+]);
+~~~
+
+inlineAction 作用于配置生成的行内按钮，overflowTrigger 作用于更多按钮，两者也可匹配 Button 配方。收入更多菜单的动作匹配 menu.item，Menu.Item 的 tone 可选 default 或 danger。selected 可用于 Item 的各部件、dataTable.row、dataTable.cell 和 tabs.tab。标签页取实际选中值，键盘移焦时仍遵循当前激活方式。Dialog 和 Sheet 可分别配置，弹窗、遮罩与弹窗里的标签页沿用声明位置的 ThemeScope。
+
+在[消息记录页](../examples/query-page-react/app.tsx)输入 Agent ID 并提交，标记一行后从更多菜单打开详情、切换标签、按 Escape 返回，再移除标记。同一路径加 `?theme=default` 可比较组件默认外观。
 
 例如 `{component: 'field', part: 'label', size: 'sm', state: 'invalid', style: {color: 'var(--status-error-foreground)'}}` 命中当前尺寸下无效字段的标签。Toolbar、Field 和 InputGroup 的部件从最近的尺寸作用域取值。`{component: 'item', part: 'description', state: 'selected', style: {fontWeight: 'var(--font-weight-heading)'}}` 仅命中宿主标为 `selected` 的条目说明。宿主的选择控件负责键盘和辅助技术语义。
 

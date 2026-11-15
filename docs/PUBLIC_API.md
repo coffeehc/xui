@@ -1358,6 +1358,9 @@ React `/table`、`/data-table` 与根入口正式导出 `TableRowTone`、`TableR
 
 现有 @coffeehc/xui-react/layout 入口新增 ControlSizeProvider、ThemeScope、compileComponentTheme、Toolbar.Group、Grid.Item 和 FormLayout，导出 ControlSize、Space、ThemeStyle、ComponentThemeRule、ThemeComponent、StackProps、GridProps 与 ToolbarProps。forms 入口新增 Field.Root/Label/Control/Help/Status 和输入控件的 controlProps，仍支持便利 Field。SearchToolbar.filters 是同一公开查询栏的可选槽。
 
+ComponentThemeRule 支持 dataTable、tableActions、menu、dialog、sheet 和 tabs。DataTableCellContext.selected 来自已有的 rowState，Menu.Item 的 tone 和 Tabs.Tab 的选中值可直接参与配方匹配。[部件与条件对照](FOUNDATIONS_V5.md#记录页主题)
+
+
 完整参数、覆盖顺序及 CSS 编译约束见 [基础组件合同](FOUNDATIONS_V5.md)。这些能力保持三包同版本和宿主 React/Base UI 单实例，正式消费示例见 [基础组件示例](../examples/foundations-v5-react/app.tsx)。
 
 ## 记录展示（5.0.0）
