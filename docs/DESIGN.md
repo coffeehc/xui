@@ -123,6 +123,8 @@ components:
 
 规范状态：开发中。5.0 分支的各批改造按提交与构建指纹验证。整体改造完成后，三个包与规范统一定为 5.0.0。升级按固定源码 SHA、sourceGeneration、公开合同变化与消费实例核对，已有产品分别记录验收结果。
 
+Tokenizer 用一个搜索输入管理一组稳定 ID。宿主拥有已选值和查询提交时机，候选列表、标签和移除操作沿用 Combobox 的键盘语义。样式可按公开部件和尺寸配置，见[多值筛选](FOUNDATIONS_V5.md#可搜索的多值筛选)。
+
 ### React 唯一 UI 与运行时边界
 
 所有消费项目统一使用React，`@coffeehc/xui-react`是唯一持续发展的UI实现。页面、组件、layout、slot、交互状态、焦点与布局机制属于UI层；`@coffeehc/xui-runtime`使用TypeScript构建，新增职责以services和utils为主，包括HTTP、认证、查询/资源生命周期、主题、缩放、下载及ID工具；`@coffeehc/xui-theme`集中提供Token与正式CSS。不得为新增组件再开发无框架DOM副本，也不得把一套原生UI工厂改名为runtime工具继续扩张。共享服务方法直接复用，不另包React版服务owner。

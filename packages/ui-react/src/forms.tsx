@@ -1,3 +1,4 @@
+import {FieldContext, useField} from './field-context.js';
 import type {IconShape} from './icon-shape.js';
 import * as React from 'react';
 import {bindTextareaAutoResize,type TextareaAutoResizeOptions} from './textarea.js';
@@ -8,14 +9,6 @@ import {ControlSizeProvider,useControlSize,spaceValue,type Space,type ControlSiz
 export type {ControlSize} from './foundation.js';
 /** Presentation-only props target a public painted part. */
 export type ControlPartProps = Pick<React.ComponentProps<'div'>, 'className' | 'style'>;
-type FieldInfo = {
-    id: string;
-    describedBy?: string;
-    invalid: boolean;
-    required: boolean;
-    register?: (id: string, present: boolean) => void;
-};
-const FieldContext = React.createContext<FieldInfo | null>(null);
 const FormLayoutContext = React.createContext<'vertical' | 'horizontal'>('vertical');
 /** Field placement follows its own container width. */
 export function FormLayout({ orientation = 'vertical', labelWidth, gap = 'section', className, style, children, ...props }: React.ComponentProps<'div'> & {
@@ -103,10 +96,6 @@ function FieldFrame({ label, children, help, error, required = false, controlId,
   </div></FieldContext.Provider>;
 }
 export const Field = Object.assign(FieldFrame, { Root: FieldRoot, Label: FieldLabel, Control: FieldControl, Help: FieldHelp, Status: FieldStatus });
-function useField(props: {id?: string; 'aria-describedby'?: string; 'aria-invalid'?: React.AriaAttributes['aria-invalid']; required?: boolean}) {
-  const field = React.useContext(FieldContext);
-  return {id: field?.id ?? props.id, required: props.required ?? field?.required, 'aria-invalid': props['aria-invalid'] ?? (field?.invalid || undefined), 'aria-describedby': [field?.describedBy,props['aria-describedby']].filter(Boolean).join(' ') || undefined};
-}
 export type InputProps=React.ComponentProps<'input'>&{controlSize?:ControlSize;controlProps?:ControlPartProps};
 export function Input({className,controlSize,controlProps,style,...props}:InputProps) { const size=useControlSize(controlSize);return <input {...props} {...useField(props)} data-control-size={size} data-xui-component="input" data-xui-part="control" className={cx('xui-input',className,controlProps?.className)} style={{...style,...controlProps?.style}} />; }
 export type TextareaProps=React.ComponentProps<'textarea'>&{

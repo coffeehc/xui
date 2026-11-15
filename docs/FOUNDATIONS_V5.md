@@ -126,8 +126,28 @@ React 的 `@coffeehc/xui-react/table` 和根入口导出 TableActions、TableAct
 
 每个 id 在同组内唯一。onAction 的参数是回焦函数，关闭详情或确认框时调用它可获得该行当前的按钮或“更多”入口；行已卸载时由页面选择后备焦点。宿主提供 label、ariaLabel、disabled、权限和确认行为。ApiKeyManager 可通过 rowActionOverflow(record) 为 edit、revoke、delete 配置 placements、入口文案和断点；页面中仍由原 Controller 执行授权判断与确认。[API Key 示例](../examples/api-key-react/app.tsx)可带 `?row-actions` 打开此配置。
 
+## 可搜索的多值筛选
+
+`@coffeehc/xui-react/tokenizer` 和根入口导出 Tokenizer、TokenizerOption 和 TokenizerProps。一个字段对应一组已选 ID，各选项有稳定的 value、显示名称 label 和可选 disabled。名称可以重复，翻译或搜索候选不会替换已选 ID。候选暂缺时保留原 ID 并用它显示标签。宿主通过 value 和 onValueChange 控制选择，搜索词只过滤候选。
+
+~~~tsx
+<QueryField label="来源" width="standard">
+  <Tokenizer label="来源" name="sources" placeholder="全部" emptyLabel="没有匹配的来源"
+    options={sources.map(source => ({value: source.id, label: source.name}))}
+    value={draft.sources} onValueChange={sources => setDraft({...draft, sources})}
+    removeLabel={name => `移除 ${name}`}/>
+</QueryField>
+~~~
+
+- 输入文本过滤候选，方向键和 Enter 选择，选定后可以继续选下一项，Escape 关闭菜单。输入为空时可用方向键进入标签，Delete 移除；点击移除后回到同一输入框。已打开菜单中按 Enter 不提交外层表单。
+- readOnly 允许阅读和随表单提交已有值，disabled 禁用字段并排除其表单值。name 在 FormData 中按已选顺序重复，每项传一个 ID。字段校验、草稿重置和何时读取列表均由宿主负责。
+- 通过 filterOption 自定义搜索，renderOption 和 renderToken 自定义内容。同名选项可用 ariaLabel 提供区分信息，removeLabel 可同时读取显示名称和 ID。公开的 tokenizer 主题部件是 root、input、token、remove、popup 和 option。支持 controlSize 和 ControlSizeProvider，浮层继承 ThemeScope。按需样式使用已有的基础、按钮、表单、反馈和浮层样式；加载 style.css 的页面可直接使用。
+- [结构化日志示例](../examples/log-react/app.tsx)加 `?token-filters` 后，等级、来源、类别使用 Tokenizer。已有 QueryForm 将这些值写入同一份草稿，点击应用时通过原控制器一起提交。StructuredLogExplorer.tokenFilters.fields 可按字段启用；重置草稿时恢复上次已提交的值。
+
+一个输入配合多个可移除标签、以 ID 区分同名选项是本次借鉴的设计。参考 [Astryx Tokenizer 规范](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/docs/specs/components/Tokenizer/Tokenizer.spec.md)。
+
 ## 后续组件家族
 
 Astryx 的启发包括参数化布局、局部尺寸、可独立使用的字段部件和按组件状态配置样式。本批以这些公共能力承接后续组件。参考固定到 Astryx 提交 3ef7c410f206db889bcccb3badbad13eff6c0eca，具体见 [Stack](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Stack/Stack.tsx)、[Toolbar](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Toolbar/Toolbar.tsx)、[字段部件](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Field/fieldParts.ts) 和[主题契约](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/theme/defineTheme.ts)。
 
-后续的 Tokenizer 与结构化筛选，以及富内容工作区，继续使用这套布局、尺寸、部件与样式契约。它们分别需要自己的公开交互、数据与可访问性验收。
+后续的富内容工作区将继续使用这套布局、尺寸、部件与样式契约，并单独验证交互与可访问性。

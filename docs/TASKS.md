@@ -56,6 +56,18 @@ import { Item, MetadataList } from '@coffeehc/xui-react/display';
 
 [参数与主题部件](FOUNDATIONS_V5.md#记录展示) · [记录主列及只读字段示例](../examples/query-page-react/app.tsx) · [独立条目操作示例](../examples/foundations-v5-react/app.tsx) · [SLOT-002、SLOT-004、SLOT-007](ADOPTION_CHECKLIST.md#每个页面和组件的-slot-矩阵)
 
+## 用可移除标签编辑多个筛选条件
+
+关键词：结构化筛选、标签筛选、多值筛选、筛选标签、搜索多选、可移除标签、tokenizer、filter tokens
+
+```tsx
+import { Tokenizer } from '@coffeehc/xui-react/tokenizer';
+```
+
+把候选 ID 与显示名称分开，value 绑定该字段的草稿数组。输入时搜索候选，选择或移除只更新草稿。手动查询页通过已有 QueryForm 提交所有字段。StructuredLogExplorer 可按字段配置 tokenFilters。
+
+[字段配置](FOUNDATIONS_V5.md#可搜索的多值筛选) · [日志筛选示例](../examples/log-react/app.tsx) · [LOG-QUERY-001、LOG-QUERY-005](ADOPTION_CHECKLIST.md)
+
 ## 将次要行操作收入更多菜单
 
 关键词：行操作溢出、折叠行操作、更多操作、更多菜单、动作收纳、row actions、overflow actions

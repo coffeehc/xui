@@ -48,6 +48,7 @@ const componentParts = {
     button: ['root'], toolbar: ['root', 'group'], field: ['root', 'label', 'control', 'help', 'status'],
     item: ['root', 'content', 'leading', 'body', 'title', 'description', 'metadata', 'actions'],
     metadataList: ['root', 'entry', 'label', 'value'],
+    tokenizer: ['root', 'input', 'token', 'remove', 'popup', 'option'],
     input: ['control'], inputGroup: ['root', 'addon', 'action'], select: ['control'], textarea: ['control'],
 } as const;
 /** Public component names and parts accepted by the theme compiler. */

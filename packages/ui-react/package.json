@@ -52,6 +52,10 @@
       "types": "./dist/select.d.ts",
       "import": "./dist/select.js"
     },
+    "./tokenizer": {
+      "types": "./dist/tokenizer.d.ts",
+      "import": "./dist/tokenizer.js"
+    },
     "./combobox": {
       "types": "./dist/combobox.d.ts",
       "import": "./dist/combobox.js"

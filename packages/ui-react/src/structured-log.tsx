@@ -10,6 +10,7 @@ import {Button} from './button.js';
 import {RefreshAction} from './refresh-action.js';
 import {Field,Input,SimpleSelect} from './forms.js';
 import {PageHeader,Toolbar,FormGrid,Stack} from './layout.js';
+import {Tokenizer, type TokenizerProps} from './tokenizer.js';
 import {QueryForm,QueryField} from './search-toolbar.js';
 import {LoadingState,ErrorState,EmptyState,Alert} from './feedback.js';
 import {DataTable,type DataTableColumn,type DataTableColumnSizingProps} from './data-table.js';
@@ -20,7 +21,10 @@ import {useCopyFeedback} from './copy-feedback.js';
 export type {StructuredLogController,StructuredLogOptions,StructuredLogAdapter,GroupedStructuredLogAdapter,StructuredLogFilter,LogRecord,LogRecordDetail,LogGroup,LogGroupsPage,LogRecordsPage} from '@coffeehc/xui-runtime/structured-log';
 /** Stable semantic tracks shared by group and record views; actions never expose a resize handle. */
 export type StructuredLogExplorerColumnId=ReturnType<typeof getStructuredLogTable>['columnIds'][number];
+type LogMultiFilter = 'sources' | 'natures' | 'categories' | 'severities';
 export interface StructuredLogExplorerSlots {
+  /** Searchable token fields in the existing query draft. Other fields keep their select. */
+  tokenFilters?: Pick<TokenizerProps, 'removeLabel' | 'emptyLabel'> & {fields: readonly LogMultiFilter[]};
   /** Omit for a local notification queue/View; provide the host queue when it owns Toast.View. */
   toastController?:ToastController;
   className?:string;
@@ -35,7 +39,7 @@ export interface StructuredLogExplorerSlots {
 }
 export type StructuredLogExplorerProps=StructuredLogExplorerSlots&({viewController:StructuredLogViewController;controller?:never;options?:never;pagination?:never}|{viewController?:undefined;controller:StructuredLogController;options?:never}|{viewController?:undefined;controller?:undefined;options:StructuredLogOptions});
 export function StructuredLogExplorer(props:StructuredLogExplorerProps){const content=<StructuredLogExplorerContent {...props}/>;return props.toastController?<Toast.Provider controller={props.toastController}>{content}</Toast.Provider>:<Toast.Provider>{content}<Toast.View/></Toast.Provider>;}
-function StructuredLogExplorerContent({viewController:injected,controller:borrowed,options:initialOptions,className,headerActions,pageToolbar,writeClipboard,columnSizing={},columnOptions}:StructuredLogExplorerProps){
+function StructuredLogExplorerContent({viewController:injected,controller:borrowed,options:initialOptions,className,headerActions,pageToolbar,tokenFilters,writeClipboard,columnSizing={},columnOptions}:StructuredLogExplorerProps){
   assertControllerProps(injected,{controller:borrowed,options:initialOptions},['controller','options']);
   if(borrowed&&initialOptions)throw new TypeError('controller cannot be combined with options');
   const viewController=useOwnedController(injected,()=>createStructuredLogViewController(borrowed?{service:borrowed}:{options:initialOptions!}),borrowed);
@@ -59,8 +63,17 @@ function StructuredLogExplorerContent({viewController:injected,controller:borrow
     const control=<Input autoComplete="off" value={draft[key]??''} placeholder={key==='since'||key==='until'?'2026-10-11T00:00:00Z':undefined} onChange={event=>setDraft({...draft,[key]:event.target.value||null})}/>;
     return primary?<QueryField key={key} label={label} width="primary">{control}</QueryField>:<Field key={key} label={label}>{control}</Field>;
   };
-  const multiple=(key:'sources'|'natures'|'categories'|'severities',label:string,values:readonly string[],primary=false)=>{
-    const control=<SimpleSelect multiple placeholder={labels.all??structuredLogDefaultLabels.all} value={[...(draft[key]??[])]} onChange={event=>setDraft({...draft,[key]:Array.from(event.target.selectedOptions).map(option=>option.value)})}>{values.map(value=><option key={value} value={value}>{value}</option>)}</SimpleSelect>;
+  const multiple=(key:LogMultiFilter,label:string,values:readonly string[],primary=false)=>{
+    const selected = draft[key] ?? [];
+    const change = (next: string[]) => setDraft({...draft, [key]: next});
+    const placeholder = labels.all ?? structuredLogDefaultLabels.all;
+    const control = tokenFilters?.fields.includes(key)
+      ? <Tokenizer name={key} label={label} placeholder={placeholder} value={selected} onValueChange={change}
+          options={values.map(value => ({value, label: value}))} emptyLabel={tokenFilters.emptyLabel} removeLabel={tokenFilters.removeLabel}/>
+      : <SimpleSelect multiple placeholder={placeholder} value={[...selected]}
+          onChange={event => change(Array.from(event.target.selectedOptions, option => option.value))}>
+          {values.map(value => <option key={value} value={value}>{value}</option>)}
+        </SimpleSelect>;
     return primary?<QueryField key={key} label={label} width="compact">{control}</QueryField>:<Field key={key} label={label}>{control}</Field>;
   };
   // The service filter is the submitted scope. Never describe unsubmitted draft values as the visible result's scope.

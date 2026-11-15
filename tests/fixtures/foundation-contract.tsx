@@ -85,3 +85,27 @@ window.renderOverflowActions=menuOnly=>{
      ...(menuOnly?[{id:'remove',label:'Remove',placement:'menu' as const,tone:'danger' as const,onAction:report('remove')}]:[]),
    ]}/></div></React.StrictMode>);
 };
+
+import {Tokenizer} from '@coffeehc/xui-react/tokenizer';
+import {ControlSizeProvider, ThemeScope, compileComponentTheme} from '@coffeehc/xui-react/layout';
+const tokenStyle = compileComponentTheme('token-test', [
+  {component:'tokenizer', part:'option', size:'lg', style:{fontWeight:'700'}},
+]);
+type TokenCase = {values:string[]; readOnly?:boolean; disabled?:boolean; omitFirst?:boolean};
+declare global { interface Window { renderTokenCase:(props:TokenCase)=>void } }
+window.renderTokenCase = ({values, readOnly, disabled, omitFirst}) => {
+  const options = [
+    {value:'a', label:'Same'}, {value:'b', label:'Same'}, {value:'c', label:'Disabled', ariaLabel:'Disabled choice', disabled:true},
+  ];
+  root.render(<React.StrictMode><style>{tokenStyle}</style><ThemeScope name="token-test"><ControlSizeProvider size="lg">
+    <form aria-label="Filter fixture" onSubmit={event=>{event.preventDefault();window.foundationEvents.push('submit');}}>
+      <Field label="Filter" help="Pick values" error="Review filter" controlId="filter-ids"><Tokenizer
+        name="filter" label="Filter" placeholder="Pick a filter" emptyLabel="No matches" removeLabel={label=>'Remove '+label}
+        value={values} options={omitFirst?options.slice(1):options} disabled={disabled} readOnly={readOnly}
+        filterOption={(option,search)=>(option.value+' '+option.label).toLowerCase().includes(search.toLowerCase())}
+        renderOption={option=>option.label+' ('+option.value+')'}
+        onValueChange={next=>window.foundationEvents.push(JSON.stringify(next))}/></Field>
+      <Button type="submit">Submit</Button>
+    </form>
+  </ControlSizeProvider></ThemeScope></React.StrictMode>);
+};
