@@ -1,0 +1,7 @@
+@layer xui-components {
+  .xui-virtual-table-viewport {display:block;overflow:auto;position:relative;overflow-anchor:none;}
+  table.xui-virtual-table {table-layout:fixed;min-inline-size:0;border-spacing:0;}
+  .xui-virtual-table tbody tr {block-size:auto;}
+  .xui-virtual-table tbody td,.xui-virtual-table th[aria-hidden] {padding:0;border:0;}
+  .xui-virtual-cell {box-sizing:border-box;display:flex;align-items:center;overflow:hidden;padding-inline:var(--table-cell-padding-inline);border-block-end:var(--line-width-surface) solid var(--separator-line);}
+}

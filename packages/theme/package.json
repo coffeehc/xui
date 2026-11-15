@@ -27,6 +27,7 @@
     "./sheet.css": "./dist/sheet.css",
     "./widgets.css": "./dist/widgets.css",
     "./search-toolbar.css": "./dist/search-toolbar.css",
+    "./virtual-table.css": "./dist/virtual-table.css",
     "./table-resize.css": "./dist/table-resize.css",
     "./chart.css": "./dist/chart.css",
     "./carousel.css": "./dist/carousel.css"

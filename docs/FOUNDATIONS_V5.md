@@ -213,6 +213,12 @@ import { CodeBlock, MetadataList } from '@coffeehc/xui-react/display';
 
 Tokenizer 的 presentation 可选 popup、bottom 或 responsive。responsive 在视口宽度至 40rem 时使用底部候选面板；已打开时保持本次呈现方式。底部模式从触发按钮进入搜索输入，完成或 Escape 返回入口，ref 指向打开后的输入框。按需加载样式时由 floating.css 提供底部面板布局。选中值仍由原表单提交。[组合筛选示例](../examples/query-page-react/app.tsx)使用 `?conditions`，加上 `&fit-actions` 可在同一个结果页验证行操作、详情标签与回焦。
 
+## 大集合与批量选择
+
+从 `@coffeehc/xui-react/data-table` 导入 VirtualTable 和 TableSelectionToolbar。VirtualTable 对已加载 rows 同时按行和列开窗，列提供像素 width、表头和 cell，rows 提供稳定 rowKey。height 限定视口，rowHeight 是含内边距的固定行高，overscan 是两端多保留的行列数。需要自适应长文本、分页、固定列或拖动列宽的列表使用 DataTable。完整 style.css 包含虚拟表格样式；按需加载时在 table.css 或 critical.css 后引入 `@coffeehc/xui-theme/virtual-table.css`。VirtualTable 保留正在聚焦的行和列，辅助技术能读取全表数量和实际行列索引。
+
+TableSelectionToolbar 接受 count、summary 与调用方授权的操作节点。count 来自宿主的选中 ID 集合，滚动后仍包含屏外已选记录；零项时工具栏收起。宿主负责应用操作、清理选择和回焦。该工具栏也可用于分页表格。[采样记录示例](../examples/data-table-react/virtual-records.tsx)入口为 `/data-table-react/?virtual`。
+
 ## 设计参考
 
 Astryx 的启发包括参数化布局、局部尺寸、可独立使用的字段部件和按组件状态配置样式。本批以这些公共能力承接后续组件。参考固定到 Astryx 提交 3ef7c410f206db889bcccb3badbad13eff6c0eca，具体见 [Stack](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Stack/Stack.tsx)、[Toolbar](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Toolbar/Toolbar.tsx)、[字段部件](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Field/fieldParts.ts) 和[主题契约](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/theme/defineTheme.ts)。

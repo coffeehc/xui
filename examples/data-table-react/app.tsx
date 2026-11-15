@@ -1,3 +1,4 @@
+import {VirtualRecords} from './virtual-records';
 import * as React from 'react';
 import {createRoot} from 'react-dom/client';
 import {MenuLayout,NavigationMenu} from '@coffeehc/xui-react/menu-layout';
@@ -105,6 +106,6 @@ function App(){
   const content=cards?cardView:query.has('flex-host')?<div style={{display:'flex',flexDirection:'column',blockSize:'100%',minBlockSize:0}}>{table}</div>:table;
   return query.has('direct')?<AppShell {...common} sidebar={<NavigationMenu items={items} activeId="records" label="示例导航"/>}>{content}</AppShell>:<PreviewShell {...common} items={items} activeId="records" label="示例导航">{content}</PreviewShell>;
 }
-root.render(<App/>);
-if(!query.has('manual'))owner.load();
+root.render(query.has('virtual')?<VirtualRecords/>:<App/>);
+if(!query.has('manual')&&!query.has('virtual'))owner.load();
 window.addEventListener('pagehide',destroy,{once:true});

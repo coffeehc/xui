@@ -185,6 +185,16 @@ import { FilterBuilder, invalidFilterField } from '@coffeehc/xui-react/search-to
 
 把字段、运算符和值放入草稿；手动提交时核验条件并映射到服务参数。[用法](FOUNDATIONS_V5.md#组合查询条件) · [查询示例](../examples/query-page-react/app.tsx) · [QUERY-010](ADOPTION_CHECKLIST.md#手动查询页逐项检查)
 
+## 浏览大集合并批量操作
+
+关键词：虚拟表格、行列虚拟化、屏外选择、批量操作栏
+
+```tsx
+import { VirtualTable, TableSelectionToolbar } from '@coffeehc/xui-react/data-table';
+```
+
+给已加载记录分配稳定键，按可视区渲染。批量操作按选中 ID 执行。[用法](FOUNDATIONS_V5.md#大集合与批量选择) · [采样表示例](../examples/data-table-react/virtual-records.tsx) · [SLOT-007](ADOPTION_CHECKLIST.md#每个页面和组件的-slot-矩阵)
+
 ## 在会话回合里展示工具调用摘要
 
 关键词：工具调用摘要、折叠工具调用、会话工具状态、调用结果未知、tool calls

@@ -148,3 +148,5 @@ export function DataTable<T>({rows,columns,rowKey,rowState,rowEvents,toolbar,idl
     </div>
   </DataRegion>;
 }
+
+export {VirtualTable, TableSelectionToolbar, type VirtualTableColumn, type VirtualTableProps, type TableSelectionToolbarProps} from './virtual-table.js';
