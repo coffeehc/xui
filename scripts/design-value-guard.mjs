@@ -108,8 +108,11 @@ export async function auditDesignSources({ root = process.cwd(), availableTokens
         const floatingAvailable = match[1] === '--available-width' && property === 'max-inline-size' && context.selector === '.xui-positioner .xui-floating' && expression === 'min(var(--available-width),calc(100vw-var(--layout-viewport-inset)*2))';
         const sideAvailable = match[1] === '--available-width' && property === 'max-inline-size' && context.selector === ".xui-positioner:is([data-side='left'],[data-side='right']) .xui-floating" && expression === 'min(calc(var(--available-width)-var(--floating-offset)-var(--floating-offset)),calc(100vw-var(--layout-viewport-inset)-var(--layout-viewport-inset)))';
         const peer = ['packages/theme/src/floating.css','packages/theme/src/selection.css'].includes(context.file) && (selectionAnchor || floatingAvailable || sideAvailable || ({ '--available-height': 'max-block-size', '--toast-swipe-movement-x': 'transform', '--toast-swipe-movement-y': 'transform' })[match[1]] === property);
-        assert(tokens.has(match[1]) || peer, `${where(context)} Undefined semantic token ${match[1]}`);
-        if (peer) exceptions.add(`${context.file}: peer measurement ${match[1]}`);
+        // 抽屉通过 Base UI 提供的实时位移同步面板和可滚动内容区。
+        const drawer = context.file === 'packages/theme/src/workspace-tools.css' && context.selector === '.xui-bottom-popup' &&
+          ['--drawer-snap-point-offset','--drawer-swipe-movement-y'].includes(match[1]) && ['transform','padding-block-end'].includes(property);
+        assert(tokens.has(match[1]) || peer || drawer, `${where(context)} Undefined semantic token ${match[1]}`);
+        if (peer || drawer) exceptions.add(`${context.file}: peer measurement ${match[1]}`);
       }
     } catch (error) { errors.push(error.message); }
   };
@@ -185,6 +188,11 @@ export async function auditDesignSources({ root = process.cwd(), availableTokens
           || prop === 'gridColumn' && raw === '\x60span $' + '{span}\x60');
         if (file === 'packages/ui-react/src/record-display.tsx' && prop === 'gridTemplateColumns' && raw === '`minmax(0,min(${labelWidth},50%)) minmax(0,1fr)`') {
           exceptions.add('Public MetadataList labelWidth'); return;
+        }
+        // 两栏共同分配去除把手后的宽度；比例来自用户拖动或宿主受控值。
+        if (file === 'packages/ui-react/src/panels.tsx' && prop === 'gridTemplateColumns' &&
+            raw === '`minmax(0,${percent}fr) auto minmax(0,${remaining}fr)`') {
+          exceptions.add('Public Resizable percentage'); return;
         }
         if (publicGrid) { exceptions.add('Public Grid columns, minItemWidth and span'); return; }
         let hasNumericOffset = false;

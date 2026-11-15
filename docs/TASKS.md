@@ -242,4 +242,114 @@ import { StatusDot } from '@coffeehc/xui-react/feedback';
 import { Kbd, VisuallyHidden } from '@coffeehc/xui-react/display';
 ```
 
-TreeList 接收稳定 ID、标签和子节点。页面把 selectedId、expandedIds 分别配给 onSelect 和 onExpandedChange，方向键移动不切换详情。AvatarGroup 接收成员 ID、名称和可选头像，maxVisible 之后的成员从溢出入口查看。StatusDot 可传 label，若旁边已有可见文字则省略。Kbd 接收 keys；VisuallyHidden 可承载动态播报。使用完整 style.css，或在 critical.css 后加载 collections.css；头像组的溢出浮层还需 floating.css。[资源目录示例](../examples/foundations-v5-react/resource-directory.tsx) · [浏览器用例](../tests/browser/resource-directory.spec.mjs) · [基础组件缺口](ASTRYX_FOUNDATIONS.md#后续基础组件缺口) · [BROWSER-002](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+TreeList 接收稳定 ID、标签和子节点。页面把 selectedId、expandedIds 分别配给 onSelect 和 onExpandedChange，方向键移动不切换详情。AvatarGroup 接收成员 ID、名称和可选头像，maxVisible 之后的成员从溢出入口查看。StatusDot 可传 label，若旁边已有可见文字则省略。Kbd 接收 keys；VisuallyHidden 可承载动态播报。使用完整 style.css，或在 critical.css 后加载 collections.css；头像组的溢出浮层还需 floating.css。[资源目录示例](../examples/foundations-v5-react/resource-directory.tsx) · [浏览器用例](../tests/browser/resource-directory.spec.mjs) · [组件对照](ASTRYX_FOUNDATIONS.md#报表与资料工作台组件) · [BROWSER-002](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 组合动作与整卡导航
+
+关键词：按钮组、动作按钮组、可点击卡片、整卡主动作、卡内次要按钮、ButtonGroup、ClickableCard
+
+```tsx
+import { ButtonGroup, ClickableCard } from '@coffeehc/xui-react/action-group';
+```
+
+用 ButtonGroup.Root 和 ButtonGroup.Button 组织同一组动作。方向键移动焦点，Tab 进出整组。ClickableCard 传 href 或 onAction 作为整卡主入口，次要链接或按钮放在 children。[报表工作台](../examples/foundations-v5-react/report-workbench.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 填写和提交日期时间范围
+
+关键词：日期范围字段、起止日期、条件范围、时间字段、DateRangeInput、DateInput、TimeInput
+
+```tsx
+import { DateRangeInput, DateInput, TimeInput } from '@coffeehc/xui-react/date-fields';
+```
+
+DateInput 和 TimeInput 使用浏览器本地输入与选择器，按原生 onChange 读取值。DateRangeInput 分别指定 startName、endName，宿主以 {start,end} 接收日期或 null。部分范围和倒置范围阻止原生提交。可从日历选两端或清空。[报表工作台](../examples/foundations-v5-react/report-workbench.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 显示时间戳和历时
+
+关键词：相对时间、时区时间、已用时间、Timestamp、Timer
+
+```tsx
+import { Timestamp, Timer } from '@coffeehc/xui-react/time-display';
+```
+
+时间使用 Date 或毫秒。Timestamp 用 locale 和 timeZone 显示绝对或相对时间。Timer 有 end 时固定，无 end 时更新。传入 now 可固定服务端和客户端的参考时刻。[报表工作台](../examples/foundations-v5-react/report-workbench.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 预览实体和按需查看帮助
+
+关键词：悬停卡片、聚焦预览、帮助气泡、点击固定帮助、HoverCard、InfoTip
+
+```tsx
+import { HoverCard, InfoTip } from '@coffeehc/xui-react/preview';
+```
+
+HoverCard.Root 内放可聚焦的 Trigger 和 Content，可给 Trigger 提供正常链接。InfoTip 的 label 命名帮助按钮，内容放在 children。触屏点击切换帮助。[报表工作台](../examples/foundations-v5-react/report-workbench.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 预览附件和叠加媒体说明
+
+关键词：资料预览、附件预览、图片预览、查看大图、缩略图、附件移除、灯箱、大图浏览、媒体比例、媒体覆盖层、Thumbnail、Lightbox、AspectRatio、Overlay
+
+```tsx
+import { Thumbnail, Lightbox, AspectRatio, Overlay } from '@coffeehc/xui-react/media-viewer';
+```
+
+Thumbnail 独立处理打开、移除入口。Lightbox.Root 配 Trigger 和 Content，传稳定的图片 ID 和 onValueChange，可用方向键切换、Escape 返回。AspectRatio 接受宽高比。在其内用 Overlay 设置 placement 或百分比坐标 point。[报表工作台](../examples/foundations-v5-react/report-workbench.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 拖动或用键盘调整面板
+
+关键词：可调分栏、分割条、拖动面板、Resizable
+
+```tsx
+import { Resizable } from '@coffeehc/xui-react/panels';
+```
+
+通过 first、second 装入相邻区域，用 min、max 定义第一栏占可用宽度的百分比。支持指针拖动、方向键、Home 和 End，受控页面通过 value 与 onValueChange 保存宽度。[报表工作台](../examples/foundations-v5-react/report-workbench.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 在列表中收纳放不下的条目
+
+关键词：通用列表、可交互列表、溢出收纳、容器宽度、OverflowList
+
+```tsx
+import { List, OverflowList } from '@coffeehc/xui-react/lists';
+```
+
+List.Root 和 Item 提供原生列表，行内主入口可选整行 Link 或 Action。OverflowList 传 items、itemKey、renderItem 与 renderOverflow，按容器及条目的实际宽度将剩余项交给页面。[报表工作台](../examples/foundations-v5-react/report-workbench.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 在正文目录和分栏顶栏间导航
+
+关键词：页内目录、当前标题、顶栏菜单、多栏导航、Outline、TopNav
+
+```tsx
+import { Outline, TopNav } from '@coffeehc/xui-react/document-nav';
+```
+
+Outline 的 id 对应页面中的实际标题。正文在独立容器中滚动时传该 DOM 节点为 scrollRoot。TopNav 用 sections、columns 和 links 描述分组导航，原生链接保持可访问。[报表工作台](../examples/foundations-v5-react/report-workbench.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 在字段弹层里从树或网格选值
+
+关键词：复杂选择字段、树选择、网格选择、选择弹层、ComplexSelector
+
+```tsx
+import { ComplexSelector } from '@coffeehc/xui-react/selector';
+```
+
+传入稳定 value、name 和 displayValue。弹层 children 回调可装入树或网格，select(id) 请求改值并回焦，close() 或 Escape 可取消。required 与 disabled 参与表单约束。[报表工作台](../examples/foundations-v5-react/report-workbench.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 拖动底部面板到停靠高度
+
+关键词：底部面板、多段停靠、抽屉高度、BottomSheet
+
+```tsx
+import { BottomSheet } from '@coffeehc/xui-react/bottom-sheet';
+```
+
+Root 的 snapPoints 按从低到高传入，支持视口比例和 peer 支持的长度，用 snapPoint、onSnapPointChange 受控。Trigger 打开 Content，放入 Title 和 Close。拖动顶端把手或聚焦后按上下、Home、End 切换高度。[报表工作台](../examples/foundations-v5-react/report-workbench.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 呈现引文来源和选择标记
+
+关键词：引用文字、行内来源、独立选择标记、引用来源、Blockquote、Citation、Indicator
+
+```tsx
+import { Blockquote, Citation, Indicator } from '@coffeehc/xui-react/reading';
+```
+
+引文用 Blockquote 的 attribution 标注出处。Citation 接收站内、页面内或 HTTP(S) 来源。Indicator 在宿主已有选中语义的控件中显示 check、checkbox 或 radio 标记，checked 支持 true、false 或 mixed。[报表工作台](../examples/foundations-v5-react/report-workbench.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)

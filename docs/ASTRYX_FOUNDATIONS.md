@@ -1,6 +1,6 @@
 # Astryx 基础组件对照
 
-本表按页面要完成的操作对照 Astryx Web Core 的组件家族与 xUI 的公开 React 入口。基线为 Astryx `1f76a58` 和 xUI `e36380e`；表中“本批”指该 xUI 基线之后的资源目录组件。复合组件按用户能完成的任务判断，子部件、主题提供器、hooks、动画工具和视觉变体不单独计数。Charts、RichText、Lab、Native 的优化另排。[Astryx 固定版本的 Core 导出](https://github.com/meta/astryx/blob/1f76a58a157155b407f4c880fa9d07f8517db698/packages/core/src/index.ts) · [xUI 公开入口](PUBLIC_API.md)
+本表按页面要完成的操作对照 Astryx Web Core 的组件家族与 xUI 的公开 React 入口。基线为 Astryx `1f76a58` 和 xUI `e36380e`；第一批为资源目录组件，第二批为清单里的报表与资料工作台组件。复合组件按用户能完成的任务判断，子部件、主题提供器、hooks、动画工具和视觉变体不单独计数。Charts、RichText、Lab、Native 的优化另排。[Astryx 固定版本的 Core 导出](https://github.com/meta/astryx/blob/1f76a58a157155b407f4c880fa9d07f8517db698/packages/core/src/index.ts) · [xUI 公开入口](PUBLIC_API.md)
 
 ## 本批补齐
 
@@ -14,25 +14,27 @@
 
 公共用法和样式见[任务索引](TASKS.md#浏览树形资源目录并查看负责人)。本批只覆盖表中约定，例如头像组展示成员身份，未实现可交互头像之间的方向键切换。
 
-## 后续基础组件缺口
+<a id="后续基础组件缺口"></a>
 
-排序依据是能增加多少常见页面的交互选择，以及现有公开组件能承接到哪一步。每一行都是可独立交付的页面任务。
+## 报表与资料工作台组件
 
-| 顺序 | Astryx 对照 | xUI 已有基础 | 待补的公开能力 |
+2026-11-16 完成第二批。下表列出原清单的 23 项组件、当前公开入口与场景。全量样式由 style.css 提供，按需加载可使用 critical.css、floating.css 和 workspace-tools.css。
+
+| 页面任务与用法 | 公开组件 | 原有基础 | 本轮补齐的能力 |
 | --- | --- | --- | --- |
-| 优先 | ButtonGroup、ClickableCard | ToolbarGroup 可摆放动作，Card 支持页脚按钮，SelectableCard 可做表单选项 | 连接为一组、用单个 Tab 入口和方向键操作的动作按钮；整卡有主动作且内部次要链接或按钮仍可独立操作。 |
-| 优先 | DateRangeInput、DateInput、TimeInput | Calendar 支持范围，Input 支持原生日期和时间，DateTimePicker 可编辑日期时间 | 一个可提交起止值、可清空、可关联字段错误的范围字段；独立日期和时间字段还可统一键入、校验与窄屏选择器。 |
-| 优先 | Timestamp、Timer | 日志和详情可展示宿主格式化的文本 | 带机器可读值、时区和相对时间的通用时间戳；可显示任务已用时间的计时组件。 |
-| 优先 | HoverCard、InfoTip | Tooltip、Popover 提供浮层和定位 | 指针移入或键盘聚焦时预览实体，移入内容仍能阅读；帮助入口可在触屏点击固定、再次关闭。 |
-| 优先 | Thumbnail、Lightbox | Image 有加载、失败和比例，Upload 管上传，Carousel 管切换 | 附件缩略图的打开和移除；从缩略图进入大图、切换后关闭并回到入口。 |
-| 优先 | Resizable | ContentWorkspace 可随容器重排，表格可调列宽 | 任意相邻面板的指针和键盘调宽、范围约束与尺寸回传。 |
-| 后续 | List、OverflowList | Item 可组装记录；TableActions 和 Breadcrumbs 各自处理溢出 | 通用的列表与可交互行；按容器实测宽度保留可见项，并交给宿主呈现剩余项。 |
-| 后续 | Outline、ComplexSelector | NavigationMenu 可做应用导航，Dialog、Combobox 可承载选择 | 随正文滚动标记当前标题的页内目录；可容纳树或网格选择器的字段弹层及回焦。 |
-| 后续 | AspectRatio、Overlay | Image 自带缩放比例，布局容器可承载媒体 | 为视频、嵌入内容或占位符预留比例；按媒体区域或坐标放置说明和标记。 |
-| 后续 | Blockquote、Citation、Indicator | Typography、LinkedText、Checkbox、Radio 提供文字、链接和选中态 | 带出处的语义引文、行内来源引用、可独立使用的选择标记。 |
-| 后续 | TopNav、BottomSheet | AppHeader、NavigationMenu、Sheet 和筛选底部弹层已覆盖基础导航和上下文详情 | 带分栏内容的大型顶栏菜单；供任意内容使用、可在多个停靠高度之间拖动的底部面板。 |
+| [组合动作与整卡导航](TASKS.md#组合动作与整卡导航) | ButtonGroup、ClickableCard | ToolbarGroup、Card、SelectableCard | 一个 Tab 入口操作整组按钮。卡片主操作覆盖整卡，内嵌的按钮和链接各自生效。 |
+| [填写和提交日期时间范围](TASKS.md#填写和提交日期时间范围) | DateRangeInput、DateInput、TimeInput | Calendar、Input、DateTimePicker | 日期和时刻可单独编辑。范围字段连接两端原生输入、日历、清空、错误提示和表单提交。 |
+| [显示时间戳和历时](TASKS.md#显示时间戳和历时) | Timestamp、Timer | 日志页面的时间格式化 | 跨页面复用带时区的绝对时间、相对时间以及从开始到现在或指定终点的历时。 |
+| [预览实体和按需查看帮助](TASKS.md#预览实体和按需查看帮助) | HoverCard、InfoTip | Tooltip、Popover | 悬停和键盘聚焦可预览实体。进入卡片时可继续阅读，触屏可点击帮助入口再关闭。 |
+| [预览附件和叠加媒体说明](TASKS.md#预览附件和叠加媒体说明) | Thumbnail、Lightbox、AspectRatio、Overlay | Image、Upload、Carousel | 从缩略图进入大图、逐张浏览、关闭回焦。比例容器承载媒体，覆盖说明可按边缘或坐标放置。 |
+| [拖动或用键盘调整面板](TASKS.md#拖动或用键盘调整面板) | Resizable | ContentWorkspace、表格列宽 | 任意两栏均可在指定百分比范围内调宽，结果能返回宿主。 |
+| [在列表中收纳放不下的条目](TASKS.md#在列表中收纳放不下的条目) | List、OverflowList | Item、TableActions、Breadcrumbs | 普通行可整行导航或执行动作。容器缩窄时自动收纳超出宽度的条目，由页面决定如何呈现。 |
+| [在正文目录和分栏顶栏间导航](TASKS.md#在正文目录和分栏顶栏间导航) | Outline、TopNav | NavigationMenu、AppHeader | 独立滚动容器内的当前标题可同步到页内目录，顶栏菜单按可用宽度排列链接分组。 |
+| [在字段弹层里从树或网格选值](TASKS.md#在字段弹层里从树或网格选值) | ComplexSelector | Dialog、Combobox、TreeList | 由宿主提供选择结构，字段负责提交选值、取消和回焦。工作台采用地区树。 |
+| [拖动底部面板到停靠高度](TASKS.md#拖动底部面板到停靠高度) | BottomSheet | Sheet 和筛选底部弹层 | 通用内容可拖动到多个停靠高度、用键盘切换，并在面板内部滚动。 |
+| [呈现引文来源和选择标记](TASKS.md#呈现引文来源和选择标记) | Blockquote、Citation、Indicator | Typography、LinkedText、Checkbox、Radio | 引文可带出处，行内引用保留安全链接。独立标记可呈现单选、复选和混合状态。 |
 
-前三个适合接续的交付场景是列表里的连接动作组、卡片主次操作和报表日期范围。它们分别验证键盘逐项操作、嵌套链接的独立激活以及范围表单的提交与清空。[ButtonGroup](https://github.com/meta/astryx/blob/1f76a58a157155b407f4c880fa9d07f8517db698/docs/specs/components/ButtonGroup/ButtonGroup.spec.md) · [ClickableCard](https://github.com/meta/astryx/blob/1f76a58a157155b407f4c880fa9d07f8517db698/docs/specs/components/ClickableCard/ClickableCard.spec.md) · [DateRangeInput](https://github.com/meta/astryx/blob/1f76a58a157155b407f4c880fa9d07f8517db698/docs/specs/components/DateRangeInput/DateRangeInput.spec.md)
+[报表工作台](../examples/foundations-v5-react/report-workbench.tsx) · [浏览器用例](../tests/browser/report-workbench.spec.mjs)
 
 ## 已有入口可以完成的基础任务
 
