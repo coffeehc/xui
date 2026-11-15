@@ -1360,7 +1360,7 @@ React `/table`、`/data-table` 与根入口正式导出 `TableRowTone`、`TableR
 
 完整参数、覆盖顺序及 CSS 编译约束见 [基础组件合同](FOUNDATIONS_V5.md)。这些能力保持三包同版本和宿主 React/Base UI 单实例，正式消费示例见 [基础组件示例](../examples/foundations-v5-react/app.tsx)。
 
-## 记录展示（开发中）
+## 记录展示（5.0.0）
 
 React 的 `/display` 与根入口公开 Item、MetadataList、ItemProps、MetadataListProps 和 MetadataEntryProps。组件参数、Entry 语义和主题部件见[记录展示](FOUNDATIONS_V5.md#记录展示)。
 

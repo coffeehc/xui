@@ -4,7 +4,7 @@ import {chooseSelect} from './select-interaction.mjs';
 
 test('manual query opens a reading workspace, reflows the same tab and returns focus to its row', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
-  await page.goto('/log-react/?workspace');
+  await page.goto('/log-react/?workspace&token-filters');
   const records = page.getByRole('combobox', {name: '分组 / 观察记录', exact: true});
   await chooseSelect(page, records, 'records');
   const trigger = page.getByRole('button', {name: '查看详情 demo:r2', exact: true});
@@ -15,9 +15,18 @@ test('manual query opens a reading workspace, reflows the same tab and returns f
   const filters = page.getByRole('button', {name: '筛选条件', exact: true});
   if (await filters.getAttribute('aria-expanded') !== 'true') await filters.click();
   await page.getByRole('textbox', {name: '摘要文本', exact: true}).fill('来源请求超时');
+  const severity = page.getByRole('combobox', {name:'等级', exact:true});
+  await severity.fill('err');
+  await expect(page.getByRole('option', {name:'error', exact:true})).toBeVisible();
+  await severity.press('Enter');
+  await expect(page.getByRole('button', {name:'移除 error', exact:true})).toBeVisible();
+  await severity.press('Escape');
   expect(await requests()).toEqual(previous);
   await page.getByRole('button', {name: '应用筛选', exact: true}).click();
   await expect.poll(requests).toEqual([...previous, 'records']);
+  const filter = await page.evaluate(() => window.logDemo.getRequests().at(-1).body.filter);
+  expect(filter.text).toBe('来源请求超时');
+  expect(filter.severities).toEqual(['error']);
 
   const source = '<img src=x>\n\t' + 'demo:worker(123) '.repeat(100);
   await page.evaluate(stack => {

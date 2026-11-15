@@ -1,5 +1,5 @@
 {
-  "contractVersion": null,
+  "contractVersion": "5.0.0",
   "defaultTheme": "XUI Electric Violet",
   "defaultMode": "dark",
   "defaultTokenCount": 450,

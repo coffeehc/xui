@@ -121,7 +121,7 @@ components:
 
 采用 Overview、Colors、Typography、Layout、Elevation & Depth、Shapes、Components、Do's and Don'ts 八段及可选 YAML token 前言组织。此组织方式不要求安装组件库、外部服务、特定设计工具或格式 CLI。
 
-规范状态：开发中。5.0 分支的各批改造按提交与构建指纹验证。整体改造完成后，三个包与规范统一定为 5.0.0。升级按固定源码 SHA、sourceGeneration、公开合同变化与消费实例核对，已有产品分别记录验收结果。
+规范版本：5.0.0。主题、运行时和 React 包与本规范使用同一版本。升级按固定源码 SHA、sourceGeneration、公开合同变化与消费实例核对，已有产品分别记录验收结果。
 
 Tokenizer 用一个搜索输入管理一组稳定 ID。宿主拥有已选值和查询提交时机，候选列表、标签和移除操作沿用 Combobox 的键盘语义。样式可按公开部件和尺寸配置，见[多值筛选](FOUNDATIONS_V5.md#可搜索的多值筛选)。
 
