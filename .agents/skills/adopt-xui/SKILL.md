@@ -1,6 +1,6 @@
 ---
 name: adopt-xui
-description: 新接入、升级或自查 xui；区分完整接入与定向升级，按受影响页面的 layout/slot 验收。也用于项目组件与页面设计，或根据项目 docs/DESIGN.md 生成主题。
+description: 按页面任务查找 xui 组件、用法和示例；用于接入、定向升级、自查、组件与页面设计，或根据项目 docs/DESIGN.md 生成主题。
 ---
 
 # 接入与升级 xui
@@ -8,6 +8,8 @@ description: 新接入、升级或自查 xui；区分完整接入与定向升级
 ## 先确定范围与参考根目录
 
 先解析本 SKILL.md 的物理路径，再从其所在目录向上三级定位 xui 根；全局发现入口可以是符号链接，不能从链接所在目录推算仓库。下文相对链接均以本物理 skill 目录为基准。
+
+需要选组件或找用法时，可浏览[任务索引](../../../docs/TASKS.md)，或从任意工作目录运行[查询脚本](scripts/find-task.mjs) `node <本技能目录>/scripts/find-task.mjs "手动查询列表和行详情"`。组合任务分别取命中条目的公开导入、用法、示例和验收项。已有固定版本归档时加 `--archive <归档目录>/source/xui-source.tar`，按该归档中的链接读取。旧归档无索引或关键词未命中时，转查该版本 ADOPTION、COMPONENTS 和 PUBLIC_API。
 
 先按用户目标选择执行范围；“仅接入xui”和“接入xui+baseservice”决定前后端授权，不意味着每次都执行整项目迁移。
 

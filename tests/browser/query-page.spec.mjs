@@ -21,6 +21,32 @@ async function focusReachable(locator){
   expect(boundary.outline).toBe('none');expect(boundary.clipped).toEqual([]);expect(boundary.left).toBeGreaterThanOrEqual(0);expect(boundary.right).toBeLessThanOrEqual(boundary.width+1);expect(boundary.top).toBeGreaterThanOrEqual(0);expect(boundary.bottom).toBeLessThanOrEqual(boundary.height+1);
 }
 async function query(page,agent='demo-agent'){await field(page).fill(agent);await page.getByRole('button',{name:'查询消息',exact:true}).click();await expect(results(page).getByRole('row')).toHaveCount(6);}
+
+test('manual query and row detail: one submitted read, Escape restores the opening button', async ({page}) => {
+  await setup(page);
+  const requests = () => page.evaluate(() => window.queryDemo.requestCount());
+  const agent = field(page);
+  await agent.fill('first-agent');
+  expect(await requests()).toBe(0);
+  await page.getByRole('button', {name: '查询消息', exact: true}).click();
+  const row = results(page).getByRole('row').filter({has: page.getByText('MSG-002', {exact: true})});
+  await expect(row).toContainText('first-agent');
+  expect(await requests()).toBe(1);
+
+  await agent.fill('unsubmitted-agent');
+  const trigger = row.getByRole('button', {name: '新消息等待处理', exact: true});
+  await trigger.press('Enter');
+  const sheet = page.getByRole('dialog', {name: '消息详情'});
+  await expect(sheet).toBeVisible();
+  await expect(sheet).toContainText('MSG-002');
+  await expect(sheet).toContainText('first-agent');
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await expect(agent).toHaveValue('unsubmitted-agent');
+  expect(await requests()).toBe(1);
+});
+
 for(const mode of ['light','dark','system']){
   test(`Query results ${mode}: idle/empty/error stay in the visible wide-table scrollport`,async({page},info)=>{
     await page.setViewportSize({width:390,height:900});await setup(page,mode);

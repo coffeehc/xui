@@ -50,7 +50,7 @@ xui 为新产品 UI 统一采用 React：公共组件从 `@coffeehc/xui-react` �
 
 1. 核对采用项目规则、工作区、固定版本与正式 exports，保护已有修改后按项目 Git 规范同步。
 2. 核对项目自己的 `docs/DESIGN.md` 和已有主题；仅首次主题接入或主题差异命中本次范围时生成/更新，xui [DESIGN](DESIGN.md) 定义公共默认值和变量合同。
-3. 在 [组件手册](COMPONENTS.md) 只读当前任务对应章节；正式入口、运行时与默认服务合同见 [PUBLIC_API](PUBLIC_API.md)。
+3. 从[任务索引](TASKS.md)查公开组件、接线示例与验收项，或直接查[组件手册](COMPONENTS.md)的对应章节；正式入口、运行时与默认服务合同见 [PUBLIC_API](PUBLIC_API.md)。
 4. 按 [逐项接入检查清单](ADOPTION_CHECKLIST.md)建立每个页面/组件/API的检查记录，先核对槽位映射再构建并验证实际消费页面；当前已验和未验范围见 [VALIDATION](VALIDATION.md)。
 
 首次接入与版本升级均按[统一执行流程](#新接入与升级的统一执行流程)推进；本手册定义执行顺序，[DESIGN](DESIGN.md)定义布局与视觉合同，[COMPONENTS](COMPONENTS.md)和正式类型定义实际扩展点，[检查清单](ADOPTION_CHECKLIST.md)定义逐项判定与报告格式。项目已有接入记录只保存本次实例、差异与证据，不复制另一套规范。
