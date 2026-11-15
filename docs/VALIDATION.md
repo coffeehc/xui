@@ -3,7 +3,9 @@
 > 证据可用性：本文件保留历次执行记录；标注“历史本地路径”的报告与截图未随 Git 提供，不是可点击或可由干净检出复核的证据。历史通过结论不等于本次复验；当前验证范围与限制见对应日期章节。仍有相对链接的文件继续由文档检查严格核验。
 
 
-## 5.0.1 记录条目与只读详情（2026-11-15）
+5.0 改造按提交记录进展，下列两次本地归档当时写入的包号仅供追溯，整体定版时统一采用 5.0.0。
+
+## ec9b0f4 记录条目与只读详情（2026-11-15）
 
 [手动查询示例](../examples/query-page-react/app.tsx)在表格主列和详情组合 Item，在 Sheet 里用 MetadataList 呈现只读字段。业务日志、结构化日志、API Key 确认框和模型测试结果已使用同一描述列表。业务日志的字段键在切换语言和重复译文下保持稳定。
 
@@ -15,7 +17,7 @@ Chromium 的 11 个受影响测试文件共 142 个用例。首次 139 个通过
 
 ## 5.0 基础组件与公开样式（2026-11-15）
 
-三包统一为5.0.0。新增参数化 Stack/Grid、Toolbar.Group、ControlSizeProvider、Field 具名部件、FormLayout、SearchToolbar.filters 和组件主题 CSS 编译。样式层顺序修正为默认、组件、产品覆盖、可访问性，让公开产品配方能够实际覆盖组件。工具栏保留默认控件高度，显式 xs/lg 和局部尺寸优先。
+提交 cb9445e 新增参数化 Stack/Grid、Toolbar.Group、ControlSizeProvider、Field 具名部件、FormLayout、SearchToolbar.filters 和组件主题 CSS 编译。样式层顺序修正为默认、组件、产品覆盖、可访问性，让公开产品配方能够实际覆盖组件。工具栏保留默认控件高度，显式 xs/lg 和局部尺寸优先。
 
 正式构建、类型检查、Token 图及来源检查、756项单元测试、独立 tarball 消费者通过。消费者核对全部公开 ESM/CSS/types 与宿主 peer 单实例，sourceGeneration 为 6ca01dc5877ea4ad9d9c209e53fc2e32b6b5797322f807a1c355774c4b13cb26。critical CSS gzip 为23656字节，相对文档中4.2.51记录的23431增加225字节，该项预算由23488调整至23744字节。
 

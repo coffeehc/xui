@@ -121,7 +121,7 @@ components:
 
 采用 Overview、Colors、Typography、Layout、Elevation & Depth、Shapes、Components、Do's and Don'ts 八段及可选 YAML token 前言组织。此组织方式不要求安装组件库、外部服务、特定设计工具或格式 CLI。
 
-规范版本：5.0.1。当前5.0分支统一发展布局、字段、只读记录、尺寸与组件样式配置，三个包与规范同步版本。升级按固定源码 SHA、sourceGeneration、公开合同变化与消费实例核对，已有产品分别记录验收结果。
+规范状态：开发中。5.0 分支的各批改造按提交与构建指纹验证。整体改造完成后，三个包与规范统一定为 5.0.0。升级按固定源码 SHA、sourceGeneration、公开合同变化与消费实例核对，已有产品分别记录验收结果。
 
 ### React 唯一 UI 与运行时边界
 

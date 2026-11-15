@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { resolve, relative, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
+import {packForConsumer} from './pack-for-consumer.mjs';
 import { build as bundle } from 'esbuild';
 import assert from 'node:assert/strict';
 import { extract } from './tokens.mjs';
@@ -43,8 +44,7 @@ const sha256=file=>readFile(file).then(bytes=>createHash('sha256').update(bytes)
 const tarballs = [];
 const packedPackages=[];
 for (const pkg of ['theme', 'runtime', 'ui-react']) {
-    const output = execFileSync('npm', ['pack', '--json', '--pack-destination', archives], { cwd: `packages/${pkg}`, encoding: 'utf8', env: { ...process.env, npm_config_cache: '/tmp/xui-npm-cache' } });
-    const info = JSON.parse(output)[0];
+    const info = await packForConsumer(pkg, archives);
     assert(info.files.every(file => !file.path.startsWith('src/')), 'Packed source unexpectedly');
     tarballs.push(resolve(archives, info.filename));
     packedPackages.push({name:info.name,version:info.version,path:info.filename,sha256:await sha256(resolve(archives,info.filename))});

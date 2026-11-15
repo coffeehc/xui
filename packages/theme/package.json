@@ -1,6 +1,5 @@
 {
   "name": "@coffeehc/xui-theme",
-  "version": "5.0.1",
   "private": true,
   "type": "module",
   "files": [

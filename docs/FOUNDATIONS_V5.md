@@ -1,6 +1,6 @@
 # 5.0 基础组件与配置
 
-第一批实现于 2026-11-15，三包版本为 5.0.0。基础组件通过公开参数、具名部件和主题配方控制外观与排列。[完整示例](../examples/foundations-v5-react/app.tsx)组合即时筛选、手动查询和 Sheet 编辑。
+本指南记录 5.0 分支正在开发的能力，阶段验证按提交定位。基础组件通过公开参数、具名部件和主题配方控制外观与排列。[完整示例](../examples/foundations-v5-react/app.tsx)组合即时筛选、手动查询和 Sheet 编辑。
 
 ## 能力与入口
 
@@ -89,7 +89,7 @@ ThemeScope 的 CSS 变量经 React 传到 Select、Combobox、Menu、Tooltip、P
 
 ## 记录展示
 
-三个包从 5.0.1 起支持以下 React 组件，均从 `@coffeehc/xui-react/display` 或根入口导入。完整的[手动查询列表示例](../examples/query-page-react/app.tsx)展示了同一条消息在紧凑主列与宽松详情中的两种组合。
+5.0 分支提供以下 React 组件，均从 `@coffeehc/xui-react/display` 或根入口导入。完整的[手动查询列表示例](../examples/query-page-react/app.tsx)展示了同一条消息在紧凑主列与宽松详情中的两种组合。
 
 ~~~tsx
 <Item title={<Button variant="link" onClick={openRecord}>{record.title}</Button>}

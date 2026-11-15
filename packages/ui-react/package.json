@@ -1,6 +1,5 @@
 {
   "name": "@coffeehc/xui-react",
-  "version": "5.0.1",
   "private": true,
   "type": "module",
   "files": [
@@ -209,7 +208,7 @@
   "types": "./dist/index.d.ts",
   "peerDependencies": {
     "@base-ui/react": ">=1.7.0 <2",
-    "@coffeehc/xui-runtime": "5.0.1",
+    "@coffeehc/xui-runtime": "workspace:*",
     "react": ">=19.2.8 <20",
     "react-dom": ">=19.2.8 <20"
   },

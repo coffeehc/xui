@@ -126,7 +126,9 @@ export async function verifyArchive(directory){
 export async function createArchive({root=process.cwd(),evidence=[]}={}){
   root=await realpath(root);assert.equal(git(root,'rev-parse','--show-toplevel'),root,'Run archive at the repository root');
   const clean=()=>assert.equal(git(root,'status','--porcelain','--untracked-files=no'),'','Commit tracked changes before archiving');
-  clean();const commit=git(root,'rev-parse','HEAD'),destination=resolve(root,`.artifacts/public-${commit}`);
+  clean();
+  assert((await json(resolve(root,'packages/theme/package.json'))).version,'Development snapshot has no release version; use test:consumer until the release is versioned');
+  const commit=git(root,'rev-parse','HEAD'),destination=resolve(root,`.artifacts/public-${commit}`);
   await assert.rejects(lstat(destination),{code:'ENOENT'},'Archive already exists; use archive:verify, never overwrite');
   const generation=await sourceGeneration(root),receipt=await json(resolve(root,'.artifacts/consumer-validation.json'));
   assert.equal(receipt.sourceGeneration,generation.sourceSha256,'Run build and test:consumer for this source generation');

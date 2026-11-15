@@ -80,7 +80,9 @@ pnpm preview
 
 ### 正式归档的唯一入口
 
-维护者完成本轮必要测试并提交后执行`pnpm archive`，可重复传`--evidence <本仓库文件或目录>`保存明确的验收证据；CI在既有验证成功后自动调用同一命令。不再手写manifest、复制旧API清单或临时拼装正式目录。命令要求跟踪工作区干净、三包与DESIGN同版本、当前源码与构建stamp及成功的`test:consumer`回执同generation，并逐字节核对已测tarball与当前dist；不重新打包或改变已测文件。消费者验证开始时撤销旧回执，仅全部检查成功后原子写入`.artifacts/consumer-validation.json`，绑定三包摘要、API、性能记录、独立消费者锁文件和peer单实例版本。归档不代替本轮必要的浏览器/产品验证，也不发布npm。
+5.0 整体改造期间，源码包清单省略版本，按提交与 sourceGeneration 验证。安装测试临时使用 npm 所需的 0.0.0 占位值。整体完成后统一填写 5.0.0 与精确 runtime peer，再执行正式归档。
+
+已定版的维护者完成必要测试并提交后执行`pnpm archive`，可重复传`--evidence <本仓库文件或目录>`保存明确的验收证据；CI在既有验证成功后自动调用同一命令。不再手写manifest、复制旧API清单或临时拼装正式目录。命令要求跟踪工作区干净、三包与DESIGN同版本、当前源码与构建stamp及成功的`test:consumer`回执同generation，并逐字节核对已测tarball与当前dist；不重新打包或改变已测文件。消费者验证开始时撤销旧回执，仅全部检查成功后原子写入`.artifacts/consumer-validation.json`，绑定三包摘要、API、性能记录、独立消费者锁文件和peer单实例版本。归档不代替本轮必要的浏览器/产品验证，也不发布npm。
 
 固定结构（归档schemaVersion=1；历史目录保持原样）：
 
@@ -442,7 +444,7 @@ AppShell/MenuLayout 默认启用桌面 `sidebarRevealOnHover`，false 显式退�
 
 [完整查询页](../examples/query-page-react/app.tsx) 使用同一个原生 form、已提交条件与草稿分离、Resource 的同范围刷新/新范围取消代次、受控分页、详情回焦；模型数据为内存合成，未适配任何产品 API。查询前、加载、已查空、首次失败、有数据、刷新、刷新失败和提交新范围须按 [逐项清单](ADOPTION_CHECKLIST.md#手动查询页逐项检查) 在每个真实页面验收。没有真实total时传null，未确认时不造分页。刷新使用已提交条件，重置草稿不自动查询；保留产品现有HTTP/Auth和领域协议，不新增前端DTO适配owner。
 
-5.0.1 起可在表格主列用 Item 组合标题按钮与记录标识，在 Sheet.Body 用 MetadataList.Entry 排列字段和值。打开详情只使用选中记录，关闭后回到对应行入口；详情需要额外读取时由产品原有 loader 负责。参数、密度与主题部件见[记录展示](FOUNDATIONS_V5.md#记录展示)。
+5.0 分支可在表格主列用 Item 组合标题按钮与记录标识，在 Sheet.Body 用 MetadataList.Entry 排列字段和值。打开详情只使用选中记录，关闭后回到对应行入口；详情需要额外读取时由产品原有 loader 负责。参数、密度与主题部件见[记录展示](FOUNDATIONS_V5.md#记录展示)。
 
 4.2.20 为同一版本线的可选维护。新增接口可选，旧 SearchToolbar/EmptyState 默认布局保持；DataTable/CardGroup 在尚未确认数据时取消假0播报，可能改变该阶段的页脚显示。正式产物与公开包浏览器证据只说明库样例，不能代替消费项目真实页面验收；本轮不要求其他项目必须升级。
 

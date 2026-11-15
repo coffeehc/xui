@@ -5,13 +5,14 @@ import {mkdtemp,mkdir,readFile,writeFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {packForConsumer} from '../../scripts/pack-for-consumer.mjs';
 import {chromium} from '@playwright/test';
 // Independent fresh tarball host, with a deliberately opaque lazy module path.
 // No product network, auth, source aliases, disabled HMR, or arbitrary dependency glob.
 test('Vite opaque deep imports: cold reoptimization is absent with explicit actual entry declarations',async()=>{
  await mkdir('.artifacts',{recursive:true});const directory=await mkdtemp(resolve('.artifacts/vite-regression-')),host=directory+'/host';await mkdir(host+'/routes',{recursive:true});
  const dependencies={vite:'8.2.2',react:'19.2.8','react-dom':'19.2.8','@base-ui/react':'1.7.0'};
- for(const [folder,name] of [['theme','theme'],['runtime','runtime'],['ui-react','react']]){const info=JSON.parse(execFileSync('npm',['pack','--json','--pack-destination',directory],{cwd:resolve('packages',folder),encoding:'utf8',env:{...process.env,npm_config_cache:'/tmp/xui-npm-cache'}}))[0];dependencies['@coffeehc/xui-'+name]='file:'+directory+'/'+info.filename;}
+ for(const [folder,name] of [['theme','theme'],['runtime','runtime'],['ui-react','react']]){const info=await packForConsumer(folder,directory);dependencies['@coffeehc/xui-'+name]='file:'+directory+'/'+info.filename;}
  await writeFile(host+'/package.json',JSON.stringify({name:'xui-vite-regression-host',private:true,type:'module',dependencies}));execFileSync('npm',['install','--ignore-scripts','--no-audit','--no-fund','--cache','/tmp/xui-npm-cache'],{cwd:host,stdio:'pipe'});
  await writeFile(host+'/index.html','<!doctype html><html><head><meta charset="utf-8"></head><body><div id="root"></div><script type="module" src="/main.jsx"></script></body></html>');
  await writeFile(host+'/main.jsx',`import * as React from 'react';import {createRoot} from 'react-dom/client';import {Button} from '@coffeehc/xui-react/button';import '@coffeehc/xui-theme/critical.css';function App(){const [View,setView]=React.useState(()=>()=>null),[current,setCurrent]=React.useState('home');const load=async id=>{history.pushState(null,'','?route='+id);setCurrent('loading:'+id);const mod=await import(/* @vite-ignore */ '/routes/'+id+'.jsx');setView(()=>mod.default);setCurrent(id);};React.useEffect(()=>{const id=new URL(location.href).searchParams.get('route');if(id)void load(id);},[]);return <main>{['select','combobox','context-menu'].map(id=><Button key={id} onClick={()=>load(id)}>{id}</Button>)}<p data-route>{current}</p><View/></main>;}createRoot(document.getElementById('root')).render(<App/>);`);
