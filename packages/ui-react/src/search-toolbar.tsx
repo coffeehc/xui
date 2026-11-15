@@ -73,3 +73,5 @@ export function QueryForm({label,fields,actions,advanced,advancedLabel='Advanced
     {present(summary)&&<div className="xui-query-summary">{summary}</div>}
   </form>;
 }
+
+export {FilterBuilder, invalidFilterField, type FilterBuilderProps, type FilterBuilderLabels, type FilterField, type FilterCondition} from './filter-builder.js';

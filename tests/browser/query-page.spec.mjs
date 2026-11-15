@@ -175,3 +175,64 @@ test('record parts keep long identifiers readable in a narrow sheet on a wide pa
   await expect(trigger).toBeFocused();
   expect(await page.evaluate(()=>window.queryDemo.requestCount())).toBe(1);
 });
+
+for (const width of [1280, 390])
+  test('structured filter drafts and the responsive picker at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/query-page-react/?conditions&fit-actions');
+    await page.getByRole('textbox', { name: 'Agent ID' }).fill('research');
+    const add = page.getByRole('button', { name: '添加条件' });
+    await add.click();
+    const condition = page.getByRole('group', { name: '消息状态', exact: true }).first();
+    await condition.getByRole('combobox', { name: '运算符' }).selectOption('notIn');
+    const trigger = page.locator('button[aria-label="消息状态"]');
+    if (width === 390) await trigger.click();
+    const input = page.locator('input[role="combobox"][aria-label="消息状态"]');
+    if (width === 390) await expect(input).toBeFocused();
+    await input.fill('已送');
+    const opt = page.getByRole('option', { name: '已送达' });
+    await expect(opt).toBeVisible();
+    await opt.click();
+    if (width === 390) {
+      const done = page.getByRole('button', { name: '完成', exact: true });
+      const bounds = await done.locator('..').locator('..').boundingBox();
+      expect(Math.abs(bounds.y + bounds.height - 800)).toBeLessThan(3);
+      await done.click();
+      await expect(trigger).toBeFocused();
+      await trigger.click();
+      await input.press('Escape');
+      await expect(trigger).toBeFocused();
+    } else await input.press('Escape');
+    await add.click();
+    const from = page.getByLabel('起始值'),
+      to = page.getByLabel('结束值');
+    await from.fill('2026-10-18T09:15');
+    await to.fill('2026-10-18T09:02');
+    const submit = page.getByRole('button', { name: '查询消息', exact: true });
+    await submit.click();
+    await expect(page.getByRole('alert')).toBeVisible();
+    expect(await page.evaluate(() => window.queryDemo.requestCount())).toBe(0);
+    await to.fill('2026-10-18T09:20');
+    await submit.click();
+    const rows = page.getByRole('table', { name: '消息查询结果' }).getByRole('row');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.last()).toContainText('MSG-007');
+    await expect(rows.last()).toContainText('待处理');
+    await from.fill('2026-10-18T09:00');
+    await expect(rows).toHaveCount(2);
+    const row = rows.last(),
+      inline = row.getByRole('button', { name: '查看详情', exact: true });
+    const more = row.getByRole('button', { name: 'MSG-007 更多操作' });
+    const inMenu = !(await inline.isVisible());
+    if (inMenu) {
+      await more.press('ArrowDown');
+      await page.getByRole('menuitem', { name: '查看详情' }).press('Enter');
+    } else await inline.press('Enter');
+    const detail = page.getByRole('dialog', { name: '消息详情' });
+    await detail.getByRole('tab', { name: '投递状态' }).click();
+    await expect(detail.getByRole('tabpanel', { name: '投递状态' })).toContainText('MSG-007');
+    await page.keyboard.press('Escape');
+    await expect(inMenu ? more : inline).toBeFocused();
+    await expect(from).toHaveValue('2026-10-18T09:00');
+    expect(await page.evaluate(() => window.queryDemo.requestCount())).toBe(1);
+  });

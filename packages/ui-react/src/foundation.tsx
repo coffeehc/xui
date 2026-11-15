@@ -46,6 +46,7 @@ export function spaceValue(space: Space): string {
 }
 const overlayParts = ['popup', 'backdrop', 'header', 'title', 'description', 'body', 'footer', 'closeButton'] as const;
 const componentParts = {
+    filterBuilder: ['root','condition','actions'],
     dataTable: ['root', 'row', 'headerCell', 'cell'],
     tableActions: ['root', 'inlineAction', 'overflowTrigger'],
     menu: ['trigger', 'popup', 'item', 'separator', 'heading', 'icon'],
@@ -63,6 +64,7 @@ export type ThemeComponent = keyof typeof componentParts;
 type Part<C extends ThemeComponent> = (typeof componentParts)[C][number];
 // Compound parts can share a DOM node with Button or another public component.
 const compoundAttributes = {
+    filterBuilder:'data-xui-filter-part',
     dataTable: 'data-xui-table-part', tableActions: 'data-xui-actions-part', menu: 'data-xui-menu-part',
     dialog: 'data-xui-dialog-part', sheet: 'data-xui-sheet-part', tabs: 'data-xui-tabs-part',
 } as const;

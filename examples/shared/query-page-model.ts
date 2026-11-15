@@ -1,8 +1,9 @@
+import type {FilterCondition} from '@coffeehc/xui-react/search-toolbar';
 import {createResource,type ResourceController} from '@coffeehc/xui-runtime/loading';
 import type {CollectionLabels,CollectionStatus} from '@coffeehc/xui-runtime/collection-view';
 
 /** Synthetic, in-memory example facts. This is not a product endpoint or DTO adapter. */
-export interface QueryDraft {agent:string;status:string;start:string;end:string}
+export interface QueryDraft {agent:string;status:string;start:string;end:string;conditions?:readonly FilterCondition[]}
 export interface MessageRecord {id:string;agent:string;status:'delivered'|'pending';subject:string;time:string}
 export interface QueryResult {rows:readonly MessageRecord[];total:number;pageIndex:number;pageSize:number}
 export interface QueryRequest extends QueryDraft {pageIndex:number;pageSize:number}
@@ -26,7 +27,11 @@ export function createQueryPageExample(){
     });
     if(outcome==='error')throw new Error('Synthetic query failure');
     const all:MessageRecord[]=outcome==='empty'?[]:Array.from({length:13},(_,index)=>({id:`MSG-${String(index+1).padStart(3,'0')}`,agent:query.agent,status:index%3?'delivered':'pending',subject:['研究任务已完成，等待核对结果','新消息等待处理','跨区域资料同步完成'][index%3],time:`2026-10-18T09:${String(index*3).padStart(2,'0')}`}));
-    const filtered=all.filter(row=>query.status==='all'||row.status===query.status).filter(row=>(!query.start||row.time>=query.start)&&(!query.end||row.time<=query.end));
+    const filtered=all.filter(row=>query.status==='all'||row.status===query.status).filter(row=>(!query.start||row.time>=query.start)&&(!query.end||row.time<=query.end))
+      .filter(row=>(query.conditions??[]).every(condition=>{
+        if(condition.operator==='between') return condition.field==='time' && (!condition.from||row.time>=condition.from) && (!condition.to||row.time<=condition.to);
+        return condition.field==='status' && (condition.values.includes(row.status) === (condition.operator==='in'));
+      }));
     return {rows:filtered.slice(query.pageIndex*query.pageSize,(query.pageIndex+1)*query.pageSize),total:filtered.length,pageIndex:query.pageIndex,pageSize:query.pageSize};
   }});
   const submit=(draft:QueryDraft)=>{if(validateQuery(draft))return Promise.resolve();return resource.load(queryKey(draft));};

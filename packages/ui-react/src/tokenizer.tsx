@@ -1,4 +1,5 @@
 import * as React from 'react';
+import {Button} from './button.js';
 import {Combobox} from './combobox.js';
 import {useField} from './field-context.js';
 import {useControlSize, type ControlSize} from './foundation.js';
@@ -21,6 +22,9 @@ export interface TokenizerProps<V extends string = string> {
   emptyLabel: string;
   removeLabel: (label: string, value: V) => string;
   placeholder?: string;
+  /** Responsive uses the bottom picker at viewport widths up to 40rem. */
+  presentation?: 'popup' | 'bottom' | 'responsive';
+  closeLabel?: string;
   name?: string;
   form?: string;
   id?: string;
@@ -38,6 +42,16 @@ export interface TokenizerProps<V extends string = string> {
   renderToken?: (option: TokenizerOption<V>) => React.ReactNode;
 }
 
+const narrowPicker = '(max-width: 40rem)';
+const subscribeNarrow = (notify: () => void) => {
+  const media = window.matchMedia(narrowPicker);
+  media.addEventListener('change', notify);
+  return () => media.removeEventListener('change', notify);
+};
+const noSubscription = () => () => {};
+const readNarrow = () => window.matchMedia(narrowPicker).matches;
+const wide = () => false;
+
 /** One input for a controlled set of IDs. The host owns confirmed values and query submission. */
 export function Tokenizer<V extends string>(props: TokenizerProps<V>) {
   const {options, value, onValueChange, label, emptyLabel, removeLabel, disabled, readOnly,
@@ -45,10 +59,17 @@ export function Tokenizer<V extends string>(props: TokenizerProps<V>) {
   const {id, required, ...description} = useField(props);
   const size = useControlSize(props.controlSize);
   const anchor = React.useRef<HTMLDivElement>(null);
+  const trigger = React.useRef<HTMLButtonElement>(null);
   const [expanded, setExpanded] = React.useState(false);
   const [search, setSearch] = React.useState('');
   const editable = !disabled && !readOnly;
   const open = expanded && editable;
+  const responsive = props.presentation === 'responsive';
+  const narrow = React.useSyncExternalStore(responsive ? subscribeNarrow : noSubscription, responsive ? readNarrow : wide, wide);
+  const preferBottom = props.presentation === 'bottom' || (responsive && narrow);
+  const [openedAtBottom, setOpenedAtBottom] = React.useState(false);
+  const bottom = open ? openedAtBottom : preferBottom;
+  const pickerId = React.useId();
   const selected = React.useMemo(() => [...value], [value]);
   const byValue = React.useMemo(() => new Map(options.map(option => [option.value, option])), [options]);
   const ids = React.useMemo(() => Array.from(byValue.keys()), [byValue]);
@@ -65,7 +86,15 @@ export function Tokenizer<V extends string>(props: TokenizerProps<V>) {
   const presentation = (part: string) => ({'data-xui-component': 'tokenizer', 'data-xui-part': part, 'data-control-size': size});
   const optionLabel = (id: V) => byValue.get(id)?.label ?? id;
 
-  return <Combobox.Root<V, true> multiple autoHighlight items={ids} filteredItems={matches} filter={null} value={selected}
+  const searchInput = <Combobox.Input {...presentation('input')} controlSize={size} id={bottom ? pickerId : id} ref={props.ref} {...description}
+        aria-label={label} placeholder={selected.length ? undefined : props.placeholder}
+        onKeyDown={event => {
+          if (event.nativeEvent.isComposing || event.keyCode === 229 || (event.key === 'Escape' && !open))
+            event.preventBaseUIHandler();
+          else if (event.key === 'Enter' && open) event.preventDefault();
+        }}/>;
+
+  return <Combobox.Root<V, true> multiple autoHighlight modal={bottom} items={ids} filteredItems={matches} filter={null} value={selected}
     onValueChange={next => { if (editable) onValueChange(next); }}
     itemToStringLabel={optionLabel} itemToStringValue={id => id}
     inputValue={search} onInputValueChange={setSearch} open={open}
@@ -73,7 +102,10 @@ export function Tokenizer<V extends string>(props: TokenizerProps<V>) {
       if (!next) setSearch('');
       // Keep the field ready for a second pick; an actual dismissal still closes it.
       if (!next && details.reason === 'item-press') details.cancel();
-      else setExpanded(next);
+      else {
+        if (next && !expanded) setOpenedAtBottom(preferBottom);
+        setExpanded(next);
+      }
     }}
     disabled={disabled} readOnly={readOnly} required={required} name={props.name} form={props.form}>
     <Combobox.Chips {...presentation('root')} ref={anchor} aria-label={label}
@@ -87,15 +119,15 @@ export function Tokenizer<V extends string>(props: TokenizerProps<V>) {
             {...presentation('remove')} aria-label={removeLabel(option.label, id)}>×</Combobox.ChipRemove>}
         </Combobox.Chip>;
       })}
-      <Combobox.Input {...presentation('input')} controlSize={size} id={id} ref={props.ref} {...description}
-        aria-label={label} placeholder={selected.length ? undefined : props.placeholder}
-        onKeyDown={event => {
-          if (event.nativeEvent.isComposing || event.keyCode === 229 || (event.key === 'Escape' && !open))
-            event.preventBaseUIHandler();
-          else if (event.key === 'Enter' && open) event.preventDefault();
-        }}/>
+      {bottom ? <Combobox.Trigger ref={trigger} id={id} {...description} disabled={!editable} aria-label={label}
+        render={<Button variant="text"/>}>{props.placeholder || label}</Combobox.Trigger> : searchInput}
     </Combobox.Chips>
-    <Combobox.Content {...presentation('popup')} positionerProps={{anchor}}>
+    <Combobox.Content {...presentation('popup')} data-presentation={bottom ? 'bottom' : 'popup'}
+      initialFocus={bottom ? true : undefined} finalFocus={bottom ? trigger : undefined}
+      positionerProps={bottom ? {anchor, className:'xui-tokenizer-bottom', positionMethod:'fixed', style:{position:'fixed',inset:'auto 0 0',transform:'none',width:'100%'}} : {anchor}}>
+      {bottom && <div className="xui-tokenizer-picker-header">{searchInput}
+        <Button variant="text" onClick={()=>{setExpanded(false);setSearch('');}}>{props.closeLabel ?? '完成'}</Button>
+      </div>}
       <Combobox.Empty>{emptyLabel}</Combobox.Empty>
       <Combobox.List>{(id: V) => {
         const option = byValue.get(id)!;

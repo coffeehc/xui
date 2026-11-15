@@ -207,6 +207,12 @@ import { CodeBlock, MetadataList } from '@coffeehc/xui-react/display';
 
 给 TableActions 传入 `overflow={{label:'更多', strategy:'fit'}}` 后，组件会测量当前按钮、常驻子项、间距和更多入口的宽度，依次保留能容纳的 auto 动作。inline 始终留在行内，menu 始终进入菜单。打开菜单期间固定当前排列；关闭后按最新宽度找到原动作或更多按钮。默认策略 threshold 继续遵循 collapseBelow。[记录页](../examples/query-page-react/app.tsx)加 `?fit-actions` 即可体验。
 
+## 组合查询条件
+
+从 `@coffeehc/xui-react/search-toolbar` 导入 FilterBuilder。fields 用稳定 ID 声明 choices 或 range 字段，value 是宿主草稿中的 FilterCondition 数组。同一字段只有一条条件，不同字段按 AND 组合。choices 用 in/notIn 和 ID 数组，range 用 between 和 from/to，可只给一个边界。日期使用 YYYY-MM-DD，本地日期时间精确到分钟，按输入的日历值比较。提交前用 invalidFilterField 找出需修正的字段，再由宿主映射查询参数。编辑、移除、折叠和更换候选不会发起请求。
+
+Tokenizer 的 presentation 可选 popup、bottom 或 responsive。responsive 在视口宽度至 40rem 时使用底部候选面板；已打开时保持本次呈现方式。底部模式从触发按钮进入搜索输入，完成或 Escape 返回入口，ref 指向打开后的输入框。按需加载样式时由 floating.css 提供底部面板布局。选中值仍由原表单提交。[组合筛选示例](../examples/query-page-react/app.tsx)使用 `?conditions`，加上 `&fit-actions` 可在同一个结果页验证行操作、详情标签与回焦。
+
 ## 设计参考
 
 Astryx 的启发包括参数化布局、局部尺寸、可独立使用的字段部件和按组件状态配置样式。本批以这些公共能力承接后续组件。参考固定到 Astryx 提交 3ef7c410f206db889bcccb3badbad13eff6c0eca，具体见 [Stack](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Stack/Stack.tsx)、[Toolbar](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Toolbar/Toolbar.tsx)、[字段部件](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Field/fieldParts.ts) 和[主题契约](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/theme/defineTheme.ts)。

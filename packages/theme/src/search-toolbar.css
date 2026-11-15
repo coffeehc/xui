@@ -36,3 +36,11 @@
     .xui-search-toolbar[data-layout='query'] .xui-query-field {inline-size:100%;}
   }
 }
+
+@layer xui-components {
+  .xui-filter-builder {display:grid;gap:var(--space-control-gap);min-inline-size:0;border:0;margin:0;padding:0;}
+  .xui-filter-condition {display:flex;align-items:end;flex-wrap:wrap;gap:var(--space-control-gap);min-inline-size:0;margin:0;padding:var(--space-control-gap);border:var(--line-width-surface) solid var(--separator-line);border-radius:var(--radius-lg);}
+  .xui-filter-condition>legend {font-weight:var(--font-weight-heading);}
+  .xui-filter-condition>div {max-inline-size:100%;}
+  .xui-filter-condition>select {inline-size:auto;}
+}

@@ -175,6 +175,16 @@ Field.Root 关联标签、控件、帮助和错误。用 ThemeScope 限定配方
 
 [部件和配方](FOUNDATIONS_V5.md#组件配方) · [选择条目和编辑字段示例](../examples/foundations-v5-react/app.tsx) · [BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
 
+## 编辑组合查询条件
+
+关键词：组合查询条件、运算符、多值排除、范围条件、底部候选面板
+
+```tsx
+import { FilterBuilder, invalidFilterField } from '@coffeehc/xui-react/search-toolbar';
+```
+
+把字段、运算符和值放入草稿；手动提交时核验条件并映射到服务参数。[用法](FOUNDATIONS_V5.md#组合查询条件) · [查询示例](../examples/query-page-react/app.tsx) · [QUERY-010](ADOPTION_CHECKLIST.md#手动查询页逐项检查)
+
 ## 在会话回合里展示工具调用摘要
 
 关键词：工具调用摘要、折叠工具调用、会话工具状态、调用结果未知、tool calls
