@@ -74,11 +74,11 @@ window.renderInputTypographyCase=()=>{
  root.render(<div className="xui-stack"><Field label="Text control"><Input defaultValue="Editable value"/></Field><Field label="Multiline control"><Textarea defaultValue="Editable text"/></Field><Field label="Native selection"><NativeSelect defaultValue="one"><option value="one">One</option><option value="two">Two</option></NativeSelect></Field><Select.Root defaultValue="one"><Select.Trigger aria-label="Themed selection"><Select.Value/></Select.Trigger><Select.Content><Select.List><Select.Item value="one">One</Select.Item></Select.List></Select.Content></Select.Root><Combobox.Root><Combobox.Input aria-label="Searchable selection"/></Combobox.Root></div>);
 };
 
-declare global {interface Window {renderOverflowActions:(menuOnly:boolean)=>void}}
-window.renderOverflowActions=menuOnly=>{
+declare global {interface Window {renderOverflowActions:(menuOnly:boolean,fit?:boolean)=>void}}
+window.renderOverflowActions=(menuOnly,fit)=>{
  const report=(value:string)=>()=>window.foundationEvents.push(value);
  root.render(<React.StrictMode><div aria-label="Action container" style={{inlineSize:'24rem'}}>
-   <TableActions overflow={{label:'More',ariaLabel:'More record actions',collapseBelow:'12rem'}} items={[
+   <TableActions overflow={{label:'More',ariaLabel:'More record actions',strategy:fit?'fit':'threshold',collapseBelow:'12rem'}} items={[
      {id:'view',label:'View',onAction:report('view')},
      {id:'edit',label:'Edit',placement:'auto',onAction:report('edit')},
      {id:'pause',label:'Pause',placement:'auto',disabled:true,onAction:report('pause')},

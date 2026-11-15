@@ -20,6 +20,8 @@ export interface TableActionOverflow {
   ariaLabel?: string;
   /** Auto actions move together below this row width. Accepts a CSS length (including rem or a token). */
   collapseBelow?: string;
+  /** Fit keeps as many leading auto actions inline as their rendered labels allow. */
+  strategy?: 'threshold' | 'fit';
 }
 type LayoutProps = React.ComponentProps<'div'>;
 export type TableActionsProps = LayoutProps & {items?: readonly TableAction[]; overflow?: TableActionOverflow};
@@ -47,12 +49,14 @@ export function TableActions({items, overflow, children, className, ...props}: T
 }
 
 function OverflowActions({items, overflow, children, ...props}: LayoutProps & {items: readonly TableAction[]; overflow: TableActionOverflow}) {
-  const [compact, setCompact] = React.useState(false);
+  const [capacity, setCapacity] = React.useState(Infinity);
+  const lastCapacity = React.useRef(Infinity);
   const [open, setOpen] = React.useState(false);
   // Freeze the representation through menu dismissal and focus restoration.
-  const [menuLayout, setMenuLayout] = React.useState<boolean | null>(null);
-  const folded = menuLayout ?? compact;
-  const inMenu = (item: TableAction) => item.placement === 'menu' || (folded && item.placement === 'auto');
+  const [menuLayout, setMenuLayout] = React.useState<number | null>(null);
+  const auto = items.filter(item => item.placement === 'auto');
+  const folded = new Set(auto.slice(menuLayout ?? capacity).map(item => item.id));
+  const inMenu = (item: TableAction) => item.placement === 'menu' || folded.has(item.id);
   const inline = items.filter(item => !inMenu(item)), menu = items.filter(inMenu);
   const buttons = React.useRef(new Map<string, HTMLButtonElement>());
   const more = React.useRef<HTMLButtonElement>(null), popup = React.useRef<HTMLDivElement>(null);
@@ -64,25 +68,57 @@ function OverflowActions({items, overflow, children, ...props}: LayoutProps & {i
   React.useLayoutEffect(() => {
     const available = measure.current, threshold = ruler.current;
     if (!available || !threshold) return;
-    let previous: boolean | undefined;
+    const group = available.parentElement!;
+    const fit = overflow.strategy === 'fit';
+    const probes = Array.from(threshold.children) as HTMLElement[];
+    const fixedChildren = Array.from(group.children).filter(node =>
+      node !== available && !node.hasAttribute('data-xui-actions-part'));
+    const outerWidth = (node: Element) => {
+      const css = getComputedStyle(node);
+      return node.getBoundingClientRect().width + (parseFloat(css.marginInlineStart) || 0) + (parseFloat(css.marginInlineEnd) || 0);
+    };
+    const fitCount = () => {
+      const style = getComputedStyle(group), gap = parseFloat(style.columnGap) || 0;
+      const space = group.clientWidth - parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd);
+      let used = fixedChildren.filter(node => node.getClientRects().length).reduce((total, node) => total + outerWidth(node) + gap, 0);
+      const candidates: number[] = [];
+      items.forEach((item, index) => {
+        if (item.placement === 'auto') candidates.push(outerWidth(probes[index]) + gap);
+        else if (item.placement !== 'menu') used += outerWidth(probes[index]) + gap;
+      });
+      if (!items.some(item => item.placement === 'menu') && used + candidates.reduce((a,b) => a+b, 0) - gap <= space)
+        return candidates.length;
+      used += outerWidth(probes[items.length]);
+      let count = 0;
+      for (const width of candidates) {
+        if (used + width > space) break;
+        used += width;
+        count++;
+      }
+      return count;
+    };
     const sync = () => {
-      const next = available.getBoundingClientRect().width < threshold.getBoundingClientRect().width;
-      if (next === previous) return;
-      previous = next;
+      const next = fit ? fitCount() : available.getBoundingClientRect().width < threshold.getBoundingClientRect().width ? 0 : Infinity;
+      if (next === lastCapacity.current) return;
+      lastCapacity.current = next;
       const active = available.ownerDocument.activeElement;
       for (const [id, button] of buttons.current) {
         if (button === active) activeAction.current = id;
       }
       if (active && (active === more.current || active === buttons.current.get(activeAction.current ?? '')))
         pendingFocus.current = activeAction.current ?? '';
-      setCompact(next);
+      setCapacity(next);
     };
     sync();
     const observer = new ResizeObserver(sync);
     observer.observe(available);
     observer.observe(threshold);
+    if (fit) {
+      observer.observe(group);
+      for (const node of [...probes, ...fixedChildren]) observer.observe(node);
+    }
     return () => observer.disconnect();
-  }, []);
+  }, [items, overflow, children]);
 
   React.useLayoutEffect(() => {
     const doc = measure.current?.ownerDocument, id = pendingFocus.current;
@@ -100,13 +136,16 @@ function OverflowActions({items, overflow, children, ...props}: LayoutProps & {i
 
   return <div {...props} data-action-overflow="">
     <span ref={measure} className="xui-table-actions-measure" aria-hidden="true">
-      <span ref={ruler} style={{inlineSize: overflow.collapseBelow ?? 'var(--layout-field-min)'}}/>
+      {overflow.strategy === 'fit' ? <span ref={ruler} inert className="xui-actions-fit-ruler">
+        {items.map(item => <Button key={item.id} {...compoundPart('tableActions','inlineAction')} variant="text" size="xs" tone={item.tone} disabled={item.disabled} tabIndex={-1}>{item.label}</Button>)}
+        <Button {...compoundPart('tableActions','overflowTrigger')} {...compoundPart('menu','trigger')} variant="text" size="xs" tabIndex={-1}>{overflow.label}</Button>
+      </span> : <span ref={ruler} style={{inlineSize: overflow.collapseBelow ?? 'var(--layout-field-min)'}}/>}
     </span>
     {children}
     {inline.map(item => <ActionButton key={item.id} action={item} returnFocus={()=>resolveButton(item.id)}
       ref={node => {if (node) buttons.current.set(item.id, node); else buttons.current.delete(item.id);}}/>)}
     <Menu.Root open={open && menu.length > 0} onOpenChange={next => {
-      if (next) setMenuLayout(compact);
+      if (next) setMenuLayout(capacity);
       setOpen(next);
     }} onOpenChangeComplete={next => {
       if (!next) {

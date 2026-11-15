@@ -3,6 +3,9 @@
   .xui-table-actions[data-action-overflow] {position:relative;}
   .xui-table-actions-measure {position:absolute;inset-inline:0;inset-block-start:0;block-size:0;overflow:hidden;visibility:hidden;pointer-events:none;}
   .xui-table-actions-measure>span {display:block;}
+  /* The ruler resizes when a theme changes the gap without resizing any button. */
+  .xui-table-actions-measure,.xui-actions-fit-ruler {column-gap:inherit;}
+  .xui-table-actions-measure>.xui-actions-fit-ruler {display:inline-flex;inline-size:max-content;white-space:nowrap;}
   .xui-table-actions>* {min-inline-size:0;max-inline-size:100%;}
   /* A fit-content track caps intrinsic rows even when the parent has auto height.
      The independent percentage cap respects a shorter, definite parent. */

@@ -70,13 +70,13 @@ import { Tokenizer } from '@coffeehc/xui-react/tokenizer';
 
 ## 将次要行操作收入更多菜单
 
-关键词：行操作溢出、折叠行操作、更多操作、更多菜单、动作收纳、row actions、overflow actions
+关键词：行操作溢出、折叠行操作、更多操作、更多菜单、动作收纳、按内容收纳、逐项折叠、row actions、overflow actions
 
 ```tsx
 import { TableActions } from '@coffeehc/xui-react/table';
 ```
 
-把可用动作作为 items 传入，按任务优先级设置 placement，在 overflow 指定入口名称和折叠宽度。打开详情与确认后沿用原行的回焦函数。原有 rowActions 自定义节点仍可常驻。
+把可用动作作为 items 传入，按任务优先级设置 placement，在 overflow 指定入口名称。用 strategy=fit 按实际宽度逐项收纳，或用 collapseBelow 指定一起折叠的阈值。打开详情与确认后沿用原行的回焦函数。原有 rowActions 自定义节点仍可常驻。
 
 [配置与示例](FOUNDATIONS_V5.md#行操作与溢出菜单) · [API Key 行操作](../examples/api-key-react/app.tsx) · [SLOT-002、SLOT-007](ADOPTION_CHECKLIST.md#每个页面和组件的-slot-矩阵)
 

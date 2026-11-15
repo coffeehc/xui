@@ -58,3 +58,40 @@ test('a collapsed API key action opens its original confirmation and returns to 
  const unavailable=page.getByRole('menuitem',{name:/旧记录/});await expect(unavailable).toBeDisabled();
  await page.keyboard.press('Enter');await expect(dialog).toBeHidden();expect(await reads()).toEqual(before);
 });
+
+test('measured overflow keeps the leading auto action, freezes an open menu and returns focus', async ({
+  page,
+}) => {
+  await page.goto('/react/foundation-contract.html');
+  await page.evaluate(() => window.renderOverflowActions(true, true));
+  const group = page.getByLabel('Action container'),
+    more = group.getByRole('button', { name: 'More record actions' });
+  const view = group.getByRole('button', { name: 'View' }),
+    edit = group.getByRole('button', { name: 'Edit' }),
+    pause = group.getByRole('button', { name: 'Pause' });
+  const gap = await edit.evaluate((node) => parseFloat(getComputedStyle(node.parentElement).columnGap));
+  const width = async (locator) => (await locator.boundingBox()).width;
+  const enoughForOne =
+    Math.ceil((await width(view)) + (await width(edit)) + (await width(more)) + gap * 2) + 1;
+  await group.evaluate((node, w) => (node.style.width = w + 'px'), enoughForOne);
+  await expect(edit).toBeVisible();
+  await expect(pause).toHaveCount(0);
+  const actions = group.locator('.xui-table-actions');
+  await actions.evaluate((node) => (node.style.columnGap = '32px'));
+  await expect(edit).toHaveCount(0);
+  await actions.evaluate((node) => node.style.removeProperty('column-gap'));
+  await expect(edit).toBeVisible();
+  await more.press('ArrowDown');
+  const menu = page.getByRole('menu');
+  await expect(menu.getByRole('menuitem')).toHaveText(['Pause', 'Remove']);
+  await group.evaluate((node) => (node.style.width = '400px'));
+  await expect(menu.getByRole('menuitem')).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await expect(more).toBeFocused();
+  await expect(pause).toBeVisible();
+  await edit.focus();
+  await group.evaluate((node) => (node.style.width = '80px'));
+  await expect(more).toBeFocused();
+  await more.press('ArrowDown');
+  await expect(menu.getByRole('menuitem')).toHaveText(['Edit', 'Pause', 'Remove']);
+});

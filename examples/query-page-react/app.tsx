@@ -20,6 +20,7 @@ import '@coffeehc/xui-theme/style.css';
 
 bootstrapBrowserExample();
 const owner=createQueryPageExample(),long=new URLSearchParams(location.search).has('long');
+const fitActions=new URLSearchParams(location.search).has('fit-actions');
 const searchIcon=<Icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="var(--icon-stroke-width)"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg></Icon>;
 const recipeName = new URLSearchParams(location.search).get('theme') === 'default' ? 'default-records' : 'records';
 const recordStyle=compileComponentTheme('records',[
@@ -55,10 +56,10 @@ function App(){
     {id:'status',header:'状态',width:'8rem',cell:statusBadge},
     {id:'time',header:'发送时间',width:'13rem',cell:row=><Typography.Code value={row.time.replace('T',' ')}/>},
     {id:'actions',header:'操作',width:'11rem',cell:(row,{selected})=>
-      <TableActions overflow={{label:'更多',ariaLabel:`${row.id} 更多操作`}} items={[
+      <TableActions overflow={{strategy:fitActions?'fit':'threshold',label:'更多',ariaLabel:`${row.id} 更多操作`}} items={[
         {id:'mark',label:selected?'已标记':'标记',disabled:selected,placement:'inline',
           onAction:()=>setMarked(current=>new Set(current).add(recordKey(row)))},
-        {id:'details',label:'查看详情',placement:'menu',onAction:focus=>openDetail(row,focus)},
+        {id:'details',label:'查看详情',placement:fitActions?'auto':'menu',onAction:focus=>openDetail(row,focus)},
         {id:'unmark',label:'移除标记',tone:'danger',placement:'menu',disabled:!selected,
           onAction:focus=>{returnTo.current=focus;setRemoving(row);}},
       ]}/>},

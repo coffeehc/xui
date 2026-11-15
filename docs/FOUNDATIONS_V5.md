@@ -145,7 +145,7 @@ Item 默认随可用宽度换行。条目容器保持普通 div，集合可用�
 
 已加载 `@coffeehc/xui-theme/style.css` 的页面可直接使用。按需加载样式的页面在现有基础样式上引入 `button.css`、`table.css` 和 `floating.css`，分别供行内按钮、操作区和菜单使用。
 
-React 的 `@coffeehc/xui-react/table` 和根入口导出 TableActions、TableAction、TableActionPlacement、TableActionOverflow、TableActionsProps。已有 children 继续行内排列。传入 items 和 overflow 后，按行操作区自己的净宽决定位置。inline 始终行内，auto 在宽度小于 collapseBelow 时整组收入菜单，menu 始终在菜单中。省略 placement 默认为 inline。各位置保留宿主传入的顺序；菜单为空时隐藏入口。collapseBelow 接受 CSS 长度或语义变量，默认使用 layout-field-min。缩窄时仍容纳不了的常驻操作沿用自然换行。
+React 的 `@coffeehc/xui-react/table` 和根入口导出 TableActions、TableAction、TableActionPlacement、TableActionOverflow、TableActionsProps。已有 children 继续行内排列。传入 items 和 overflow 后，按行操作区自己的净宽决定位置。inline 始终行内，menu 始终在菜单中。默认 threshold 策略在净宽小于 collapseBelow 时将 auto 整组收入菜单。省略 placement 默认为 inline。各位置保留宿主传入的顺序；菜单为空时隐藏入口。collapseBelow 接受 CSS 长度或语义变量，默认使用 layout-field-min。缩窄时仍容纳不了的常驻操作沿用自然换行。
 
 ~~~tsx
 <TableActions overflow={{label: '更多', ariaLabel: `更多操作 ${row.name}`, collapseBelow: '12rem'}}
@@ -202,6 +202,10 @@ import { CodeBlock, MetadataList } from '@coffeehc/xui-react/display';
 [会话示例](../examples/workspace-react/app.tsx)使用 `?tools` 展示合成工具调用。单次调用在当前回合内直接显示，多次调用复用 Disclosure 折叠，摘要按实际状态计数。未提供结果的调用显示为未知。输入框与历史分别由宿主管理。
 
 设计参考取自 Astryx 的逻辑布局和源码展示约定。[LayoutPanel](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/docs/specs/components/Layout/LayoutPanel.spec.md) · [CodeBlock](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/docs/specs/components/CodeBlock/CodeBlock.spec.md)
+
+## 按内容收纳操作
+
+给 TableActions 传入 `overflow={{label:'更多', strategy:'fit'}}` 后，组件会测量当前按钮、常驻子项、间距和更多入口的宽度，依次保留能容纳的 auto 动作。inline 始终留在行内，menu 始终进入菜单。打开菜单期间固定当前排列；关闭后按最新宽度找到原动作或更多按钮。默认策略 threshold 继续遵循 collapseBelow。[记录页](../examples/query-page-react/app.tsx)加 `?fit-actions` 即可体验。
 
 ## 设计参考
 
