@@ -1,3 +1,4 @@
+import {ControlSizeProvider,useControlSize,type ControlSize} from './foundation.js';
 import * as React from 'react';
 import {Popover as BasePopover} from '@base-ui/react/popover';
 import {Select as BaseSelect} from '@base-ui/react/select';
@@ -16,12 +17,14 @@ export type {DateTimeValue,DateTimeOptions,DateTimeParts,DateTimeError,DateTimeP
  * Valid complete text requests a value immediately; invalid text is retained as draft.
  * Required/format errors use Field and native validity; host errors retain their own copy. */
 type DateTimePickerPresentationProps = {
+ controlSize?:ControlSize;
  label:string;id?:string;name?:string;form?:string;help?:React.ReactNode;error?:React.ReactNode;
  describedBy?:string;placeholder?:string;autoComplete?:string;className?:string;
  labels?:Partial<DateTimePickerLabels>;ref?:React.Ref<HTMLInputElement>;
 };
 export type DateTimePickerProps=DateTimePickerPresentationProps&ControllerProps<DateTimeController,DateTimeOptions>;
 export function DateTimePicker(props:DateTimePickerProps){
+ const size=useControlSize(props.controlSize);
  const {label,id,name,form,help,error,describedBy,placeholder='YYYY-MM-DDTHH:mm',autoComplete='off',className,labels:overrides,ref}=props;
  const injected='controller'in props?props.controller:undefined,options=props as DateTimeOptions;
  assertControllerProps(injected,props,['value','defaultValue','onValueChange','disabled','readOnly','required','locale','weekStartsOn','today']);
@@ -46,7 +49,7 @@ export function DateTimePicker(props:DateTimePickerProps){
   return()=>{alive=false;resetRevision.current++;doc.removeEventListener('reset',reset,true);};
  },[model]);
  const blocked=state.disabled||state.readOnly;
- return <BasePopover.Root open={state.open} onOpenChange={(next,details)=>{
+ return <ControlSizeProvider size={size}><BasePopover.Root open={state.open} onOpenChange={(next,details)=>{
   // Public peer callbacks arbitrate nested dismissal; never inspect a child popup's DOM.
   if(!next&&details.reason==='escape-key'&&(innerOpen.current.size||innerEscapes.current.has(details.event))){details.cancel();return;}
   if(next)model.open();else{innerOpen.current.clear();model.close();}
@@ -75,5 +78,5 @@ export function DateTimePicker(props:DateTimePickerProps){
     <Toolbar><Button disabled={blocked||!state.date} onClick={()=>model.apply()}>{labels.apply}</Button><Button variant="outline" onClick={()=>model.close()}>{labels.cancel}</Button></Toolbar>
    </Stack>
   </Popover.Content>
- </BasePopover.Root>;
+ </BasePopover.Root></ControlSizeProvider>;
 }

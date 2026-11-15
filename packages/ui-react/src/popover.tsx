@@ -1,3 +1,4 @@
+import {usePortalTheme} from './foundation.js';
 import {useOverlay,type WithController,type OverlayController} from './interaction-hooks.js';
 import * as React from 'react';
 import { Popover as Base } from '@base-ui/react/popover';
@@ -16,8 +17,9 @@ export const Popover = {
  Content: function Content({className,positionerProps,portalProps,...props}:PopoverContentProps){
   // Removing a focused nested portal races the modal peer's restore-focus frame.
   // Let the peer hide a stable subtree instead; no additional focus/state owner.
+  const theme=usePortalTheme();
   const {keepMounted=portalProps?.container!=null,...portalOptions}=portalProps??{};
-  return <Base.Portal {...portalOptions} keepMounted={keepMounted}><Base.Positioner side="bottom" align="center" {...positionerProps} className={branded('xui-positioner',positionerProps?.className)}><Base.Popup {...props} className={branded('xui-layer xui-floating xui-popover-popup',className)}/></Base.Positioner></Base.Portal>;
+  return <Base.Portal {...portalOptions} keepMounted={keepMounted}><Base.Positioner side="bottom" align="center" {...positionerProps} className={branded('xui-positioner',positionerProps?.className)}><Base.Popup {...theme} {...props} style={{...theme.style,...props.style}} className={branded('xui-layer xui-floating xui-popover-popup',className)}/></Base.Positioner></Base.Portal>;
  },
 };
 

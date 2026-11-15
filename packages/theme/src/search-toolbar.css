@@ -6,12 +6,11 @@
   .xui-search-toolbar-search>* {min-inline-size:0;max-inline-size:100%;}
   .xui-search-toolbar-actions {display:flex;flex:0 1 auto;flex-wrap:wrap;align-items:flex-end;justify-content:flex-end;gap:var(--layout-toolbar-gap);min-inline-size:0;max-inline-size:100%;margin-inline-start:auto;}
   .xui-search-toolbar-actions>.xui-toolbar {align-items:flex-end;}
-  .xui-search-toolbar :is(.xui-search-toolbar-actions,.xui-search-toolbar-advanced) .xui-button {
-    min-height:var(--control-height);min-block-size:var(--control-height);max-inline-size:100%;min-inline-size:0;
-    padding:var(--space-text-gap) var(--button-padding-inline);gap:var(--button-gap);white-space:normal;
-  }
-  .xui-search-toolbar :is(.xui-search-toolbar-actions,.xui-search-toolbar-advanced) .xui-button[data-icon='true'] {width:var(--control-height);height:var(--control-height);padding:var(--button-icon-padding);}
-  .xui-search-toolbar :is(.xui-search-toolbar-actions,.xui-search-toolbar-advanced) .xui-button svg {width:var(--control-icon-size);height:var(--control-icon-size);}
+  .xui-search-toolbar-filters {display:flex;flex:0 1 auto;flex-wrap:wrap;align-items:flex-end;gap:var(--layout-toolbar-gap);min-inline-size:0;max-inline-size:100%;}
+  .xui-search-toolbar-filters>.xui-field {inline-size:var(--query-field-compact);max-inline-size:100%;}
+  .xui-search-toolbar :is(.xui-search-toolbar-actions,.xui-search-toolbar-advanced) .xui-button {max-inline-size:100%;min-inline-size:0;white-space:normal;}
+  .xui-search-toolbar :is(.xui-search-toolbar-actions,.xui-search-toolbar-advanced) .xui-button[data-size='default'] {min-height:var(--control-height);min-block-size:var(--control-height);}
+  .xui-search-toolbar :is(.xui-search-toolbar-actions,.xui-search-toolbar-advanced) .xui-button[data-size='default'][data-icon='true'] {width:var(--control-height);height:var(--control-height);padding:var(--button-icon-padding);}
   .xui-search-toolbar-advanced {min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere;}
   .xui-search-toolbar-advanced>* {min-inline-size:0;max-inline-size:100%;}
   /* Query fields share label/control/help/error tracks within each wrapped band.

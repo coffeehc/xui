@@ -22,6 +22,6 @@ test('public roots, named slots, default collapsed and initial/controlled expans
 test('layout is remaining-space search plus bounded actions, token-sized controls and no clipping',async()=>{
   const css=await readFile('packages/theme/dist/search-toolbar.css','utf8'),rules=postcss.parse(css),declarations=selector=>{const values={};rules.walkRules(selector,rule=>rule.walkDecls(decl=>values[decl.prop]=decl.value));return values;};
   assert.equal(declarations('.xui-search-toolbar-search').flex,'1 1 0');assert.equal(declarations('.xui-search-toolbar-search')['min-inline-size'],'0');assert.equal(declarations('.xui-search-toolbar-actions')['margin-inline-start'],'auto');
-  assert.match(css,/min-height:var\(--control-height\)/);assert.match(css,/@container \(max-width:40rem\)/);assert.match(css,/padding:calc\(var\(--focus-width\) \+ var\(--focus-offset\)\)/);
+  assert.match(css,/\.xui-button\[data-size='default'\] \{min-height:var\(--control-height\)/);assert.match(css,/@container \(max-width:40rem\)/);assert.match(css,/padding:calc\(var\(--focus-width\) \+ var\(--focus-offset\)\)/);
   assert.doesNotMatch(css,/overflow\s*:\s*(hidden|clip|auto)|\d+px|--[\w-]+\s*:/);
 });

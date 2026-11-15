@@ -1352,3 +1352,9 @@ React `/table`、`/data-table` 与根入口正式导出 `TableRowTone`、`TableR
 `ApiKeyManagerController.updatePresentation(ApiKeyManagerPresentation)` and React `ApiKeyManager.presentation` update `labels`, permission labels/descriptions, expiry labels and an existing confirmation label. Option IDs must already exist; requirements, disabled flags, adapters, defaults and capabilities cannot be changed. Partial display updates merge into the current immutable presentation and identical updates do not emit. Existing list, action and built-in field errors follow the new labels; pure host validators reproject only existing custom field errors. In-flight operations resolve their error labels at completion. No request, controller replacement, dialog close, draft reset or secret read/copy is performed.
 
 `DateTimePickerLabels` adds optional `choose`, `previousMonth`, `nextMonth` and `clearDate` for the visible trigger and nested Calendar. Pass `locale` and all translated labels together; text does not change the wire value, calendar selection, open state or input node. Existing hosts keep their Chinese defaults.
+
+## 5.0 基础组件与公开样式
+
+现有 @coffeehc/xui-react/layout 入口新增 ControlSizeProvider、ThemeScope、compileComponentTheme、Toolbar.Group、Grid.Item 和 FormLayout，导出 ControlSize、Space、ThemeStyle、ComponentThemeRule、ThemeComponent、StackProps、GridProps 与 ToolbarProps。forms 入口新增 Field.Root/Label/Control/Help/Status 和输入控件的 controlProps，仍支持便利 Field。SearchToolbar.filters 是同一公开查询栏的可选槽。
+
+完整参数、覆盖顺序及 CSS 编译约束见 [基础组件合同](FOUNDATIONS_V5.md)。这些能力保持三包同版本和宿主 React/Base UI 单实例，正式消费示例见 [基础组件示例](../examples/foundations-v5-react/app.tsx)。

@@ -1,5 +1,6 @@
 import {useSelection,type WithController,type SelectionController} from './interaction-hooks.js';
 import * as React from 'react';
+import {useControlSize,usePortalTheme,type ControlSize} from './foundation.js';
 import { Combobox as Base } from '@base-ui/react/combobox';
 import {branded} from './shared.js';
 import {assertControllerProps} from './controller.js';
@@ -16,9 +17,10 @@ export const Combobox = {
   React.useLayoutEffect(()=>{if(!props.inline&&!model.state.open||props.disabled)model.controller.setKeyboardActive(false);},[props.inline,model.state.open,props.disabled,model.controller]);
   return <ControlledComboboxRoot<Value,Multiple> phase={phase} {...props} value={model.state.value} inputValue={model.state.inputValue} open={model.state.open} onValueChange={model.onValueChange} onInputValueChange={model.onInputValueChange} onItemHighlighted={(value,details)=>{model.controller.recordHighlight(value??null,details.reason==='keyboard');onItemHighlighted?.(value,details);}} onOpenChange={model.onOpenChange}/>;
  },
- Input: function Input({className,onKeyDownCapture,onPointerMoveCapture,onPointerDownCapture,onBlurCapture,...props}:React.ComponentProps<typeof Base.Input>){
+ Input: function Input({className,onKeyDownCapture,onPointerMoveCapture,onPointerDownCapture,onBlurCapture,controlSize,...props}:React.ComponentProps<typeof Base.Input>&{controlSize?:ControlSize}){
+  const size=useControlSize(controlSize);
   const phase=React.useContext(KeyboardPhase);
-  return <Base.Input {...props} className={branded('xui-input',className)} onKeyDownCapture={event=>{onKeyDownCapture?.(event);if(!event.defaultPrevented&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&!event.metaKey&&!event.nativeEvent.isComposing&&(event.key==='ArrowDown'||event.key==='ArrowUp'))phase?.setActive(true);}} onPointerMoveCapture={event=>{phase?.setActive(false);onPointerMoveCapture?.(event);}} onPointerDownCapture={event=>{phase?.setActive(false);onPointerDownCapture?.(event);}} onBlurCapture={event=>{phase?.setActive(false);onBlurCapture?.(event);}}/>;
+  return <Base.Input data-control-size={size} data-xui-component="input" data-xui-part="control" {...props} className={branded('xui-input',className)} onKeyDownCapture={event=>{onKeyDownCapture?.(event);if(!event.defaultPrevented&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&!event.metaKey&&!event.nativeEvent.isComposing&&(event.key==='ArrowDown'||event.key==='ArrowUp'))phase?.setActive(true);}} onPointerMoveCapture={event=>{phase?.setActive(false);onPointerMoveCapture?.(event);}} onPointerDownCapture={event=>{phase?.setActive(false);onPointerDownCapture?.(event);}} onBlurCapture={event=>{phase?.setActive(false);onBlurCapture?.(event);}}/>;
  },
  Item: function Item({className,...props}:React.ComponentProps<typeof Base.Item>){const phase=React.useContext(KeyboardPhase);return <Base.Item {...props} data-keyboard-active={phase?.active?'':undefined} className={branded('xui-menu-item xui-combobox-item',className)}/>;},
  List: function List({className,onKeyDownCapture,onPointerMoveCapture,onPointerDownCapture,onBlurCapture,...props}:React.ComponentProps<typeof Base.List>){
@@ -27,7 +29,7 @@ export const Combobox = {
  },
  Empty: function Empty({className,...props}:React.ComponentProps<typeof Base.Empty>){return <Base.Empty {...props} className={branded('xui-state',className)}/>;},
  InputGroup: function InputGroup({className,...props}:React.ComponentProps<typeof Base.InputGroup>){return <Base.InputGroup {...props} className={branded('xui-toolbar',className)}/>;},
- Content: function Content({className,positionerProps,...props}:React.ComponentProps<typeof Base.Popup> & {positionerProps?:React.ComponentProps<typeof Base.Positioner>}){return <Base.Portal><Base.Positioner side="bottom" align="start" {...positionerProps} className={branded('xui-positioner',positionerProps?.className)}><Base.Popup {...props} className={branded('xui-layer xui-floating xui-combobox-popup',className)}/></Base.Positioner></Base.Portal>;},
+ Content: function Content({className,positionerProps,...props}:React.ComponentProps<typeof Base.Popup> & {positionerProps?:React.ComponentProps<typeof Base.Positioner>}){const theme=usePortalTheme();return <Base.Portal><Base.Positioner side="bottom" align="start" {...positionerProps} className={branded('xui-positioner',positionerProps?.className)}><Base.Popup {...theme} {...props} style={{...theme.style,...props.style}} className={branded('xui-layer xui-floating xui-combobox-popup',className)}/></Base.Positioner></Base.Portal>;},
 };
 
 type Selected<V,M extends boolean|undefined>=(M extends true?V[]:V)|(M extends true?never:null);

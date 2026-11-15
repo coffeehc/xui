@@ -121,7 +121,7 @@ components:
 
 采用 Overview、Colors、Typography、Layout、Elevation & Depth、Shapes、Components、Do's and Don'ts 八段及可选 YAML token 前言组织。此组织方式不要求安装组件库、外部服务、特定设计工具或格式 CLI。
 
-规范版本：4.2.52。以4.2.1为基准仅维护一条版本线，后续所有改动均递增末位（4.2.17、4.2.18…），不再分发或回补旧版本兼容包；架构变化也不递增前两位。版本号不承诺语义兼容，公共语义变化必须记录实际影响与迁移要求。三个包与规范同步版本，以固定源码 SHA、sourceGeneration 和正式产物核对交付。采用项目记录规范版本和产品扩展，不必搬迁原技术实现。
+规范版本：5.0.0。当前5.0分支统一发展布局、字段、尺寸与组件样式配置，三个包与规范同步版本。升级按固定源码 SHA、sourceGeneration、公开合同变化与消费实例核对，已有产品分别记录验收结果。
 
 ### React 唯一 UI 与运行时边界
 
@@ -243,7 +243,7 @@ Button 的 link 变体默认使用 action-primary 与透明底；hover及悬停�
 @property --font-scale { syntax: "<number>"; inherits: true; initial-value: 1; }
 @property --line-height-scale { syntax: "<number>"; inherits: true; initial-value: 1; }
 /* typography-registration:end */
-@layer design-defaults, product-overrides, design-accessibility;
+@layer design-defaults, xui-components, product-overrides, design-accessibility;
 @layer design-defaults {
   :root {
     color-scheme: dark;
@@ -474,6 +474,7 @@ Button 的 link 变体默认使用 action-primary 与透明底；hover及悬停�
     --layout-section-gap: var(--space-section-gap);
     --layout-toolbar-gap: var(--space-control-gap);
     --layout-field-gap: var(--space-section-gap);
+    --field-label-width: var(--layout-field-min);
     --layout-field-min: 15rem;
     --layout-field-long-min: 18rem;
     --query-field-min: 10rem;
@@ -2625,3 +2626,11 @@ Icon 保留 plain 默认；显式 variant=tile 使用 icon-container-size（默�
 ### Live localized component text (4.2.52)
 
 Language changes update API Key presentation and nested date/time labels through public contracts. They retain the same controller, pending request, page, draft, confirmation, transient secret and focus. Display changes never alter permission IDs, requirements, expiry IDs, capabilities, CAS facts or mutation outcomes, and never trigger HTTP or clipboard work.
+
+### 5.0 基础组件、局部尺寸与公开样式
+
+Stack、Grid、Toolbar 的方向、对齐、间距和分组使用公开参数。ControlSizeProvider 提供 sm/default/lg 默认值，实例的 size/controlSize 优先。局部尺寸调整控件几何，InterfaceScale 继续控制整页可读性。SearchToolbar.filters 承载即时筛选，QueryForm 继续通过单一原生 form 提交。
+
+Field.Root/Label/Control/Help/Status 支持独立组合，FormLayout 提供按容器宽度响应的标签横排。宿主提供 invalid 与校验消息，布局、尺寸和主题变更保持当前字段节点及草稿。FieldLabelWidth 通过 field-label-width 组件变量配置。
+
+ThemeScope 和 compileComponentTheme 以公开 component/part、变体、尺寸、状态及环境条件编译作用域 CSS。产品可以在公开部件的 className/style、Input/Select 的 controlProps 和主题配方配置样式，配方使用语义变量并验收可访问性。派生浮层接收 React 作用域的主题变量与尺寸，主控件 ref、表单值与事件仍按其公开接口连接。CSS归属检查允许这些已公开的部件和配置，推荐配方作为默认主题提供。

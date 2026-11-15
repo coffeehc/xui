@@ -1,3 +1,4 @@
+import {usePortalTheme} from './foundation.js';
 import {useOwnedController} from './controller.js';
 import {Button} from './button.js';
 import {assertControllerProps} from './controller.js';
@@ -17,10 +18,10 @@ export type MenuItemProps=React.ComponentProps<typeof Base.Item>&{
  tone?:MenuItemTone;
 };
 function Popup({className,ref,...props}:React.ComponentProps<typeof Base.Popup>){
- const popup=React.useRef<HTMLDivElement>(null);
+ const theme=usePortalTheme(),popup=React.useRef<HTMLDivElement>(null);
  React.useImperativeHandle(ref,()=>popup.current!);
  React.useLayoutEffect(()=>popup.current?bindMenuKeyboardFocus(popup.current):undefined,[]);
- return <Base.Popup {...props} ref={popup} className={branded('xui-layer xui-floating xui-menu-popup',className)}/>;
+ return <Base.Popup {...theme} {...props} style={{...theme.style,...props.style}} ref={popup} className={branded('xui-layer xui-floating xui-menu-popup',className)}/>;
 }
 export const Menu = {
  ...Base,Root,RadioGroup,
@@ -40,7 +41,7 @@ export const Menu = {
  CheckboxItem: function CheckboxItem(allProps:MenuCheckboxItemProps){const {className,controller,checked,defaultChecked,onCheckedChange,...props}=allProps;assertControllerProps(controller,allProps,['checked','defaultChecked','onCheckedChange']);const state=useValue({controller,value:checked,defaultValue:defaultChecked??false,onValueChange:onCheckedChange});return <Base.CheckboxItem {...props} checked={state.value} onCheckedChange={state.onValueChange} className={branded('xui-menu-item',className)}/>;},
  RadioItem: function RadioItem({className,...props}:React.ComponentProps<typeof Base.RadioItem>){return <Base.RadioItem {...props} className={branded('xui-menu-item',className)}/>;},
  GroupLabel: function GroupLabel({className,...props}:React.ComponentProps<typeof Base.GroupLabel>){return <Base.GroupLabel {...props} className={branded('xui-help',className)}/>;},
- Content: function Content({positionerProps,...props}:React.ComponentProps<typeof Base.Popup> & {positionerProps?:React.ComponentProps<typeof Base.Positioner>}){return <Base.Portal><Base.Positioner side="bottom" align="start" {...positionerProps} className={branded('xui-positioner',positionerProps?.className)}><Popup {...props}/></Base.Positioner></Base.Portal>;},
+ Content: function Content({positionerProps,...props}:React.ComponentProps<typeof Base.Popup> & {positionerProps?:React.ComponentProps<typeof Base.Positioner>}){const theme=usePortalTheme();return <Base.Portal><Base.Positioner side="bottom" align="start" {...positionerProps} className={branded('xui-positioner',positionerProps?.className)}><Popup {...props}/></Base.Positioner></Base.Portal>;},
 };
 
 interface MenuViewParts {

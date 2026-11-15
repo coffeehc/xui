@@ -1,0 +1,94 @@
+# 5.0 基础组件与配置
+
+第一批实现于 2026-11-15，三包版本为 5.0.0。基础组件通过公开参数、具名部件和主题配方控制外观与排列。[完整示例](../examples/foundations-v5-react/app.tsx)组合即时筛选、手动查询和 Sheet 编辑。
+
+## 能力与入口
+
+| 能力 | 公开入口 | 可配置内容 |
+| --- | --- | --- |
+| 局部尺寸 | layout 的 ControlSizeProvider | size 为 sm/default/lg，支持嵌套，实例显式尺寸优先 |
+| 线性布局 | layout 的 Stack | direction、gap、align、justify、wrap、paddingInline、paddingBlock |
+| 网格 | layout 的 Grid / Grid.Item | 固定正整数 columns 或 auto-fit 的 minItemWidth，gap/rowGap/columnGap、align，Item.span 为正整数或 full |
+| 工具分组 | layout 的 Toolbar / Toolbar.Group | orientation、gap、align、justify、wrap、controlSize，Group 另支持 grow |
+| 表单排列 | forms 或 layout 的 FormLayout | orientation 为 vertical/horizontal，labelWidth 和 gap |
+| 字段部件 | forms 的 Field.Root/Label/Control/Help/Status | 单控件 ID、required、invalid、排列及公开部件 className/style |
+| 即时筛选 | search-toolbar 的 SearchToolbar.filters | 筛选与 search/actions/advanced 共用响应式排列 |
+| 主题作用域 | layout 的 ThemeScope | name 和 CSS 变量 style，由 React 作用域传给派生浮层 |
+| 组件配方 | layout 的 compileComponentTheme | 组件、part、按钮 variant、size、交互状态、pointer 和视口宽度条件 |
+
+Space 为 none/text/control/content/section，映射到已有 space-* 语义变量。无新参数的布局保留现有默认值。Grid.columns 是显式定列，minItemWidth 是随容器宽度自动排布的最小列宽，两者互斥。FormGrid 继续提供现有容器宽度响应的一到两列排列。
+
+## 尺寸
+
+尺寸按“实例显式参数 → 最近 ControlSizeProvider → 组件默认值”解析。Button 使用 size，其余输入和选择控件使用 controlSize。Button 的 xs 继续是显式按钮尺寸，原生 Input.size 仍表示字符宽度。
+
+局部尺寸接入 Button/IconButton、Input、Textarea、NativeSelect、SimpleSelect、Checkbox/Radio/Switch、InputGroup、Select.Trigger、Combobox.Input 和 DateTimePicker。InputGroup 的内置动作与控件共享尺寸，DateTimePicker 的日历与时间选择子树接收该尺寸。Textarea 的尺寸控制内边距，行数与自动增高仍由原参数控制。
+
+SearchToolbar 的动作区现在保留显式 Button.size。升级需复验原先依赖工具栏尺寸归一的动作。局部尺寸负责控件几何，InterfaceScale 负责整页文字放大。
+
+## Field 部件
+
+便利写法 Field 的 label/help/error/controlId/children 继续可用。部件写法用于定制字段排列，宿主提供 invalid 及状态文本。
+
+~~~tsx
+<Field.Root controlId="limit" invalid={Boolean(error)}>
+  <Field.Label>概率上限</Field.Label>
+  <Field.Control>
+    <Input id="limit" value={draft} onChange={editDraft} controlSize="sm" />
+  </Field.Control>
+  <Field.Help>0–100%</Field.Help>
+  <Field.Status tone="error">{error}</Field.Status>
+</Field.Root>
+~~~
+
+Root 关联一个主控件，Fieldset 继续表达多选择控件的组。Label 关联 controlId，Help 和 Status 的实际内容关联 aria-describedby，空消息移除关联。Status 的 tone 支持 neutral/error/warning/success，invalid 是独立的宿主校验事实。动态组合的描述在挂载和卸载时更新，直接组合的部件在服务端输出时即可建立关联。
+
+FormLayout 在自身容器较窄时把横排字段改为纵排，字段节点和输入持续存在。labelWidth 映射到公开 field-label-width 变量，gap 使用 Space。Field.Control 是排列单元，InputGroup 或实际控件负责绘制输入边框。
+
+Input、Textarea、NativeSelect 和 SimpleSelect 的 controlProps 接收 className/style。SimpleSelect 的 controlProps 指向可见选择器，ref、name、change 和 form 继续连接原生 select。完整字段的占位与外观可通过 Field.Root 和具名部件配置。
+
+## 组件配方
+
+compileComponentTheme 返回 CSS 字符串，可由构建写入产品样式表。函数自身只编译规则。ThemeScope 的 name 对应编译名称，样式通过 CSS @scope 限定，嵌套的 ThemeScope 建立新的配方边界。
+
+~~~tsx
+const css = compileComponentTheme('research', [
+  {
+    component: 'button',
+    part: 'root',
+    variant: 'secondary',
+    state: 'hover',
+    style: { color: 'var(--action-primary)' },
+  },
+]);
+~~~
+
+| 组件 | 公开 part |
+| --- | --- |
+| button | root |
+| toolbar | root、group |
+| field | root、label、control、help、status |
+| input、select、textarea | control |
+| inputGroup | root、addon、action |
+
+状态支持 hover、pressed、focus-visible、disabled、readOnly、invalid。变体与尺寸可以和状态共同匹配，规则按提供的顺序编译，同等优先级由后项覆盖。hover 和 pressed 排除已禁用控件。环境 when 支持 pointer 为 coarse/fine，以及带 px/rem/em 单位的 minWidth/maxWidth。明暗外观通过语义变量取值，视口条件和容器布局分别按自己的作用域生效。
+
+声明属性使用 React CSS 属性名或 CSS 变量名，尺寸数值使用带单位字符串。编译器校验组件、part、变体、尺寸、状态、环境条件及 CSS 声明边界。CSS 层顺序为 design-defaults、xui-components、product-overrides、design-accessibility，使产品配方可以覆盖默认组件外观。
+
+ThemeScope 的 CSS 变量经 React 传到 Select、Combobox、Menu、Tooltip、Popover、Dialog 和 Sheet 的派生浮层。闭合浮层、键盘、ref 和受控值仍由原组件负责，纯样式更新沿用当前节点。
+
+## 场景与验收
+
+| 场景 | 示例接线 | 可观察结果 |
+| --- | --- | --- |
+| 即时筛选栏 | SearchToolbar.search/filters/actions、Toolbar.Group、局部尺寸 | 搜索和选择直接更新已生效值，宽屏同排，窄屏换行，显式大按钮可与小筛选并存 |
+| 手动查询栏 | QueryForm、QueryField、Input | 修改草稿零读取，Enter 或提交按钮应用条件并读取一次，尺寸和布局变化保持草稿 |
+| Sheet 编辑表单 | Sheet、FormLayout、Field 部件、SimpleSelect | 浮层继承主题和尺寸，帮助与错误关联，失败保留草稿，内部选择器可用，关闭回到原按钮 |
+
+实现验证见 [VALIDATION](VALIDATION.md)。本批证据为 xUI 公共产物和库内合成示例，产品接入与真实后端独立验收。
+
+## 后续组件家族
+
+Astryx 的启发包括参数化布局、局部尺寸、可独立使用的字段部件和按组件状态配置样式。本批以这些公共能力承接后续组件。参考固定到 Astryx 提交 3ef7c410f206db889bcccb3badbad13eff6c0eca，具体见 [Stack](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Stack/Stack.tsx)、[Toolbar](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Toolbar/Toolbar.tsx)、[字段部件](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Field/fieldParts.ts) 和[主题契约](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/theme/defineTheme.ts)。
+
+后续的 Item/MetadataList、动作溢出、Tokenizer 与结构化筛选，以及富内容工作区，继续使用这套布局、尺寸、部件与样式契约。它们分别需要自己的公开交互、数据与可访问性验收。

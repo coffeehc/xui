@@ -2,6 +2,17 @@
 
 > 证据可用性：本文件保留历次执行记录；标注“历史本地路径”的报告与截图未随 Git 提供，不是可点击或可由干净检出复核的证据。历史通过结论不等于本次复验；当前验证范围与限制见对应日期章节。仍有相对链接的文件继续由文档检查严格核验。
 
+
+## 5.0 基础组件与公开样式（2026-11-15）
+
+三包统一为5.0.0。新增参数化 Stack/Grid、Toolbar.Group、ControlSizeProvider、Field 具名部件、FormLayout、SearchToolbar.filters 和组件主题 CSS 编译。样式层顺序修正为默认、组件、产品覆盖、可访问性，让公开产品配方能够实际覆盖组件。工具栏保留默认控件高度，显式 xs/lg 和局部尺寸优先。
+
+正式构建、类型检查、Token 图及来源检查、756项单元测试、独立 tarball 消费者通过。消费者核对全部公开 ESM/CSS/types 与宿主 peer 单实例，sourceGeneration 为 6ca01dc5877ea4ad9d9c209e53fc2e32b6b5797322f807a1c355774c4b13cb26。critical CSS gzip 为23656字节，相对文档中4.2.51记录的23431增加225字节，该项预算由23488调整至23744字节。
+
+[基础组件浏览器用例](../tests/browser/foundations-v5.spec.mjs)、原 SearchToolbar、TextInput 和 DateTimePicker 回归共31项通过，覆盖浅深及system、宽窄容器、根字号200%与真实浏览器200%缩放、受控输入/表单reset/输入法、字段描述、保存失败草稿、浮层主题和关闭回焦。具名部件与配置使用 [完整示例](../examples/foundations-v5-react/app.tsx)，[类型用例](../tests/fixtures/foundations-v5-types.tsx)核对公开参数及非法组合。
+
+证据范围为库级正式产物和合成场景，消费产品升级、真实后端与读屏器验收另行完成。完整全仓浏览器集合、watch和冷启动测试未在本轮运行。
+
 ## 按任务查用法（2026-11-15）
 
 [检索回归](../tests/task-index.test.mjs)覆盖手动提交、即时筛选、行详情、明确排除、待判别的筛选请求及仅主题相关的候选。[查询页浏览器用例](../tests/browser/query-page.spec.mjs)验证编辑草稿零读取，提交后读取一次，打开第二行详情并按 Escape 后焦点回到原行按钮。

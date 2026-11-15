@@ -61,7 +61,7 @@ theme 提供预构建 CSS/tokens；runtime 只提供无框架 TypeScript 服务�
 
 runtime 原生 DOM UI exports 已从当前公开入口移除，原生 UI 示例也不再作为接入路径。该 breaking change 不代表 XQuant、XLead 或其他消费项目已完成 React 迁移或通过验收；消费项目须按自己的授权核实固定包版本、调用点和实际页面。HTTP/auth/query/theme/resource 等 TypeScript 服务、模型、解析器与工具继续公开，React 宿主可直接复用。
 
-以4.2.1为基准只维护一条版本线，后续所有变更只递增末位，不再维护3.x兼容包或其他平行版本。目标版本以固定归档的manifest、三包及DESIGN为准，不从历史段落猜“最新版”。历史验证记录保留用于溯源，不是当前可用的兼容分发。三个包必须同版本、同sourceGeneration安装；版本递增不代表语义兼容，升级前核对实际迁移合同。runtime 基础 Service 不再导出 `create*` 工厂；消费者需在入口 bootstrap 后按窄模块导入稳定 Service 引用；4.0 的 bootstrap 不再加载所有实现，容器 getter 需先加载对应模块，`/services` 仅用于明确需要全量的隔离装配。须复核固定 ESM/CSS/types 与打包依赖。1.0.0 已移除 runtime DOM UI exports，2.0.0 进一步统一基础服务 owner；这些库版本变化不代表 XQuant、XLead 或其他消费项目已迁移或通过验收。消费项目逐页状态须以各自仓库实际源码和浏览器证据为准。2.0.1的公共认证页采用Stitch V3：品牌居于卡片外部，宿主只使用已有配置和slot，不补私有CSS。本轮 xui 当前验证见 [验证记录](VALIDATION.md)。
+当前统一发展5.0版本线，旧版本用于已有产物溯源。目标版本以固定归档的manifest、三包及DESIGN为准，不从历史段落猜“最新版”。历史验证记录保留用于溯源，不是当前可用的兼容分发。三个包必须同版本、同sourceGeneration安装；版本递增不代表语义兼容，升级前核对实际迁移合同。runtime 基础 Service 不再导出 `create*` 工厂；消费者需在入口 bootstrap 后按窄模块导入稳定 Service 引用；4.0 的 bootstrap 不再加载所有实现，容器 getter 需先加载对应模块，`/services` 仅用于明确需要全量的隔离装配。须复核固定 ESM/CSS/types 与打包依赖。1.0.0 已移除 runtime DOM UI exports，2.0.0 进一步统一基础服务 owner；这些库版本变化不代表 XQuant、XLead 或其他消费项目已迁移或通过验收。消费项目逐页状态须以各自仓库实际源码和浏览器证据为准。2.0.1的公共认证页采用Stitch V3：品牌居于卡片外部，宿主只使用已有配置和slot，不补私有CSS。本轮 xui 当前验证见 [验证记录](VALIDATION.md)。
 
 HTTP、认证、API Key 与日志能力可按需采用。选用固定 client/adapter 或完整页面时，真实服务必须满足对应合同；修改 baseURL 不能替代 DTO、认证或分页语义适配。公共17项操作采用官方 client，并从 bootstrap 共享 service 获取依赖；BaseService已有facade直接连接，其余由后端一次投影同一wire，禁止前端再设兼容转换。宿主决定其余领域接口及其适配边界，采用通用组件不自动要求重写所有业务 API、后端或产品流程。OAuth2/OIDC/SAML 和第三方接口继续遵循各自标准与合同，转换在宿主明确边界完成。
 
@@ -517,3 +517,7 @@ BusinessLogExplorer、StructuredLogExplorer、ApiKeyManager 和 Chart 数据视�
 ### Live language updates (4.2.52)
 
 Supply `ApiKeyManager.presentation` from the current host locale, using the same service and stable permission/expiry IDs. Do not recreate the controller by locale. Verify already-open create/update dialogs, existing field/action/list errors, pagination, focus, drafts, one-time result and in-flight writes across language changes with no extra requests. Date/time consumers pass translated labels including the visible trigger and nested Calendar labels plus the current locale. Verify a retained input, selection, manual draft and popup in both languages. The host still owns persistence and account initialization.
+
+## 5.0 基础组件接入
+
+从布局模块导入 ControlSizeProvider、ThemeScope、compileComponentTheme、Stack、Grid、Toolbar 和 FormLayout。从 forms 导入 Field 和具体控件。布局参数、字段部件、即时筛选槽及样式作用域的用法见 [基础组件设计与实现](FOUNDATIONS_V5.md)。[基础组件完整示例](../examples/foundations-v5-react/app.tsx)组合即时筛选、手动提交和 Sheet 编辑。显式 Button.size 现在优先于工具栏尺寸默认值，升级需核对原先依赖尺寸归一的动作。

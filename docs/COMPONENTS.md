@@ -1926,3 +1926,9 @@ LoginViewBinding可选i18n借用同一公开服务，React默认及注入Control
 Keep `ApiKeyManager` and its controller mounted and pass live `presentation`, `locale` and `tableLabels`. Runtime `updatePresentation` owns immutable text snapshots and reprojects current feedback without IO. Permission/expiry entries contain existing IDs and display text only. Host validation callbacks must be pure; they may be called to translate an already-visible custom field error.
 
 For `DateTimePicker`, translate `labels.choose`, `previousMonth`, `nextMonth` and `clearDate` as well as the existing popup labels. `locale` controls month/day formatting. Updating labels preserves the current input and open nested picker.
+
+## 5.0 基础组件与样式配置
+
+ControlSizeProvider、参数化 Stack/Grid/Toolbar、Field 部件、FormLayout 和 SearchToolbar.filters 的公开用法见 [基础组件](FOUNDATIONS_V5.md)。完整示例为 [foundations-v5-react](../examples/foundations-v5-react/app.tsx)。布局与尺寸只负责呈现，表单提交、查询与保存回调仍由宿主提供。
+
+SearchToolbar 动作区从5.0起尊重显式 Button.size，局部 ControlSizeProvider 提供未指定实例的默认值。产品样式可通过具名部件、controlProps 和 compileComponentTheme 配方配置。

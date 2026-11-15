@@ -153,6 +153,11 @@ export async function auditDesignSources({ root = process.cwd(), availableTokens
     const unwrap = node => ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isTypeAssertionExpression(node) ? unwrap(node.expression) : node;
     function expression(prop, original, seen = new Set()) {
       const node = unwrap(original);
+      // These values come from the public layout parameters, not theme defaults.
+      if (file === 'packages/ui-react/src/forms.tsx' && prop === '--field-label-width') {
+        exceptions.add('Public FormLayout labelWidth'); return;
+      }
+
       // This invisible OS-copy surface needs nonzero native selection geometry,
       // independent of UI theme/scale. It is not a component dimension token.
       if(file==='packages/runtime/src/clipboard-service.ts'&&['width','height'].includes(prop)&&ts.isStringLiteralLike(node)&&node.text==='1px'){
@@ -175,6 +180,10 @@ export async function auditDesignSources({ root = process.cwd(), availableTokens
       }
       if (ts.isTemplateExpression(node)) {
         const raw = node.getText(ast);
+        const publicGrid = file === 'packages/ui-react/src/layout.tsx' && (
+          prop === 'gridTemplateColumns' && (raw === '\x60repeat($' + '{columns},minmax(0,1fr))\x60' || raw.includes('minItemWidth'))
+          || prop === 'gridColumn' && raw === '\x60span $' + '{span}\x60');
+        if (publicGrid) { exceptions.add('Public Grid columns, minItemWidth and span'); return; }
         let hasNumericOffset = false;
         const scanNumber = value => { if (ts.isNumericLiteral(value) && Number(value.text) !== 0) hasNumericOffset = true; ts.forEachChild(value, scanNumber); };
         for (const span of node.templateSpans) scanNumber(span.expression);
@@ -200,6 +209,8 @@ export async function auditDesignSources({ root = process.cwd(), availableTokens
     }
     function styleObject(original, seen = new Set()) {
       const node = unwrap(original);
+
+
       if (ts.isConditionalExpression(node)) { styleObject(node.whenTrue, seen); styleObject(node.whenFalse, seen); }
       else if (ts.isIdentifier(node) && !seen.has(node.text) && bindings.has(node.text)) styleObject(bindings.get(node.text), new Set(seen).add(node.text));
       else if (ts.isObjectLiteralExpression(node)) for (const prop of node.properties) {

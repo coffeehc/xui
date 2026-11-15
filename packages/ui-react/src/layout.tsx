@@ -20,22 +20,92 @@ export type ShellContentInset='standard'|'edge';
 export type SidebarTogglePlacement='top'|'bottom';
 import {useSidebarReveal} from './sidebar-reveal.js';
 import {ShellNavigationContext} from './shell-context.js';
+import {ControlSizeProvider,spaceValue,type Space,type ControlSize,type ThemeStyle} from './foundation.js';
+export {FormLayout} from './forms.js';
+export {ControlSizeProvider,ThemeScope,compileComponentTheme} from './foundation.js';
+export type {ControlSize,Space,ThemeStyle,ComponentThemeRule,ThemeComponent} from './foundation.js';
 
-export function Container({className,...props}:React.ComponentProps<'div'>){return <div {...props} className={cx('xui-container',className)}/>;}
-export function Stack({className,...props}:React.ComponentProps<'div'>){return <div {...props} className={cx('xui-stack',className)}/>;}
-export function Grid({className,...props}:React.ComponentProps<'div'>){return <div {...props} className={cx('xui-grid',className)}/>;}
+export function Container({ className, ...props }: React.ComponentProps<'div'>) { return <div {...props} className={cx('xui-container', className)}/>; }
+/** Layout parameters use logical axes and the current theme's spacing roles. */
+export type StackProps = React.ComponentProps<'div'> & {
+    direction?: 'vertical' | 'horizontal';
+    gap?: Space;
+    align?: 'start' | 'center' | 'end' | 'stretch';
+    justify?: 'start' | 'center' | 'end' | 'space-between';
+    wrap?: boolean;
+    paddingInline?: Space;
+    paddingBlock?: Space;
+};
+export function Stack({ className, direction, gap, align, justify, wrap, paddingInline, paddingBlock, style, ...props }: StackProps) {
+    return <div {...props} className={cx('xui-stack', className)} style={{ ...(direction || align || justify || wrap !== undefined ? { display: 'flex', flexDirection: direction === 'horizontal' ? 'row' : 'column' } : {}), ...(gap ? { gap: spaceValue(gap) } : {}), alignItems: align, justifyContent: justify, ...(wrap !== undefined ? { flexWrap: wrap ? 'wrap' : 'nowrap' } : {}), ...(paddingInline ? { paddingInline: spaceValue(paddingInline) } : {}), ...(paddingBlock ? { paddingBlock: spaceValue(paddingBlock) } : {}), ...style }}/>;
+}
+/** A positive column count or a minimum item width chooses the grid's sizing mode. */
+export type GridProps = React.ComponentProps<'div'> & ({
+    columns?: number;
+    minItemWidth?: never;
+} | {
+    columns?: never;
+    minItemWidth: React.CSSProperties['minWidth'];
+}) & {
+    gap?: Space;
+    rowGap?: Space;
+    columnGap?: Space;
+    align?: StackProps['align'];
+};
+function GridRoot({ className, columns, minItemWidth, gap, rowGap, columnGap, align, style, ...props }: GridProps) {
+    if (columns !== undefined && (!Number.isSafeInteger(columns) || columns < 1))
+        throw new RangeError('Grid columns must be a positive integer');
+    return <div {...props} className={cx('xui-grid', className)} style={{ ...(columns ? { gridTemplateColumns: `repeat(${columns},minmax(0,1fr))` } : minItemWidth !== undefined ? { gridTemplateColumns: `repeat(auto-fit,minmax(min(100%,${typeof minItemWidth === 'number' ? minItemWidth + 'px' : minItemWidth}),1fr))` } : {}), ...(gap ? { gap: spaceValue(gap) } : {}), ...(rowGap ? { rowGap: spaceValue(rowGap) } : {}), ...(columnGap ? { columnGap: spaceValue(columnGap) } : {}), alignItems: align, ...style }}/>;
+}
+/** Spans columns in the enclosing grid without changing reading order. */
+export function GridItem({ span, style, ...props }: React.ComponentProps<'div'> & {
+    span?: number | 'full';
+}) {
+    if (typeof span === 'number' && (!Number.isSafeInteger(span) || span < 1))
+        throw new RangeError('Grid span must be a positive integer');
+    return <div {...props} style={{ ...(span ? { gridColumn: span === 'full' ? '1 / -1' : `span ${span}` } : {}), ...style }}/>;
+}
+export const Grid = Object.assign(GridRoot, { Item: GridItem });
 /** A form's own width determines one or at most two columns; it never changes field order or state. */
-export type FormGridProps=React.ComponentProps<'div'>&{columns?:1|2};
+export type FormGridProps = React.ComponentProps<'div'> & {
+    columns?: 1 | 2;
+};
 /** Full-span content stays in DOM reading order and spans only this form grid. */
-export type FormGridItemProps=React.ComponentProps<'div'>&{span?:'full'};
-function FormGridRoot({columns=2,className,...props}:FormGridProps){return <div {...props} data-columns={columns} className={cx('xui-form-grid',className)}/>;}
-function FormGridItem({span,className,...props}:FormGridItemProps){return <div {...props} data-span={span} className={cx('xui-form-item',className)}/>;}
+export type FormGridItemProps = React.ComponentProps<'div'> & {
+    span?: 'full';
+};
+function FormGridRoot({ columns = 2, className, ...props }: FormGridProps) { return <div {...props} data-columns={columns} className={cx('xui-form-grid', className)}/>; }
+function FormGridItem({ span, className, ...props }: FormGridItemProps) { return <div {...props} data-span={span} className={cx('xui-form-item', className)}/>; }
 /** Use Item span="full" for long content and confirmations; Field still owns labels and errors. */
-export const FormGrid=Object.assign(FormGridRoot,{Item:FormGridItem});
+export const FormGrid = Object.assign(FormGridRoot, { Item: FormGridItem });
 /** Secondary actions precede the primary group in DOM order; both groups wrap without stretching buttons. */
-export type FormActionsProps=React.ComponentProps<'div'>&{secondary?:React.ReactNode};
-export function FormActions({secondary,children,className,...props}:FormActionsProps){return <div {...props} className={cx('xui-form-actions',className)}>{hasContent(secondary)&&<div className="xui-form-actions-secondary">{secondary}</div>}{hasContent(children)&&<div className="xui-form-actions-primary">{children}</div>}</div>;}
-export function Toolbar({className,...props}:React.ComponentProps<'div'>){return <div role="group" {...props} className={cx('xui-toolbar',className)}/>;}
+export type FormActionsProps = React.ComponentProps<'div'> & {
+    secondary?: React.ReactNode;
+};
+export function FormActions({ secondary, children, className, ...props }: FormActionsProps) { return <div {...props} className={cx('xui-form-actions', className)}>{hasContent(secondary) && <div className="xui-form-actions-secondary">{secondary}</div>}{hasContent(children) && <div className="xui-form-actions-primary">{children}</div>}</div>; }
+/** Ordinary Tab-order grouping. Size supplies defaults for descendant controls. */
+export type ToolbarProps = React.ComponentProps<'div'> & {
+    orientation?: 'horizontal' | 'vertical';
+    gap?: Space;
+    align?: StackProps['align'];
+    justify?: StackProps['justify'];
+    wrap?: boolean;
+    controlSize?: ControlSize;
+};
+function ToolbarRoot({ className, orientation, gap, align, justify, wrap, controlSize, style, ...props }: ToolbarProps) {
+    const content = <div role="group" {...props} data-xui-component="toolbar" data-xui-part="root" className={cx('xui-toolbar', className)} style={{ ...(orientation ? { flexDirection: orientation === 'vertical' ? 'column' : 'row' } : {}), ...(gap ? { gap: spaceValue(gap) } : {}), alignItems: align, justifyContent: justify, ...(wrap !== undefined ? { flexWrap: wrap ? 'wrap' : 'nowrap' } : {}), ...style }}/>;
+    return controlSize ? <ControlSizeProvider size={controlSize}>{content}</ControlSizeProvider> : content;
+}
+/** A flexible logical group within a toolbar. */
+export function ToolbarGroup({ align = 'start', grow = false, wrap = true, gap = 'control', className, style, ...props }: React.ComponentProps<'div'> & {
+    align?: 'start' | 'center' | 'end';
+    grow?: boolean;
+    wrap?: boolean;
+    gap?: Space;
+}) {
+    return <div {...props} data-xui-component="toolbar" data-xui-part="group" className={cx('xui-toolbar-group', className)} style={{ justifyContent: align === 'start' ? 'flex-start' : align === 'end' ? 'flex-end' : 'center', flexGrow: grow ? 1 : 0, flexWrap: wrap ? 'wrap' : 'nowrap', gap: spaceValue(gap), ...style }}/>;
+}
+export const Toolbar = Object.assign(ToolbarRoot, { Group: ToolbarGroup });
 export type PageHeaderProps=Omit<React.ComponentProps<'header'>,'title'> & {title:React.ReactNode;description?:React.ReactNode;actions?:React.ReactNode;meta?:React.ReactNode};
 export function PageHeader({title,description,actions,meta,className,...props}:PageHeaderProps){return <header {...props} className={cx('xui-page-header',className)}><div className="xui-page-header-main"><h1>{title}</h1>{hasContent(description)&&<p>{description}</p>}{hasContent(meta)&&<div className="xui-page-header-meta">{meta}</div>}</div>{hasContent(actions)&&<div className="xui-toolbar">{actions}</div>}</header>;}
 export type SectionProps=Omit<React.ComponentProps<'section'>,'title'> & {title?:React.ReactNode;actions?:React.ReactNode};

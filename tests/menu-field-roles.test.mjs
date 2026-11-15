@@ -89,7 +89,7 @@ test('labels use their own type role, preserve the choice hit area and keep fiel
 test('Field retains label/control/help/error ordering and input accessibility associations',()=>{
   for(const help of [undefined,'Help text'])for(const error of [undefined,'Error text']){
     const markup=renderToStaticMarkup(React.createElement(Field,{label:'Name',help,error,required:true},React.createElement(Input,{id:'name','aria-describedby':'external-help'})));
-    assert.match(markup,/<label class="xui-label" for="name">Name/);
+    assert.match(markup,/<label\b(?=[^>]*class="xui-label")(?=[^>]*for="name")[^>]*>Name/);
     assert.match(markup,/<input[^>]*id="name"/);
     assert.match(markup,/<input[^>]*required=""/);
     const describedBy=[help&&'name-help',error&&'name-error','external-help'].filter(Boolean).join(' ');
@@ -103,7 +103,7 @@ test('Field retains label/control/help/error ordering and input accessibility as
 test('choice controls keep their native label wrapper and input semantics',()=>{
   for(const Choice of [Checkbox,Radio,Switch]){
     const markup=renderToStaticMarkup(React.createElement(Choice,{id:'choice',label:'Choice label',readOnly:true,checked:true}));
-    assert.match(markup,/^<label class="xui-choice-label"><input/);
+    assert.match(markup,/^<label class="xui-choice-label"[^>]*><input/);
     assert.match(markup,/id="choice"/);
     assert.match(markup,/aria-readonly="true"/);
     assert.match(markup,/checked=""/);

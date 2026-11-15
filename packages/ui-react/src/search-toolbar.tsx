@@ -9,6 +9,8 @@ import {Field,type FieldProps} from './forms.js';
 
 type SearchToolbarSlots=Omit<React.ComponentProps<'div'>,'children'> & {
   search?:React.ReactNode;
+  /** Immediate filters share the search row and retain host-owned values. */
+  filters?:React.ReactNode;
   actions?:React.ReactNode;
   advanced?:React.ReactNode;
 };
@@ -22,9 +24,9 @@ type SearchToolbarStateProps={
 export type SearchToolbarProps=SearchToolbarSlots&{advancedLabel?:string}&ControllerProps<OverlayController,SearchToolbarStateProps>;
 
 /** Responsive placement and one disclosure owner. Query, values and actions stay with the host. */
-function SearchToolbarFrame({search,actions,advanced,controller,defaultExpanded,expanded,onExpandedChange,advancedLabel='Advanced options',className,layout='default',...props}:SearchToolbarProps&{layout?:'default'|'query'}){
+function SearchToolbarFrame({search,filters,actions,advanced,controller,defaultExpanded,expanded,onExpandedChange,advancedLabel='Advanced options',className,layout='default',...props}:SearchToolbarProps&{layout?:'default'|'query'}){
   const model=useOverlay({controller,open:expanded,defaultOpen:defaultExpanded,onOpenChange:onExpandedChange}),open=model.open;
-  const hasSearch=present(search),hasActions=present(actions),hasAdvanced=present(advanced),row=React.useRef<HTMLDivElement>(null),panelId=React.useId(),trigger=React.useRef<HTMLButtonElement>(null),panel=React.useRef<HTMLDivElement>(null),focusWithin=React.useRef(false);
+  const hasSearch=present(search),hasFilters=present(filters),hasActions=present(actions),hasAdvanced=present(advanced),row=React.useRef<HTMLDivElement>(null),panelId=React.useId(),trigger=React.useRef<HTMLButtonElement>(null),panel=React.useRef<HTMLDivElement>(null),focusWithin=React.useRef(false);
   React.useLayoutEffect(()=>{
     if(open&&hasAdvanced)return;
     const body=panel.current,active=body?.ownerDocument.activeElement;
@@ -33,9 +35,9 @@ function SearchToolbarFrame({search,actions,advanced,controller,defaultExpanded,
     focusWithin.current=false;
   },[open,hasAdvanced]);
   const controls=<>{actions}{hasAdvanced&&<Button ref={trigger} variant="text" aria-expanded={open} aria-controls={panelId} onClick={()=>model.onOpenChange(!open,{reason:'trigger-press'})}>{advancedLabel.trim()?advancedLabel:'Advanced options'}<DisclosureIndicator open={open}/></Button>}</>;
-  return <div role="group" {...props} className={cx('xui-search-toolbar',className)} data-layout={layout} data-empty={!hasSearch&&!hasActions&&!hasAdvanced}>
+  return <div role="group" {...props} className={cx('xui-search-toolbar',className)} data-layout={layout} data-empty={!hasSearch&&!hasFilters&&!hasActions&&!hasAdvanced}>
     <Toolbar ref={row} tabIndex={-1} className="xui-search-toolbar-row">
-      {hasSearch&&<div className="xui-search-toolbar-search">{search}</div>}
+      {hasSearch&&<div className="xui-search-toolbar-search">{search}</div>}{hasFilters&&<div className="xui-search-toolbar-filters">{filters}</div>}
       {(hasActions||hasAdvanced)&&<div className="xui-search-toolbar-actions">
         {layout==='query'?<div className="xui-query-controls">{controls}</div>:controls}
       </div>}

@@ -115,6 +115,7 @@
   .xui-form-actions-primary {margin-inline-start:auto;justify-content:flex-end;}
   .xui-form-actions :is(button,a) {max-inline-size:100%;white-space:normal;overflow-wrap:anywhere;}
   .xui-form-actions:empty,.xui-form-actions-secondary:empty,.xui-form-actions-primary:empty {display:none;}
+  .xui-toolbar-group {display:flex;align-items:flex-end;min-inline-size:0;max-inline-size:100%;}
   .xui-toolbar {display:flex;align-items:center;flex-wrap:wrap;gap:var(--layout-toolbar-gap);min-inline-size:0;overflow-wrap:anywhere;}
   .xui-toolbar>.xui-field {flex:1;min-inline-size:min(100%,var(--layout-field-min));}
   .xui-page-header,.xui-section-header {display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:var(--space-content-gap);min-inline-size:0;}

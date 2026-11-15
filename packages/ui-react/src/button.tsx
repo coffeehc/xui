@@ -2,6 +2,7 @@ import type {IconShape} from './icon-shape.js';
 import * as React from 'react';
 import { Button as BaseButton } from '@base-ui/react/button';
 import { branded } from './shared.js';
+import {useControlSize} from './foundation.js';
 
 /** Optional semantic foreground for transparent text actions. */
 export type ButtonTone = 'default' | 'danger';
@@ -15,9 +16,10 @@ export type ButtonProps = React.ComponentProps<typeof BaseButton> & {
   shape?:IconShape;
 };
 /** Busy is a fact; disabled is a separate interaction policy owned by the host. */
-export function Button({ className, variant='primary', tone, size='default', shape, type='button', onKeyDown, onKeyUp, onBlur, ...props }: ButtonProps) {
+export function Button({ className, variant='primary', tone, size, shape, type='button', onKeyDown, onKeyUp, onBlur, ...props }: ButtonProps) {
+  const inheritedSize=useControlSize(size==='xs'?undefined:size),resolvedSize=size??inheritedSize;
   const [pressed,setPressed]=React.useState(false);
-  return <BaseButton {...props} {...(shape?{'data-icon-shape':shape}:{})} type={type} className={branded('xui-button',className)} data-variant={variant} {...(tone?{'data-tone':tone}:{})} data-size={size} data-pressed={pressed}
+  return <BaseButton {...props} {...(shape?{'data-icon-shape':shape}:{})} type={type} className={branded('xui-button',className)} data-variant={variant} {...(tone?{'data-tone':tone}:{})} data-size={resolvedSize} data-control-size={resolvedSize} data-xui-component="button" data-xui-part="root" data-pressed={pressed}
     onKeyDown={event=>{onKeyDown?.(event);if(event.key===' '&&event.currentTarget.tagName==='A'&&event.currentTarget.getAttribute('role')==='link')event.preventBaseUIHandler();if(!event.defaultPrevented && !event.baseUIHandlerPrevented && (event.key==='Enter'||event.key===' '&&props.role!=='link'))setPressed(true);}}
     onKeyUp={event=>{onKeyUp?.(event);if(event.key===' '&&event.currentTarget.tagName==='A'&&event.currentTarget.getAttribute('role')==='link')event.preventBaseUIHandler();setPressed(false);}} onBlur={event=>{onBlur?.(event);setPressed(false);}} />;
 }

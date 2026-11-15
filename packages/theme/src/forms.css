@@ -22,6 +22,17 @@
   }
 
   .xui-field { display: grid; gap: var(--space-text-gap); min-width: 0; align-content: start; }
+  .xui-form-layout {display:grid;container-type:inline-size;min-inline-size:0;}
+  .xui-field-control {min-inline-size:0;}
+  .xui-field[data-orientation='horizontal'] {grid-template-columns:minmax(0,var(--field-label-width)) minmax(0,1fr);align-items:start;}
+  .xui-field[data-orientation='horizontal']>.xui-label {grid-column:1;grid-row:1;}
+  .xui-field[data-orientation='horizontal']>:not(.xui-label) {grid-column:2;}
+  @container (max-width:40rem) {
+    .xui-field[data-orientation='horizontal'] {grid-template-columns:minmax(0,1fr);}
+    .xui-field[data-orientation='horizontal']>:not(.xui-label) {grid-column:1;}
+  }
+  .xui-help[data-tone='warning'] {color:var(--status-warning-foreground);}
+  .xui-help[data-tone='success'] {color:var(--status-success-foreground);}
   /* The field gap plus label margin gives label/control/help/error spacing of 8/4/4. */
   .xui-label { font: var(--font-weight-control) var(--font-size-body-xs) / var(--line-height-body-xs) var(--font-sans); margin-bottom: var(--space-text-gap); }
   .xui-help, .xui-error { margin: 0; font-size: var(--font-size-body-xs); line-height: var(--line-height-body-xs); overflow-wrap: anywhere; }
@@ -206,4 +217,12 @@
   .xui-model-profile .xui-choice-label {display:inline-flex;align-items:center;gap:var(--space-control-gap);min-inline-size:0;}
   .xui-model-profile-result dl {display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-control-gap);}
   .xui-model-profile-result dd {margin:0;font-variant-numeric:tabular-nums;}
+  :is(.xui-input,.xui-select,.xui-input-group)[data-control-size='sm'] {min-height:var(--control-height-sm);min-block-size:var(--control-height-sm);}
+  :is(.xui-input,.xui-select,.xui-input-group)[data-control-size='lg'] {min-height:var(--control-height-lg);min-block-size:var(--control-height-lg);}
+  .xui-textarea[data-control-size='sm'] {padding-block:var(--space-text-gap);}
+  .xui-textarea[data-control-size='lg'] {padding-block:var(--space-control-gap);}
+  .xui-choice-label[data-control-size='sm'] {min-height:var(--control-height-sm);}
+  .xui-choice-label[data-control-size='lg'] {min-height:var(--control-height-lg);}
+  .xui-input-group[data-control-size='sm'] :is(.xui-input,.xui-select,.xui-input-action) {min-block-size:var(--control-height-sm);}
+  .xui-input-group[data-control-size='lg'] :is(.xui-input,.xui-select,.xui-input-action) {min-block-size:var(--control-height-lg);}
 }

@@ -19,7 +19,7 @@ async function setup(page,kind,mode='light'){
 async function geometry(page){return page.getByTestId('default-toolbar').evaluate(root=>{
   const rect=node=>{const r=node.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
   const search=root.querySelector('input'),actions=root.querySelector('.xui-search-toolbar-actions'),buttons=[...actions.querySelectorAll('button')];
-  return {root:rect(root),search:rect(search),actions:rect(actions),buttons:buttons.map(rect),min:getComputedStyle(search).minWidth,viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth};
+  return {root:rect(root),search:rect(search),actions:rect(actions),buttons:buttons.map(node=>({...rect(node),size:node.dataset.size})),min:getComputedStyle(search).minWidth,viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth};
 });}
 async function noOverflow(page){expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);const clipped=await page.locator('.xui-search-toolbar').evaluateAll(roots=>roots.flatMap(root=>[root,...root.querySelectorAll('input,textarea,button')]).filter(node=>node.getClientRects().length).filter(node=>node.getBoundingClientRect().right>innerWidth+1||node.getBoundingClientRect().left<0).map(node=>node.outerHTML));expect(clipped).toEqual([]);}
 async function focusPaint(control){
@@ -27,10 +27,10 @@ async function focusPaint(control){
   return control.evaluate(node=>{const rect=node.getBoundingClientRect(),style=getComputedStyle(node),clipped=[];for(let p=node.parentElement;p;p=p.parentElement){const s=getComputedStyle(p),r=p.getBoundingClientRect();if(/hidden|clip|auto|scroll/.test(s.overflowX)&& (rect.left<r.left-1||rect.right>r.right+1))clipped.push(p.className);if(/hidden|clip|auto|scroll/.test(s.overflowY)&&(rect.top<r.top-1||rect.bottom>r.bottom+1))clipped.push(p.className);}return {clipped,left:rect.left,right:rect.right,viewport:innerWidth,outline:style.outlineStyle};});
 }
 for(const kind of ['react']){
-  for(const mode of ['light','dark','system'])test(`${kind} SearchToolbar ${mode}: wide row, uniform buttons, container wrapping and focus`,async({page},info)=>{
+  for(const mode of ['light','dark','system'])test(`${kind} SearchToolbar ${mode}: wide row, explicit button sizes, container wrapping and focus`,async({page},info)=>{
     await setup(page,kind,mode);const wide=await geometry(page);
-    expect(wide.search.y).toBeCloseTo(wide.actions.y,1);expect(wide.search.right).toBeLessThan(wide.actions.x);expect(wide.search.width).toBeGreaterThan(wide.actions.width);expect(wide.min).toBe('0px');
-    for(const button of wide.buttons){expect(button.y).toBeCloseTo(wide.search.y,1);expect(button.height).toBeCloseTo(wide.search.height,1);}
+    expect(wide.search.bottom).toBeCloseTo(wide.actions.bottom,1);expect(wide.search.right).toBeLessThan(wide.actions.x);expect(wide.search.width).toBeGreaterThan(wide.actions.width);expect(wide.min).toBe('0px');
+    for(const button of wide.buttons){expect(button.bottom).toBeCloseTo(wide.search.bottom,1);if(button.size==='xs')expect(button.height).toBeLessThan(wide.search.height);else if(button.size==='lg')expect(button.height).toBeGreaterThan(wide.search.height);else expect(button.height).toBeCloseTo(wide.search.height,1);}
     await page.getByRole('button',{name:'高级筛选',exact:true}).click();await expect(page.getByLabel('Default owner',{exact:true})).toBeVisible();
     for(const width of [1280,640,390,276]){
       await page.setViewportSize({width,height:900});await settle(page);await noOverflow(page);

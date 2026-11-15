@@ -4,11 +4,14 @@ import {Select as Base} from '@base-ui/react/select';
 import {SelectTrigger,SelectItem,SelectList,SelectGroupLabel,SelectContent} from './select-parts.js';
 const Select={Root:Base.Root,Trigger:SelectTrigger,Item:SelectItem,List:SelectList,GroupLabel:SelectGroupLabel,Content:SelectContent,Group:Base.Group,ItemText:Base.ItemText};
 import {cx} from './shared.js';
+import {useControlSize,type ControlSize} from './foundation.js';
+import type {ControlPartProps} from './forms.js';
 
 type Item={value:string;label:string;disabled:boolean;hidden:boolean;group?:string;groupId?:number};
-export type SimpleSelectControlProps=React.ComponentProps<'select'>&{controlSize?:'sm'|'default'|'lg';controller?:OverlayController;placeholder?:string};
+export type SimpleSelectControlProps=React.ComponentProps<'select'>&{controlSize?:'sm'|'default'|'lg';controller?:OverlayController;placeholder?:string;controlProps?:ControlPartProps};
 /** React owns the popup; the original HTML select retains form and change semantics. */
-export function SimpleSelectControl({controller:injected,ref,className,controlSize='default',placeholder,id,onInvalid,...props}:SimpleSelectControlProps){
+export function SimpleSelectControl({controller:injected,ref,className,controlSize:explicitSize,controlProps,placeholder,id,onInvalid,...props}:SimpleSelectControlProps){
+ const controlSize=useControlSize(explicitSize);
  const select=React.useRef<HTMLSelectElement>(null),trigger=React.useRef<HTMLButtonElement>(null);
  const [items,setItems]=React.useState<Item[]>([]),[selected,setSelected]=React.useState<string[]>([]),[label,setLabel]=React.useState(''),[labelId,setLabelId]=React.useState<string>();
  const [effectiveDisabled,setEffectiveDisabled]=React.useState(!!props.disabled);
@@ -42,7 +45,7 @@ export function SimpleSelectControl({controller:injected,ref,className,controlSi
  const option=(item:Item)=><Select.Item key={item.value} value={item.value} data-value={item.value} disabled={item.disabled}><Select.ItemText>{item.label}</Select.ItemText></Select.Item>;
  return <span className="xui-select-control">
   {enhanced&&<Select.Root value={props.multiple?selected:selected[0]??null} multiple={props.multiple} onValueChange={change} open={open} onOpenChange={model.onOpenChange} disabled={props.disabled||effectiveDisabled}>
-   <Select.Trigger ref={trigger} id={id} className={cx('xui-select',className)} data-control-size={controlSize} aria-label={name} aria-labelledby={labelledBy} aria-describedby={props['aria-describedby']} aria-invalid={props['aria-invalid']??(invalid||undefined)} aria-required={props.required||undefined} aria-readonly={props['aria-readonly']} title={props.title} tabIndex={props.tabIndex} autoFocus={props.autoFocus}>
+   <Select.Trigger {...controlProps} ref={trigger} id={id} className={cx('xui-select',className,controlProps?.className)} data-control-size={controlSize} aria-label={name} aria-labelledby={labelledBy} aria-describedby={props['aria-describedby']} aria-invalid={props['aria-invalid']??(invalid||undefined)} aria-required={props.required||undefined} aria-readonly={props['aria-readonly']} title={props.title} tabIndex={props.tabIndex} autoFocus={props.autoFocus}>
     <span>{selected.length?selected.map(value=>items.find(item=>item.value===value)?.label??'').join(', '):placeholder}</span><svg className="xui-select-control-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><path d="m1 6 9 8 9-8"/></svg>
    </Select.Trigger>
    <Select.Content className="xui-select-control-popup"><Select.List aria-label={name} aria-labelledby={labelledBy}>{visible.map((item,index)=>{
