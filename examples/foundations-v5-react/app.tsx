@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { ResourceDirectory } from './resource-directory';
 import { NotificationRule } from './notification-rule';
 import { createRoot } from 'react-dom/client';
 import { ControlSizeProvider, ThemeScope, compileComponentTheme, Stack, Grid, Toolbar, FormLayout, FormGrid, PageHeader, type ControlSize } from '@coffeehc/xui-react/layout';
@@ -63,4 +64,6 @@ function App() {
     </Stack>
   </ThemeScope></>;
 }
-createRoot(document.getElementById('root')!).render(new URLSearchParams(location.search).has('rule') ? <NotificationRule/> : <App />);
+const params = new URLSearchParams(location.search);
+const example = params.has('directory') ? <ResourceDirectory/> : params.has('rule') ? <NotificationRule/> : <App/>;
+createRoot(document.getElementById('root')!).render(example);

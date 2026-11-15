@@ -241,3 +241,5 @@ CodeBlock 支持一基行号 highlightLines、JSON 词法着色和可选复制�
 ## 设计参考
 
 Astryx 的启发包括参数化布局、局部尺寸、可独立使用的字段部件和按组件状态配置样式。本批以这些公共能力承接后续组件。参考固定到 Astryx 提交 3ef7c410f206db889bcccb3badbad13eff6c0eca，具体见 [Stack](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Stack/Stack.tsx)、[Toolbar](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Toolbar/Toolbar.tsx)、[字段部件](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Field/fieldParts.ts) 和[主题契约](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/theme/defineTheme.ts)。
+
+基础组件的已补项、后续优先级和现有替代入口见 [Astryx 基础组件对照](ASTRYX_FOUNDATIONS.md)。

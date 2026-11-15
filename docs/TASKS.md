@@ -230,3 +230,16 @@ import { Slider } from '@coffeehc/xui-react/slider';
 ```
 
 用 Stepper 标出当前步骤。带说明的选项用 SelectableCard，数值或区间用 Slider，一个端点对应一个可命名的 Thumb。各步由同一份页面草稿驱动，提交和返回由宿主处理。[组件用法](FOUNDATIONS_V5.md#步骤选项卡片与滑块) · [通知规则示例](../examples/foundations-v5-react/notification-rule.tsx) · [BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 浏览树形资源目录并查看负责人
+
+关键词：目录树、资源树、文件树、树形列表、组织层级、头像组、负责人成员、成员溢出、状态点、快捷键提示、读屏文字、TreeList、AvatarGroup、StatusDot、Kbd、VisuallyHidden
+
+```tsx
+import { TreeList } from '@coffeehc/xui-react/tree-list';
+import { AvatarGroup } from '@coffeehc/xui-react/avatar';
+import { StatusDot } from '@coffeehc/xui-react/feedback';
+import { Kbd, VisuallyHidden } from '@coffeehc/xui-react/display';
+```
+
+TreeList 接收稳定 ID、标签和子节点。页面把 selectedId、expandedIds 分别配给 onSelect 和 onExpandedChange，方向键移动不切换详情。AvatarGroup 接收成员 ID、名称和可选头像，maxVisible 之后的成员从溢出入口查看。StatusDot 可传 label，若旁边已有可见文字则省略。Kbd 接收 keys；VisuallyHidden 可承载动态播报。使用完整 style.css，或在 critical.css 后加载 collections.css；头像组的溢出浮层还需 floating.css。[资源目录示例](../examples/foundations-v5-react/resource-directory.tsx) · [浏览器用例](../tests/browser/resource-directory.spec.mjs) · [基础组件缺口](ASTRYX_FOUNDATIONS.md#后续基础组件缺口) · [BROWSER-002](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)

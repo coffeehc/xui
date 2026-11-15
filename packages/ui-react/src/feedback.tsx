@@ -10,6 +10,11 @@ export function Alert({tone='info',className,...props}: AlertProps) { return <di
 
 /** Passive metadata or an explicit semantic status; neutral keeps plain text styling. */
 export type BadgeTone = 'neutral'|'info'|'success'|'warning'|'error';
+export type StatusDotProps = Omit<React.ComponentProps<'span'>,'children'> & { tone?: BadgeTone; label?: string };
+export function StatusDot({tone='neutral',label,className,...props}:StatusDotProps) {
+  return <span {...props} data-tone={tone} className={cx('xui-status-dot',className)}
+    role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}/>;
+}
 export type BadgeVariant='plain'|'soft';
 /** Standard span attributes plus a status tone; no live region or focus behavior is added. */
 export type BadgeProps = Omit<React.ComponentProps<'span'>,'color'> & {

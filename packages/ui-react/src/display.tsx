@@ -1,3 +1,4 @@
+export { Kbd, VisuallyHidden, type KbdProps } from './reading-aids.js';
 import type {IconShape} from './icon-shape.js';
 import {CodeSurface} from './code-surface.js';
 export {CodeBlock, type CodeBlockProps, type CodeToken, type CodeTokenKind} from './code-block.js';
