@@ -7,7 +7,12 @@ import {resolve} from 'node:path';
 import {spawn} from 'node:child_process';
 import {checkContract} from '../../scripts/tokens.mjs';
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-const bumpPatchVersion=text=>text.replace(/("version"\s*:\s*")(\d+)\.(\d+)\.(\d+)(")/,(_,prefix,major,minor,patch,suffix)=>`${prefix}${major}.${minor}.${Number(patch)+1}${suffix}`);
+// An edit to package metadata must rebuild even in an unversioned checkout.
+function editDescription(text) {
+  const manifest = JSON.parse(text);
+  manifest.description = (manifest.description ?? '') + ' watch';
+  return JSON.stringify(manifest, null, 2) + '\n';
+}
 // Every checkpoint rebuilds all public examples; added choice/input fixtures increase the
 // total work. Keep each build's 30-second deadline and every recovery assertion unchanged.
 test('real watch rebuilds CSS, tokens, TSX, declarations and init; errors preserve the last generation and recover', {timeout:300000},async()=>{
@@ -45,16 +50,16 @@ test('real watch rebuilds CSS, tokens, TSX, declarations and init; errors preser
   assert.match(await readFile(resolve(fixture,'packages/ui-react/dist/button.d.ts'),'utf8'),/WatchControlProof/);
   await edit('scripts/tokens.mjs',text=>text.replace('  await mkdir(outputDirectory', "  files['tokens.css'] += '\\n/* watch-script-proof */\\n';\n  await mkdir(outputDirectory"));
   assert.match(await readFile(resolve(fixture,'packages/theme/dist/tokens.css'),'utf8'),/watch-script-proof/);
-  await edit('packages/ui-react/package.json',bumpPatchVersion);
+  await edit('packages/ui-react/package.json',editDescription);
   const button=resolve(fixture,'packages/ui-react/src/button.tsx');
   await writeFile(button+'.next',(await readFile(button,'utf8'))+'\n// atomic TSX save\n');
   await rename(button+'.next',button);const beforeButton=current.sourceSha256;current=await status(state=>state.state==='success'&&state.sourceSha256!==beforeButton);
   await edit('packages/ui-react/src/button.tsx',text=>text.replace('watch-control','watch-control-after-atomic'));
   assert.match(await readFile(resolve(fixture,'packages/ui-react/dist/button.js'),'utf8'),/watch-control-after-atomic/);
   const manifest=resolve(fixture,'packages/ui-react/package.json');
-  await writeFile(manifest+'.next',bumpPatchVersion(await readFile(manifest,'utf8')));
+  await writeFile(manifest+'.next',editDescription(await readFile(manifest,'utf8')));
   await rename(manifest+'.next',manifest);const beforeAtomic=current.sourceSha256;current=await status(state=>state.state==='success'&&state.sourceSha256!==beforeAtomic);
-  await edit('packages/ui-react/package.json',bumpPatchVersion);
+  await edit('packages/ui-react/package.json',editDescription);
   const good=await readFile(resolve(fixture,'packages/runtime/src/theme.ts'),'utf8'),sha=current.sourceSha256;
   await writeFile(resolve(fixture,'packages/runtime/src/theme.ts'),good+'\nconst failedTypeProof: string = 4;\n');
   await status(state=>state.state==='error');assert.equal(JSON.parse(await readFile(resolve(fixture,'.artifacts/latest-build.json'))).sourceSha256,sha);assert.equal(JSON.parse(await readFile(resolve(fixture,'packages/runtime/dist/build.json'))).sourceSha256,sha);
