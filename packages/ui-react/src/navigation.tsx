@@ -60,3 +60,5 @@ export function Disclosure({title,controller,open,defaultOpen,onOpenChange,disab
   },[expanded]);
   return <div {...props} className={cx('xui-disclosure',className)}><button ref={trigger} type="button" className="xui-disclosure-trigger" data-variant={variant} aria-expanded={expanded} aria-controls={id} disabled={disabled} onClick={()=>state.onOpenChange(!expanded,{reason:'trigger-press'})}><span className="xui-disclosure-label">{title}</span><DisclosureIndicator open={expanded}/></button><div ref={panel} id={id} hidden={!expanded} className="xui-disclosure-body" onFocusCapture={()=>{focusWithin.current=true;}} onBlurCapture={event=>{if(!event.currentTarget.hidden)focusWithin.current=event.currentTarget.contains(event.relatedTarget);}}>{children}</div></div>;
 }
+
+export {Stepper, type StepperProps, type StepperStep} from './stepper.js';

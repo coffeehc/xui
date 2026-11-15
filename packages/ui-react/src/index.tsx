@@ -55,3 +55,5 @@ export * from './model-profile.js';
 export * from './carousel.js';
 
 export {LanguageSelect,type LanguageSelectProps} from './language.js';
+
+export {Slider} from './slider.js';

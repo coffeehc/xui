@@ -88,7 +88,7 @@ function FieldFrame({ label, children, help, error, required = false, controlId,
             children?: React.ReactNode;
         }>(child))
             continue;
-        if ([Input, Textarea, NativeSelect, SimpleSelect, Checkbox, Radio, Switch, 'input', 'textarea', 'select'].includes(child.type as never) && child.props.id)
+        if ([Input, Textarea, NativeSelect, SimpleSelect, Checkbox, Radio, Switch, SelectableCard, 'input', 'textarea', 'select'].includes(child.type as never) && child.props.id)
             return child.props.id;
         if (child.type !== Fieldset) {
             const nested = childId(child.props.children);
@@ -126,15 +126,29 @@ export function SimpleSelect(props:React.ComponentProps<'select'>&{controlSize?:
  return <SimpleSelectControl {...props} {...useField(props)}/>;
 }
 export type ChoiceProps = Omit<React.ComponentProps<'input'>,'type' | 'children'> & { label: React.ReactNode;controlSize?:ControlSize };
-function Choice({label,className,kind,controlSize,readOnly,onClickCapture,onKeyDownCapture,onChange,...props}: ChoiceProps & {kind:'checkbox'|'radio'|'switch'}) {
+function Choice({label,className,labelClassName,kind,controlSize,readOnly,onClickCapture,onKeyDownCapture,onChange,...props}: ChoiceProps & {kind:'checkbox'|'radio'|'switch';labelClassName?:string}) {
   const fieldProps = useField(props),size=useControlSize(controlSize);
-  return <label className="xui-choice-label" data-control-size={size}><input {...props} {...fieldProps} readOnly={readOnly} aria-readonly={readOnly||undefined} data-control-size={size}
+  return <label className={cx('xui-choice-label',labelClassName)} data-control-size={size}><input {...props} {...fieldProps} readOnly={readOnly} aria-readonly={readOnly||undefined} data-control-size={size}
     onClickCapture={event=>{onClickCapture?.(event);if(readOnly)event.preventDefault();}} onKeyDownCapture={event=>{onKeyDownCapture?.(event);if(readOnly&&(event.key===' '||kind==='radio'&&event.key.startsWith('Arrow')))event.preventDefault();}} onChange={event=>{if(!readOnly)onChange?.(event);}}
     type={kind === 'radio' ? 'radio' : 'checkbox'} role={kind === 'switch' ? 'switch' : undefined} className={cx('xui-choice',className)} />{label}</label>;
 }
 export function Checkbox(props: ChoiceProps) { return <Choice {...props} kind="checkbox" />; }
 export function Radio(props: ChoiceProps) { return <Choice {...props} kind="radio" />; }
 export function Switch(props: ChoiceProps) { return <Choice {...props} kind="switch" />; }
+
+/** 整张卡片均可激活原生选项，相关选项用 Fieldset 分组。 */
+export type SelectableCardProps = ChoiceProps & {type:'radio'|'checkbox'; description?:React.ReactNode};
+export function SelectableCard({type, label, description, 'aria-labelledby': labelledBy, 'aria-describedby': describedBy, ...props}: SelectableCardProps) {
+  const id = React.useId();
+  const hasDescription = hasContent(description);
+  return <Choice {...props} kind={type} labelClassName="xui-selectable-card"
+    aria-labelledby={labelledBy ?? (props['aria-label'] ? undefined : id)}
+    aria-describedby={[describedBy, hasDescription && id + '-description'].filter(Boolean).join(' ') || undefined}
+    label={<span className="xui-selectable-card-body">
+      <span id={id}>{label}</span>
+      {hasDescription && <span id={id + '-description'} className="xui-help">{description}</span>}
+    </span>}/>;
+}
 
 export type FieldsetProps=React.ComponentProps<'fieldset'> & {legend:React.ReactNode;help?:React.ReactNode;error?:React.ReactNode;/** Stack form groups without changing the default inline choice layout. */layout?:'inline'|'stack'};
 /** Groups several choices; unlike Field, never assigns one id to several inputs. */

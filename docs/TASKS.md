@@ -218,3 +218,15 @@ import { ChatMessage, ChatToolCalls, ChatComposer } from '@coffeehc/xui-react/ch
 按回合取宿主提供的调用记录，交给 ChatToolCalls 按条数直接展示或折叠。摘要列出各状态的数量，缺失的结果显示为未知。当前回合内展开明细，输入草稿仍保留在工作区。
 
 [工作区用法](FOUNDATIONS_V5.md#公共会话组件与代码) · [会话示例](../examples/workspace-react/app.tsx) · [SHELL-017](ADOPTION_CHECKLIST.md#页面框架与具名-slot)
+
+## 分步填写规则并核对草稿
+
+关键词：步骤条、多步骤表单、卡片式单选、卡片式多选、选择卡片、数值滑块、区间滑块、双端滑块、stepper、slider
+
+```tsx
+import { Stepper } from '@coffeehc/xui-react/navigation';
+import { SelectableCard } from '@coffeehc/xui-react/forms';
+import { Slider } from '@coffeehc/xui-react/slider';
+```
+
+用 Stepper 标出当前步骤。带说明的选项用 SelectableCard，数值或区间用 Slider，一个端点对应一个可命名的 Thumb。各步由同一份页面草稿驱动，提交和返回由宿主处理。[组件用法](FOUNDATIONS_V5.md#步骤选项卡片与滑块) · [通知规则示例](../examples/foundations-v5-react/notification-rule.tsx) · [BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)

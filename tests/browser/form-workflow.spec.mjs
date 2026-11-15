@@ -1,0 +1,54 @@
+import {test, expect} from '@playwright/test';
+
+for (const width of [390, 1280]) {
+  test('notification rule retains keyboard choices and range endpoints at ' + width, async ({page}) => {
+    await page.setViewportSize({width, height:800});
+    await page.goto('/foundations-v5-react/?rule');
+    const form = page.getByRole('form', {name:'通知规则草稿'});
+    const current = page.getByRole('list', {name:'规则设置进度'}).locator('[aria-current="step"]');
+    const data = () => form.evaluate(node => Array.from(new FormData(node)));
+    const next = page.getByRole('button', {name:'下一步'});
+    const previous = page.getByRole('button', {name:'上一步'});
+    await expect(current).toHaveText('1送达渠道');
+    const email = page.getByRole('radio', {name:'电子邮件',exact:true});
+    await expect(email).toHaveAccessibleDescription('发送到已登记的邮箱。');
+    await page.getByText('发送到已登记的邮箱。').click();
+    await expect(email).toBeChecked();
+    await email.press('ArrowLeft');
+    await expect(page.getByRole('radio', {name:'站内消息',exact:true})).toBeChecked();
+    await page.getByRole('radio', {name:'站内消息',exact:true}).press('ArrowRight');
+    expect(await data()).toEqual([['channel','email']]);
+    await next.click();
+    await expect(page.getByRole('heading', {name:'接收时段'})).toBeFocused();
+    await expect(current).toHaveText('2接收时段');
+    const from = page.getByRole('slider', {name:'最早时刻'});
+    const to = page.getByRole('slider', {name:'最晚时刻'});
+    const track = await form.locator('.xui-slider-track').boundingBox();
+    await page.mouse.click(track.x + track.width / 4, track.y + track.height / 2);
+    await expect(from).toHaveAttribute('aria-valuenow','6');
+    await expect(to).toHaveAttribute('aria-valuenow','18');
+    await from.press('Home');
+    await from.press('ArrowRight');
+    await expect(from).toHaveAttribute('aria-valuetext','01:00');
+    await to.press('End');
+    await expect(to).toHaveAttribute('aria-valuenow','23');
+    await from.press('End');
+    await expect(from).toHaveAttribute('aria-valuenow','22');
+    await from.press('Home');
+    await expect(from).toHaveAttribute('aria-valuenow','0');
+    const weekends = page.getByRole('checkbox', {name:'包含周末'});
+    await weekends.press('Space');
+    expect(await data()).toEqual([['hour','0'],['hour','23'],['weekends','yes']]);
+    await next.click();
+    await expect(current).toHaveText('3核对规则');
+    await expect(form).toContainText('00:00 – 23:00');
+    await expect(form).toContainText('电子邮件');
+    await expect(form).toContainText('每天');
+    await previous.click();
+    await expect(weekends).toBeChecked();
+    await expect(to).toHaveAttribute('aria-valuenow','23');
+    await previous.click();
+    await expect(email).toBeChecked();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}

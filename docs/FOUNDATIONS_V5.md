@@ -230,6 +230,14 @@ TableSelectionToolbar 接受 count、summary 与调用方授权的操作节点�
 
 CodeBlock 支持一基行号 highlightLines、JSON 词法着色和可选复制。其他语言可通过 tokenizeLine 返回每行原文中的 UTF-16 区间及 kind，组件负责安全渲染和原文复制。copy 可传翻译文案和剪贴板 writer，失败或成功都由实际写入结果决定。[会话与代码示例](../examples/workspace-react/app.tsx)使用 `?tools&code`。
 
+## 步骤、选项卡片与滑块
+
+- **步骤条**。从 `@coffeehc/xui-react/navigation` 导入 Stepper，用稳定的 `steps[].id` 和 `current` 标出所在步骤。每项保留有序列表语义，当前项有 `aria-current="step"`。尚未开始或已经结束时可传 null。页面负责前进、返回、校验和切换后的焦点。
+- **卡片式选择**。从 `@coffeehc/xui-react/forms` 导入 SelectableCard。type 选 radio 或 checkbox。label 为控件名称，description 单独关联为说明，整张卡片都可点选。原生 input 接收 name、value、ref、disabled、checked 或 defaultChecked；同组单选卡片共用 name。用 Fieldset 和 legend 标出组名。卡片内放说明文字，其他按钮放到卡片外。
+- **数值与区间滑块**。从 `@coffeehc/xui-react/slider` 导入 Slider。Root 接收数值或有序数值数组、min、max、step 和 onValueChange。用单个 Thumb 表示一个数值，区间用两个 Thumb，分别给出 index 和可访问名称。Label 提供公共名称，Value 显示当前值。Control 内放带 Indicator 的 Track 和对应 Thumb。可用 minStepsBetweenValues 和 thumbCollisionBehavior 限制端点。多个端点共用表单字段名，可通过 FormData.getAll 读取。
+
+完整 style.css 已含这三项样式。按需加载时在原有基础和表单样式后引入 `@coffeehc/xui-theme/form-workflow.css`。在[通知规则示例](../examples/foundations-v5-react/notification-rule.tsx)打开 `/foundations-v5-react/?rule`，选择渠道、调整允许接收的起止时刻，再核对规则。来回切换步骤保留同一份草稿。
+
 ## 设计参考
 
 Astryx 的启发包括参数化布局、局部尺寸、可独立使用的字段部件和按组件状态配置样式。本批以这些公共能力承接后续组件。参考固定到 Astryx 提交 3ef7c410f206db889bcccb3badbad13eff6c0eca，具体见 [Stack](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Stack/Stack.tsx)、[Toolbar](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Toolbar/Toolbar.tsx)、[字段部件](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Field/fieldParts.ts) 和[主题契约](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/theme/defineTheme.ts)。

@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { NotificationRule } from './notification-rule';
 import { createRoot } from 'react-dom/client';
 import { ControlSizeProvider, ThemeScope, compileComponentTheme, Stack, Grid, Toolbar, FormLayout, FormGrid, PageHeader, type ControlSize } from '@coffeehc/xui-react/layout';
 import { Checkbox, Field, Input, SimpleSelect } from '@coffeehc/xui-react/forms';
@@ -62,4 +63,4 @@ function App() {
     </Stack>
   </ThemeScope></>;
 }
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(new URLSearchParams(location.search).has('rule') ? <NotificationRule/> : <App />);

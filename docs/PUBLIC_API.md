@@ -48,6 +48,7 @@
 | `@coffeehc/xui-theme/layout.css` <!-- public-entry: @coffeehc/xui-theme/layout.css --> | [源码](../packages/theme/src/layout.css) | [合同](ADOPTION.md#组件层次与扩展原则) | [示例](../examples/foundation-react/app.tsx) |
 | `@coffeehc/xui-theme/floating.css` <!-- public-entry: @coffeehc/xui-theme/floating.css --> | [源码](../packages/theme/src/floating.css) | [合同](ADOPTION.md#组件层次与扩展原则) | [示例](../examples/foundation-react/app.tsx) |
 | `@coffeehc/xui-theme/table.css` <!-- public-entry: @coffeehc/xui-theme/table.css --> | [源码](../packages/theme/src/table.css) | [合同](ADOPTION.md#组件层次与扩展原则) | [示例](../examples/foundation-react/app.tsx) |
+| `@coffeehc/xui-theme/form-workflow.css` <!-- public-entry: @coffeehc/xui-theme/form-workflow.css --> | [源码](../packages/theme/src/form-workflow.css) | [步骤、选项卡片与滑块](FOUNDATIONS_V5.md#步骤选项卡片与滑块) | [通知规则](../examples/foundations-v5-react/notification-rule.tsx) |
 | `@coffeehc/xui-theme/virtual-table.css` <!-- public-entry: @coffeehc/xui-theme/virtual-table.css --> | [源码](../packages/theme/src/virtual-table.css) | [虚拟表格与批量选择](FOUNDATIONS_V5.md#大集合与批量选择) | [采样表示例](../examples/data-table-react/virtual-records.tsx) |
 | `@coffeehc/xui-theme/table-resize.css` <!-- public-entry: @coffeehc/xui-theme/table-resize.css --> | [源码](../packages/theme/src/table-resize.css)，列宽拖动可选交互分片，已含于style/components，critical或独立table需另加本片 | [列宽拖动](COMPONENTS.md#交互列宽调整) | [示例](../examples/data-table-react/app.tsx) |
 | `@coffeehc/xui-theme/critical.css` <!-- public-entry: @coffeehc/xui-theme/critical.css --> | [源码](../scripts/tokens.mjs) | [合同](ADOPTION.md#组件层次与扩展原则) | [示例](../examples/foundation-react/app.tsx) |
@@ -114,6 +115,7 @@
 | `@coffeehc/xui-react` <!-- public-entry: @coffeehc/xui-react --> | [源码](../packages/ui-react/src/index.tsx) | [合同](ADOPTION.md#组件层次与扩展原则) | [示例](../examples/foundation-react/app.tsx) |
 | `@coffeehc/xui-react/button` <!-- public-entry: @coffeehc/xui-react/button --> | [源码](../packages/ui-react/src/button.tsx) | [合同](ADOPTION.md#组件层次与扩展原则) | [示例](../examples/foundation-react/app.tsx) |
 | `@coffeehc/xui-react/forms` <!-- public-entry: @coffeehc/xui-react/forms --> | [源码](../packages/ui-react/src/forms.tsx) | [合同](ADOPTION.md#组件层次与扩展原则) | [示例](../examples/foundation-react/app.tsx) |
+| `@coffeehc/xui-react/slider` <!-- public-entry: @coffeehc/xui-react/slider --> | [源码](../packages/ui-react/src/slider.tsx) | [步骤、选项卡片与滑块](FOUNDATIONS_V5.md#步骤选项卡片与滑块) | [通知规则](../examples/foundations-v5-react/notification-rule.tsx) |
 | `@coffeehc/xui-react/navigation` <!-- public-entry: @coffeehc/xui-react/navigation --> | [源码](../packages/ui-react/src/navigation.tsx) | [合同](COMPONENTS.md#导航与菜单) | [示例](../examples/menu-react/app.tsx) |
 | `@coffeehc/xui-react/menu-layout` <!-- public-entry: @coffeehc/xui-react/menu-layout --> | [源码](../packages/ui-react/src/menu-layout.tsx) | [合同](COMPONENTS.md#导航与菜单) | [示例](../examples/menu-react/app.tsx) |
 | `@coffeehc/xui-react/tabs` <!-- public-entry: @coffeehc/xui-react/tabs --> | [源码](../packages/ui-react/src/tabs.tsx) | [合同](COMPONENTS.md#tabs) | [示例](../examples/typography-slots-react/app.tsx) |
