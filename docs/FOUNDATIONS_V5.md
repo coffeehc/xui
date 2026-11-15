@@ -109,8 +109,25 @@ ThemeScope 的 CSS 变量经 React 传到 Select、Combobox、Menu、Tooltip、P
 
 Item 默认随可用宽度换行。条目容器保持普通 div，集合可用原生 ul/li，表格直接放在单元格中。可聚焦入口放在标题或 actions。MetadataList 使用 dl，每个 Entry 分组对应的 dt 和 dd，保留值 0 和空文本。列表自身净宽不超过 24rem 时自然堆叠，纵排模式在宽屏仍上下排列。尺寸变化由 CSS 处理，焦点和子组件状态随原节点保留。
 
+## 行操作与溢出菜单
+
+已加载 `@coffeehc/xui-theme/style.css` 的页面可直接使用。按需加载样式的页面在现有基础样式上引入 `button.css`、`table.css` 和 `floating.css`，分别供行内按钮、操作区和菜单使用。
+
+React 的 `@coffeehc/xui-react/table` 和根入口导出 TableActions、TableAction、TableActionPlacement、TableActionOverflow、TableActionsProps。已有 children 继续行内排列。传入 items 和 overflow 后，按行操作区自己的净宽决定位置。inline 始终行内，auto 在宽度小于 collapseBelow 时整组收入菜单，menu 始终在菜单中。省略 placement 默认为 inline。各位置保留宿主传入的顺序；菜单为空时隐藏入口。collapseBelow 接受 CSS 长度或语义变量，默认使用 layout-field-min。缩窄时仍容纳不了的常驻操作沿用自然换行。
+
+~~~tsx
+<TableActions overflow={{label: '更多', ariaLabel: `更多操作 ${row.name}`, collapseBelow: '12rem'}}
+  items={[
+    {id:'view', label:'查看', onAction: returnFocus => openDetail(row, returnFocus)},
+    {id:'edit', label:'编辑', placement:'auto', disabled:!canEdit, onAction: edit},
+    {id:'archive', label:'归档', placement:'menu', tone:'danger', onAction: confirmArchive},
+  ]}/>
+~~~
+
+每个 id 在同组内唯一。onAction 的参数是回焦函数，关闭详情或确认框时调用它可获得该行当前的按钮或“更多”入口；行已卸载时由页面选择后备焦点。宿主提供 label、ariaLabel、disabled、权限和确认行为。ApiKeyManager 可通过 rowActionOverflow(record) 为 edit、revoke、delete 配置 placements、入口文案和断点；页面中仍由原 Controller 执行授权判断与确认。[API Key 示例](../examples/api-key-react/app.tsx)可带 `?row-actions` 打开此配置。
+
 ## 后续组件家族
 
 Astryx 的启发包括参数化布局、局部尺寸、可独立使用的字段部件和按组件状态配置样式。本批以这些公共能力承接后续组件。参考固定到 Astryx 提交 3ef7c410f206db889bcccb3badbad13eff6c0eca，具体见 [Stack](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Stack/Stack.tsx)、[Toolbar](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Toolbar/Toolbar.tsx)、[字段部件](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Field/fieldParts.ts) 和[主题契约](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/theme/defineTheme.ts)。
 
-后续的动作溢出、Tokenizer 与结构化筛选，以及富内容工作区，继续使用这套布局、尺寸、部件与样式契约。它们分别需要自己的公开交互、数据与可访问性验收。
+后续的 Tokenizer 与结构化筛选，以及富内容工作区，继续使用这套布局、尺寸、部件与样式契约。它们分别需要自己的公开交互、数据与可访问性验收。

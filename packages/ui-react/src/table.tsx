@@ -24,5 +24,4 @@ export function TableExpandButton({expanded,controls,className,...props}:React.C
 /** Host owns aria-sort on the th and the actual ordering; one click, one callback. */
 export function SortButton({className,...props}:React.ComponentProps<'button'>){return <button type="button" {...props} className={cx('xui-sort-button',className)}/>;}
 
-/** Visual row-action layout only; the host retains labels, permissions and callbacks. */
-export function TableActions({className,...props}:React.ComponentProps<'div'>){return <div {...props} className={cx('xui-table-actions',className)}/>;}
+export {TableActions, type TableAction, type TableActionsProps, type TableActionOverflow, type TableActionPlacement} from './table-actions.js';

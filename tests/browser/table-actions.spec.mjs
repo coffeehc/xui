@@ -10,3 +10,51 @@ for(const kind of ['react'])for(const theme of ['light','dark','system'])test(`$
  for(let index=0;index<3;index++){for(let step=0;step<5&&!await buttons.nth(index).evaluate(node=>node===document.activeElement);step++)await page.keyboard.press('Tab');await expect(buttons.nth(index)).toBeFocused();const clipped=await buttons.nth(index).evaluate(node=>{const s=getComputedStyle(node),r=node.getBoundingClientRect(),errors=[];if(s.outlineStyle!=='none')errors.push('outline');for(let p=node.parentElement;p;p=p.parentElement){const ps=getComputedStyle(p),b=p.getBoundingClientRect(),left=b.left+p.clientLeft,top=b.top+p.clientTop;if(/auto|scroll|hidden|clip/.test(ps.overflowX)&&(r.left<left-.5||r.right>left+p.clientWidth+.5))errors.push(p.className);if(/auto|scroll|hidden|clip/.test(ps.overflowY)&&(r.top<top-.5||r.bottom>top+p.clientHeight+.5))errors.push(p.className);}return errors;});expect(clipped).toEqual([]);await info.attach(`long-actions-focus-${index}`,{body:await page.screenshot(),contentType:'image/png'});}
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test('row policy responds to its container, keeps order and restores keyboard focus across widths',async({page})=>{
+ await page.goto('/react/foundation-contract.html');
+ await page.evaluate(()=>window.renderOverflowActions(true));
+ const container=page.getByLabel('Action container'), more=page.getByRole('button',{name:'More record actions'});
+ const edit=page.getByRole('button',{name:'Edit',exact:true}), menu=page.getByRole('menu');
+ await expect(edit).toBeVisible();
+ await more.press('ArrowDown');
+ await expect(menu.getByRole('menuitem')).toHaveText(['Remove']);
+ await page.keyboard.press('Escape');await expect(more).toBeFocused();
+ await edit.focus();
+ await container.evaluate(n=>n.style.inlineSize='162px');
+ await expect(edit).toHaveCount(0);await expect(more).toBeFocused();
+ await expect(page.getByRole('button',{name:'View',exact:true})).toBeVisible();
+ await more.press('ArrowDown');
+ await expect(menu.getByRole('menuitem')).toHaveText(['Edit','Pause','Remove']);
+ await expect(menu.getByRole('menuitem',{name:'Remove'})).toHaveAttribute('data-tone','danger');
+ await expect(menu.getByRole('menuitem',{name:'Pause'})).toBeDisabled();
+ await container.evaluate(n=>n.style.inlineSize='24rem');
+ await expect(menu.getByRole('menuitem',{name:'Edit'})).toBeFocused();
+ await page.keyboard.press('Enter');
+ await expect(menu).toBeHidden();await expect(edit).toBeVisible();
+ expect(await page.evaluate(()=>window.foundationEvents)).toEqual(['edit']);
+ await page.evaluate(()=>window.renderOverflowActions(false));
+ await expect(more).toHaveCount(0);
+ await edit.focus();await container.evaluate(n=>n.style.inlineSize='162px');
+ await expect(more).toBeFocused();await more.press('ArrowDown');
+ await container.evaluate(n=>n.style.inlineSize='24rem');
+ await page.keyboard.press('Escape');
+ await expect(more).toHaveCount(0);await expect(edit).toBeFocused();
+});
+
+test('a collapsed API key action opens its original confirmation and returns to the row without a write',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/api-key-react/?row-actions');
+ await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+ const more=page.getByRole('button',{name:'更多操作 资料读取',exact:true});
+ const reads=()=>page.evaluate(()=>window.apiKeyDemo.getCalls());
+ await expect(more).toBeVisible();const before=await reads();
+ await more.press('ArrowDown');
+ const item=page.getByRole('menuitem',{name:/资料读取/});await expect(item).toBeFocused();await item.press('Enter');
+ const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();await expect(dialog).toContainText('资料读取');
+ expect(await reads()).toEqual(before);
+ await page.keyboard.press('Escape');await expect(dialog).toBeHidden();await expect(more).toBeFocused();
+ const blocked=page.getByRole('button',{name:'更多操作 旧记录',exact:true});await blocked.press('ArrowDown');
+ const unavailable=page.getByRole('menuitem',{name:/旧记录/});await expect(unavailable).toBeDisabled();
+ await page.keyboard.press('Enter');await expect(dialog).toBeHidden();expect(await reads()).toEqual(before);
+});

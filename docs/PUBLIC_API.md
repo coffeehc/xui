@@ -1364,3 +1364,5 @@ React `/table`、`/data-table` 与根入口正式导出 `TableRowTone`、`TableR
 React 的 `/display` 与根入口公开 Item、MetadataList、ItemProps、MetadataListProps 和 MetadataEntryProps。组件参数、Entry 语义和主题部件见[记录展示](FOUNDATIONS_V5.md#记录展示)。
 
 业务日志的 `runtime/business-log.getBusinessLogFactEntries(event, labels)` 提供有序的 id、label、value，字段 id 跨语言稳定。原 getBusinessLogFacts 仍返回同序的名称/值数组。
+
+React `/table` 的 TableActions 支持具名动作与按容器宽度收纳；`/api-key` 的 ApiKeyRowActionOverflow 配置沿用组件原有权限和确认流程。类型和用法见[行操作与溢出菜单](FOUNDATIONS_V5.md#行操作与溢出菜单)。
