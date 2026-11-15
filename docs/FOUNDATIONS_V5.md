@@ -9,6 +9,8 @@
 | 局部尺寸 | layout 的 ControlSizeProvider | size 为 sm/default/lg，支持嵌套，实例显式尺寸优先 |
 | 线性布局 | layout 的 Stack | direction、gap、align、justify、wrap、paddingInline、paddingBlock |
 | 网格 | layout 的 Grid / Grid.Item | 固定正整数 columns 或 auto-fit 的 minItemWidth，gap/rowGap/columnGap、align，Item.span 为正整数或 full |
+| 阅读工作区 | layout 的 ContentWorkspace | 主区与可选 inspector，容器自适应或固定排列、双栏比例、间距、填满父级 |
+| 多行源码 | display 的 CodeBlock | 原文、长行折行或局部滚动、pre 和 code 各自的原生属性 |
 | 工具分组 | layout 的 Toolbar / Toolbar.Group | orientation、gap、align、justify、wrap、controlSize，Group 另支持 grow |
 | 表单排列 | forms 或 layout 的 FormLayout | orientation 为 vertical/horizontal，labelWidth 和 gap |
 | 字段部件 | forms 的 Field.Root/Label/Control/Help/Status | 单控件 ID、required、invalid、排列及公开部件 className/style |
@@ -146,8 +148,29 @@ React 的 `@coffeehc/xui-react/table` 和根入口导出 TableActions、TableAct
 
 一个输入配合多个可移除标签、以 ID 区分同名选项是本次借鉴的设计。参考 [Astryx Tokenizer 规范](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/docs/specs/components/Tokenizer/Tokenizer.spec.md)。
 
-## 后续组件家族
+## 富内容工作区
+
+当读者需要对照正文和元数据时，用 `ContentWorkspace` 的 children 放正文，`inspector` 放附属信息。默认宽处按 2∶1 并排，容器宽度 ≤40rem 时按阅读顺序上下排列。设置 `layout="columns"` 或 `layout="stack"` 可固定排列，`proportion="balanced"` 切换等宽，`gap` 使用公共间距。省略 inspector 或传入空片段时正文占满一行。
+
+~~~tsx
+import { ContentWorkspace } from '@coffeehc/xui-react/layout';
+import { CodeBlock, MetadataList } from '@coffeehc/xui-react/display';
+
+<ContentWorkspace inspector={
+  <MetadataList><MetadataList.Entry label="请求 ID">{record.id}</MetadataList.Entry></MetadataList>
+}>
+  <CodeBlock value={record.stack} wrap={false} aria-label="调用堆栈" />
+</ContentWorkspace>
+~~~
+
+`CodeBlock.value` 接收原始字符串，默认在长行内换行。`wrap={false}` 保留列对齐，由代码块横向滚动并支持键盘聚焦。原生 pre 属性作用于外层，`codeProps` 作用于 code；原有 `Typography.Code block` 的 ref、事件和样式继续指向 code。主题可配置 `contentWorkspace` 的 root、panes、main、inspector，以及 `codeBlock` 的 root、code。
+
+对于对话记录与编辑框，给工作区的有界父级指定高度，并使用 `fill`。工作区分配剩余空间，每个需要独立滚动的区域由宿主放置有名称的 ScrollArea；需要固定在底部的编辑框放在该 ScrollArea 外。[工作区示例](../examples/workspace-react/app.tsx)
+
+[结构化日志示例](../examples/log-react/app.tsx)使用 `?workspace` 启用 `StructuredLogExplorer.detailLayout="workspace"`。在记录详情内用方向键切换正文与堆栈，同一条详情供两个标签页和元数据使用。过期记录展示留存提示与元数据。关闭后回到打开详情的行按钮。
+
+设计参考取自 Astryx 的逻辑布局和源码展示约定。[LayoutPanel](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/docs/specs/components/Layout/LayoutPanel.spec.md) · [CodeBlock](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/docs/specs/components/CodeBlock/CodeBlock.spec.md)
+
+## 设计参考
 
 Astryx 的启发包括参数化布局、局部尺寸、可独立使用的字段部件和按组件状态配置样式。本批以这些公共能力承接后续组件。参考固定到 Astryx 提交 3ef7c410f206db889bcccb3badbad13eff6c0eca，具体见 [Stack](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Stack/Stack.tsx)、[Toolbar](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Toolbar/Toolbar.tsx)、[字段部件](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Field/fieldParts.ts) 和[主题契约](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/theme/defineTheme.ts)。
-
-后续的富内容工作区将继续使用这套布局、尺寸、部件与样式契约，并单独验证交互与可访问性。

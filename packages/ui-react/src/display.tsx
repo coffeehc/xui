@@ -1,4 +1,6 @@
 import type {IconShape} from './icon-shape.js';
+import {CodeBlock} from './code-block.js';
+export {CodeBlock, type CodeBlockProps} from './code-block.js';
 export { Item, MetadataList, type ItemProps, type MetadataListProps, type MetadataEntryProps } from './record-display.js';
 export type {IconShape} from './icon-shape.js';
 import {bindOverflowTextPresentation} from './overflow-text.js';
@@ -24,7 +26,7 @@ export type TypographyCodeProps = Omit<React.ComponentProps<'code'>,'children'|'
 function Heading({level,visualRole='section',className,...props}:TypographyHeadingProps){if(!Number.isInteger(level)||level<1||level>6)throw new TypeError('Heading level must be 1–6');const Tag=`h${level}` as 'h2';return <Tag {...props} className={cx('xui-heading',className)} data-visual-role={visualRole}/>;}
 function Text({as:Tag='span',tone='default',color,style,className,...props}:TypographyTextProps){return React.createElement(Tag,{...props,className:cx('xui-text',className),'data-tone':tone,style:color===undefined?style:{...style,color}});}
 function Link({className,...props}:TypographyLinkProps){return <a {...props} className={cx('xui-link',className)}/>;}
-function Code({value,block=false,className,...props}:TypographyCodeProps){const code=<code {...props} className={cx('xui-code',className)}>{value}</code>;return block?<pre className="xui-code-block">{code}</pre>:code;}
+function Code({value,block=false,className,...props}:TypographyCodeProps){return block?<CodeBlock value={value} codeProps={{...props,className}}/>:<code {...props} className={cx('xui-code',className)}>{value}</code>;}
 export type LinkedTextProps=Omit<React.ComponentProps<'span'>,'children'|'dangerouslySetInnerHTML'>&{
  value?:string|number|null;children?:React.ReactNode;
  /** Native link props; href and content always come from the safe text parser. */

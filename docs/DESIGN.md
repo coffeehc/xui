@@ -125,6 +125,8 @@ components:
 
 Tokenizer 用一个搜索输入管理一组稳定 ID。宿主拥有已选值和查询提交时机，候选列表、标签和移除操作沿用 Combobox 的键盘语义。样式可按公开部件和尺寸配置，见[多值筛选](FOUNDATIONS_V5.md#可搜索的多值筛选)。
 
+阅读正文并对照元数据时，用 ContentWorkspace 按容器宽度调整两区排列。正文先于附属信息，两区重排时保留当前焦点和选中内容；长堆栈需要保留列对齐时，由 CodeBlock 单独横向滚动。见[富内容工作区](FOUNDATIONS_V5.md#富内容工作区)。
+
 ### React 唯一 UI 与运行时边界
 
 所有消费项目统一使用React，`@coffeehc/xui-react`是唯一持续发展的UI实现。页面、组件、layout、slot、交互状态、焦点与布局机制属于UI层；`@coffeehc/xui-runtime`使用TypeScript构建，新增职责以services和utils为主，包括HTTP、认证、查询/资源生命周期、主题、缩放、下载及ID工具；`@coffeehc/xui-theme`集中提供Token与正式CSS。不得为新增组件再开发无框架DOM副本，也不得把一套原生UI工厂改名为runtime工具继续扩张。共享服务方法直接复用，不另包React版服务owner。

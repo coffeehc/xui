@@ -22,6 +22,7 @@ import {useSidebarReveal} from './sidebar-reveal.js';
 import {ShellNavigationContext} from './shell-context.js';
 import {ControlSizeProvider,spaceValue,type Space,type ControlSize,type ThemeStyle} from './foundation.js';
 export {FormLayout} from './forms.js';
+export {ContentWorkspace, type ContentWorkspaceProps} from './content-workspace.js';
 export {ControlSizeProvider,ThemeScope,compileComponentTheme} from './foundation.js';
 export type {ControlSize,Space,ThemeStyle,ComponentThemeRule,ThemeComponent} from './foundation.js';
 

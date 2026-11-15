@@ -41,3 +41,21 @@ test('record display exposes semantic pairs and preserves zero without empty slo
  assert.doesNotMatch(item,/data-xui-part="(?:leading|description)"|tabindex|role="button"/i);
  assert.throws(()=>compileComponentTheme('records',[{component:'metadataList',part:'entry',size:'sm',style:{}}]),/size/);
 });
+
+test('rich content preserves literal code, native targets and optional inspectors', async () => {
+ const {ContentWorkspace} = await import('@coffeehc/xui-react/layout');
+ const {CodeBlock,Typography} = await import('@coffeehc/xui-react/display');
+ const h = React.createElement;
+ const render = renderToStaticMarkup;
+ const wrapped = render(h(CodeBlock,{value:'<img>\n\t&',id:'pre',codeProps:{id:'source'}}));
+ assert.match(wrapped, /^<pre id="pre".*data-wrap="true"><code id="source"[^>]*>&lt;img&gt;\n\t&amp;<\/code><\/pre>$/);
+ assert.doesNotMatch(wrapped,/tabindex/i);
+ assert.match(render(h(CodeBlock,{value:'',wrap:false})), /tabindex="0".*data-wrap="false"/i);
+ assert.match(render(h(Typography.Code,{value:'ok',block:true,id:'legacy'})), /^<pre[^>]*><code id="legacy"/);
+ assert.doesNotMatch(render(h(ContentWorkspace,{inspector:h(React.Fragment,null,false)},'Main')), /data-xui-part="inspector"/);
+ assert.match(render(h(ContentWorkspace,{inspector:0},'Main')), /data-xui-part="main">Main<\/div><div[^>]*data-xui-part="inspector">0</);
+ for (const [component, part] of [['contentWorkspace','inspector'], ['codeBlock','code']]) {
+   assert.match(compileComponentTheme('reader',[{component,part,style:{color:'inherit'}}]), new RegExp('data-xui-part="'+part+'"'));
+   assert.throws(()=>compileComponentTheme('reader',[{component,part,size:'sm',style:{}}]), /size/);
+ }
+});

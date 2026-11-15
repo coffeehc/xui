@@ -1,3 +1,4 @@
+import {CodeBlock} from './code-block.js';
 import {MetadataList} from './record-display.js';
 import {createBusinessLogViewController,type BusinessLogViewController,businessLogFilterDraft} from '@coffeehc/xui-runtime/component-views';
 import {resolveBusinessLogLabels,type BusinessLogOptions,type BusinessLogListPresentation,type BusinessLogLabels,type BusinessLogListColumn,type BusinessLogListColumnId,type BusinessLogCellContext} from '@coffeehc/xui-runtime/business-log';
@@ -36,8 +37,8 @@ interface BusinessLogExplorerSlots {className?:string;headerActions?:React.React
  /** Live whole-page labels in every ownership mode. No controller mutation, reset or request. */
  labels?:Partial<BusinessLogLabels>;
 }
-const jsonStyle={whiteSpace:'pre-wrap',overflowWrap:'anywhere'} as const;
-function Payload({detail,renderers}:{detail:Readonly<BusinessLogDetail>;renderers:readonly BusinessLogRenderer<React.ReactNode>[]}){const renderer=findBusinessLogRenderer(renderers,detail);return renderer?renderer.render(detail):<pre className="xui-code" style={jsonStyle}>{JSON.stringify(detail.payload,null,2)}</pre>;}
+
+function Payload({detail,renderers}:{detail:Readonly<BusinessLogDetail>;renderers:readonly BusinessLogRenderer<React.ReactNode>[]}){const renderer=findBusinessLogRenderer(renderers,detail);return renderer?renderer.render(detail):<CodeBlock value={JSON.stringify(detail.payload,null,2)}/>;}
 export type BusinessLogExplorerProps=BusinessLogExplorerSlots&({viewController:BusinessLogViewController;controller?:never;options?:never;pagination?:never}|{viewController?:undefined;controller:BusinessLogController;options?:never}|{viewController?:undefined;controller?:undefined;options:BusinessLogOptions});
 function defaultColumns(labels:Readonly<BusinessLogLabels>):readonly BusinessLogExplorerColumn[]{return [
  {id:'summary',header:labels.summary},
@@ -94,7 +95,7 @@ export function BusinessLogExplorer({viewController:injected,controller:borrowed
           {getBusinessLogFactEntries(detail.event,labels).map(({id,label,value})=>
             <MetadataList.Entry key={id} label={label}>{id==='actor'||id==='result'?value:<code className="xui-code">{value}</code>}</MetadataList.Entry>)}
           <MetadataList.Entry label={labels.object}>{object?(href?<a href={href}>{object.kind}: {object.id}</a>:<span>{object.kind}: {object.id}</span>):labels.unknown}</MetadataList.Entry>
-        </MetadataList>{detail.state==='available'?<><h3 className="xui-detail-heading">{labels.payload}</h3><RenderBoundary resetKey={detail} fallback={()=><><Alert tone="error">{labels.rendererError}</Alert><pre className="xui-code" style={jsonStyle}>{JSON.stringify(detail.payload,null,2)}</pre></>}><Payload detail={detail} renderers={renderers}/></RenderBoundary></>:<Alert tone="warning">{detail.state==='expired'?labels.expired:labels.unavailable}</Alert>}</>}
+        </MetadataList>{detail.state==='available'?<><h3 className="xui-detail-heading">{labels.payload}</h3><RenderBoundary resetKey={detail} fallback={()=><><Alert tone="error">{labels.rendererError}</Alert><CodeBlock value={JSON.stringify(detail.payload,null,2)}/></>}><Payload detail={detail} renderers={renderers}/></RenderBoundary></>:<Alert tone="warning">{detail.state==='expired'?labels.expired:labels.unavailable}</Alert>}</>}
     </Stack></Dialog.Body><Dialog.Footer><Button variant="outline" onClick={()=>controller.closeDetail()}>{labels.close}</Button></Dialog.Footer></Dialog.Content></PeerDialog.Root>
   </section>;
 }

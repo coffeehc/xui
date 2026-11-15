@@ -122,3 +122,17 @@ import { BusinessLogExplorer } from '@coffeehc/xui-react/business-log';
 在 `list` 中配置展示列、顺序和格式化。沿用现有 Controller 的筛选、详情与分页，让展示格式独立于原始记录。
 
 [业务日志列用法](COMPONENTS.md#业务日志列定义与查询-slot4234) · [业务日志示例](../examples/business-log-react/app.tsx) · [BIZ-LIST-001、BIZ-LIST-002](ADOPTION_CHECKLIST.md#业务日志列表展示逐项检查)
+
+## 在富内容工作区对照正文和元数据
+
+关键词：富内容工作区、对照正文、阅读堆栈、代码块、正文和堆栈、双栏阅读、content workspace、code block
+
+```tsx
+import { ContentWorkspace } from '@coffeehc/xui-react/layout';
+import { CodeBlock, MetadataList } from '@coffeehc/xui-react/display';
+import { Tabs } from '@coffeehc/xui-react/tabs';
+```
+
+将正文放在主区，相关元数据放入 inspector。Tabs 在同一份已读取的记录上切换正文与堆栈。需要保留列对齐时用 CodeBlock 的 wrap={false}。结构化日志可直接设置 detailLayout="workspace"。
+
+[配置和用法](FOUNDATIONS_V5.md#富内容工作区) · [日志行详情示例](../examples/log-react/app.tsx) · [阅读与回焦用例](../tests/browser/content-workspace.spec.mjs) · [BROWSER-012](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
