@@ -25,6 +25,50 @@ test('a combined task finds both recipes and keeps live filtering separate', () 
   assert.equal(find(['机票预订']).status, 1);
 });
 
+test('task descriptions distinguish the submit gesture, live filtering and opening the chosen row', () => {
+  const manual = '手动查询列表';
+  const detail = '打开表格行详情并返回原行';
+  const live = '输入时即时筛选列表';
+  const cases = [
+    ['手动查询列表和行详情', [manual, detail]],
+    ['点查询后显示列表，点开一条记录看明细，关掉以后继续操作刚才那一行', [manual, detail]],
+    ['先填几个条件，按回车才加载结果；点开其中一条看明细，关闭后焦点回到刚才的按钮', [manual, detail]],
+    ['输入关键字时马上过滤当前列表', [live]],
+    ['不要即时筛选，按回车才加载结果', [manual]],
+    ['边输入边过滤', [live]],
+    ['输入时修改草稿，等按下回车键再读取列表', [manual]],
+    ['输入时按回车才过滤列表', [manual]],
+    ['按回车打开详情', [detail]],
+    ['按回车打开行详情，随后加载附件', [detail]],
+    ['列表用 DataTable，但无需打开行详情', [manual]],
+    ['不要手动查询，改用 SearchToolbar', [live]],
+    ['不要即时筛选', []],
+    ['增强合约列表的查询条件的维度', [manual, live]],
+    ['增加筛选条件，按回车才加载结果', [manual]],
+    ['增加筛选条件，但不要即时筛选', [manual]],
+    ['调整过滤条件，并打开行详情', [manual, live, detail]],
+    ['不要添加筛选条件', []],
+    ['在成员目录里按部门筛选', [manual, live]],
+    ['我需要能搜索客户名称', [manual, live]],
+    ['筛选草稿只有提交才生效，同条件再次提交触发局部刷新', [manual]],
+    ['按 Enter 才加载结果', [manual]],
+  ];
+  for (const [query, expected] of cases) {
+    const result = find([query]);
+    assert.equal(result.status, expected.length ? 0 : 1, query);
+    const titles = [...result.stdout.matchAll(/^## (.+)$/gm)].map(match => match[1]);
+    assert.deepEqual(titles.sort(), [...expected].sort(), query);
+  }
+  assert.match(find(['增加筛选项']).stdout, /^先看现有列表何时更新结果/);
+  assert.doesNotMatch(find(['增加筛选条件，但不要即时筛选']).stdout, /SearchToolbar/);
+  for (const [query, title] of [['希望在报表里读到订单明细', detail], ['在首页展示用户收藏的卡片', '用卡片展示和刷新记录集合']]) {
+    const result = find([query]);
+    assert.match(result.stdout, /^以下任务与描述的主题相关/);
+    assert.deepEqual([...result.stdout.matchAll(/^## (.+)$/gm)].map(match => match[1]), [title]);
+  }
+  assert.equal(find(['不用订单明细']).status, 1);
+});
+
 test('lookup reads the supplied source archive and reports when its index is absent', () => {
   const root = fileURLToPath(new URL('../', import.meta.url));
   const archive = path => execFileSync('tar', ['-cf', '-', path], { cwd: root });

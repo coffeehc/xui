@@ -1,12 +1,19 @@
 # 按任务查组件和用法
 
-从要完成的操作或已知组件名查找。每项给出公开导入、接线要点，以及同一版本的用法、示例和验收项。组合任务可以命中多项。
+从要完成的操作或已知组件名查找。可以描述触发动作和预期结果，例如“按回车才加载结果”，也可以明确排除某种交互，例如“不要即时筛选”。组合任务可以命中多项。每项给出公开导入、接线要点，以及同一版本的用法、示例和验收项。
 
 在 xui 仓库根运行 `node .agents/skills/adopt-xui/scripts/find-task.mjs "手动查询列表和行详情"`。省略查询词可列出任务。消费固定版本时，传入 `--archive <归档目录>/source/xui-source.tar` 读取该提交的索引，结果中的链接相对于该版本的 `docs/TASKS.md`。
 
+| 通用说法 | 候选任务 | 选型依据 |
+| --- | --- | --- |
+| 查询、搜索、筛选、过滤 | [手动查询列表](#手动查询列表)、[输入时即时筛选列表](#输入时即时筛选列表) | 先看现有列表何时更新结果。点击查询或按回车才更新时用 QueryForm，字段一改就更新时用 SearchToolbar。新增条件沿用现有交互。 |
+
 ## 手动查询列表
 
-关键词：手动查询、手动提交、点击查询、点查询、提交查询、提交筛选、手动筛选、查询按钮、查询列表、草稿条件、manual query
+关键词：手动查询、手动搜索、手动提交、点击查询、点查询、提交查询、提交筛选、手动筛选、查询按钮、查询列表、草稿条件、manual query
+
+触发动作：回车、Enter、点击按钮、点按钮、按按钮、点击搜索、点搜索、提交
+预期结果：加载结果、加载列表、才加载、再加载、读取列表、读取结果、查询、搜索、过滤、筛选、刷新列表、显示结果、条件生效、才生效、再查、才查
 
 ```tsx
 import { QueryForm, QueryField } from '@coffeehc/xui-react/search-toolbar';
@@ -20,6 +27,11 @@ import { DataTable } from '@coffeehc/xui-react/data-table';
 ## 打开表格行详情并返回原行
 
 关键词：行详情、查看详情、看详情、查看明细、打开详情、记录详情、结果详情、详情抽屉、回到原行、返回原行、回焦、焦点返回、row detail、row details
+
+相关主题：详情、明细、抽屉
+
+触发动作：点开、打开一行、点击行、点击记录、双击、选中、打开记录
+预期结果：明细、详情、详细信息
 
 ```tsx
 import { DataTable } from '@coffeehc/xui-react/data-table';
@@ -35,6 +47,9 @@ import { Sheet } from '@coffeehc/xui-react/sheet';
 
 关键词：即时筛选、实时筛选、边输边筛、边输入边筛选、搜索工具栏、即时搜索、live filter
 
+触发动作：输入时、键入时、打字时、输入关键字时、输入关键词时、边输、边打字、每输入一个字、随输入
+预期结果：过滤、筛选、搜索、更新列表
+
 ```tsx
 import { SearchToolbar } from '@coffeehc/xui-react/search-toolbar';
 ```
@@ -47,6 +62,8 @@ import { SearchToolbar } from '@coffeehc/xui-react/search-toolbar';
 
 关键词：卡片列表、卡片集合、卡片网格、卡片刷新、card grid
 
+相关主题：卡片、网格
+
 ```tsx
 import { CardGroup } from '@coffeehc/xui-react/card-group';
 ```
@@ -58,6 +75,8 @@ import { CardGroup } from '@coffeehc/xui-react/card-group';
 ## 配置业务日志列表的展示列
 
 关键词：业务日志、审计事件列表、日志列、日志格式化、business log
+
+相关主题：审计事件、日志展示
 
 ```tsx
 import { BusinessLogExplorer } from '@coffeehc/xui-react/business-log';
