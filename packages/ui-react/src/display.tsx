@@ -1,16 +1,15 @@
 import type {IconShape} from './icon-shape.js';
-import {CodeBlock} from './code-block.js';
-export {CodeBlock, type CodeBlockProps} from './code-block.js';
+import {CodeSurface} from './code-surface.js';
+export {CodeBlock, type CodeBlockProps, type CodeToken, type CodeTokenKind} from './code-block.js';
 export { Item, MetadataList, type ItemProps, type MetadataListProps, type MetadataEntryProps } from './record-display.js';
 export type {IconShape} from './icon-shape.js';
 import {bindOverflowTextPresentation} from './overflow-text.js';
 import {OverflowTextInteraction} from './overflow-text-context.js';
 import {linkifyText} from '@coffeehc/xui-runtime/text-links';
 import * as React from 'react';
-import {createCopyController,copyableLabels,validateImageOptions,type HeadingLevel,type HeadingRole,type TextTone,type CopyStatus,type CopyableLabels,type ClipboardWriter,type ImageOptions,type ImageStatus} from '@coffeehc/xui-runtime/display';
+import {validateImageOptions,type HeadingLevel,type HeadingRole,type TextTone,type ImageOptions,type ImageStatus} from '@coffeehc/xui-runtime/display';
 import {Button} from './button.js';
 import {cx,hasContent} from './shared.js';
-import {useOwnedController,type ControllerProps,assertControllerProps} from './controller.js';
 import {Surface,Badge} from './feedback.js';
 import type {CardHeadingLevel,CardBadge} from '@coffeehc/xui-runtime/display';
 export type {CardHeadingLevel,CardBadge} from '@coffeehc/xui-runtime/display';
@@ -26,7 +25,7 @@ export type TypographyCodeProps = Omit<React.ComponentProps<'code'>,'children'|'
 function Heading({level,visualRole='section',className,...props}:TypographyHeadingProps){if(!Number.isInteger(level)||level<1||level>6)throw new TypeError('Heading level must be 1–6');const Tag=`h${level}` as 'h2';return <Tag {...props} className={cx('xui-heading',className)} data-visual-role={visualRole}/>;}
 function Text({as:Tag='span',tone='default',color,style,className,...props}:TypographyTextProps){return React.createElement(Tag,{...props,className:cx('xui-text',className),'data-tone':tone,style:color===undefined?style:{...style,color}});}
 function Link({className,...props}:TypographyLinkProps){return <a {...props} className={cx('xui-link',className)}/>;}
-function Code({value,block=false,className,...props}:TypographyCodeProps){return block?<CodeBlock value={value} codeProps={{...props,className}}/>:<code {...props} className={cx('xui-code',className)}>{value}</code>;}
+function Code({value,block=false,className,...props}:TypographyCodeProps){return block?<CodeSurface codeProps={{...props,className}}>{value}</CodeSurface>:<code {...props} className={cx('xui-code',className)}>{value}</code>;}
 export type LinkedTextProps=Omit<React.ComponentProps<'span'>,'children'|'dangerouslySetInnerHTML'>&{
  value?:string|number|null;children?:React.ReactNode;
  /** Native link props; href and content always come from the safe text parser. */
@@ -68,19 +67,7 @@ export function Separator({orientation='horizontal',decorative=false,className,.
 export type TagProps=Omit<React.ComponentProps<'span'>,'children'> & {label:string;disabled?:boolean} & ({onRemove?:never;removeLabel?:never;onRemoveFocus?:never}|{onRemove:()=>void;removeLabel:string;onRemoveFocus?:(trigger:HTMLButtonElement)=>void});
 /** Removal is an intent. The host owns collection state and chooses the next focus target. */
 export function Tag({label,disabled=false,onRemove,removeLabel,onRemoveFocus,className,...props}:TagProps){if(onRemove&&(!removeLabel||!removeLabel.trim()))throw new TypeError('Removable Tag requires removeLabel');return <span {...props} className={cx('xui-badge xui-tag',className)}><span className="xui-tag-label">{label}</span>{onRemove&&<Button variant="ghost" size="xs" disabled={disabled} aria-label={removeLabel} onClick={event=>{const trigger=event.currentTarget as HTMLButtonElement;onRemove();onRemoveFocus?.(trigger);}}>×</Button>}</span>;}
-type CopyController=ReturnType<typeof createCopyController>;
-type CopyableModelOptions=Parameters<typeof createCopyController>[0];
-export type CopyableProps=Omit<React.ComponentProps<'span'>,'children'> & {labels?:Partial<CopyableLabels>} & ControllerProps<CopyController,CopyableModelOptions>;
-export function Copyable(props:CopyableProps){
-  const {labels:overrides,className}=props,injected='controller'in props?props.controller:undefined,options=props as CopyableModelOptions;
-  assertControllerProps(injected,props,['value','disabled','writeText','onStatusChange']);
-  const latest=React.useRef(options.onStatusChange);latest.current=options.onStatusChange;
-  const owner=useOwnedController(injected,()=>createCopyController({...options,onStatusChange:status=>latest.current?.(status)}));
-  const state=React.useSyncExternalStore(owner.subscribe,owner.getState,owner.getState),labels={...copyableLabels,...overrides};
-  React.useLayoutEffect(()=>{if(!injected)owner.update({...options,onStatusChange:status=>latest.current?.(status)});},[owner,injected,options.value,options.disabled,options.writeText,options.onStatusChange]);
-  const {labels:_labels,className:_className,value:_value,disabled:_disabled,writeText:_writeText,onStatusChange:_onStatusChange,controller:_controller,...spanProps}=props as CopyableProps&{value?:string;disabled?:boolean;writeText?:ClipboardWriter;onStatusChange?:(status:CopyStatus)=>void;controller?:CopyController};
-  return <span {...spanProps} className={cx('xui-copyable',className)} data-status={state.status}><code className="xui-code">{state.value}</code><Button variant="ghost" size="xs" disabled={state.disabled||state.status==='copying'} onClick={()=>{void owner.copy();}}>{labels.copy}</Button><span className="xui-copyable-status" role="status" aria-live="polite">{state.status==='idle'?'':labels[state.status]}</span></span>;
-}
+export {Copyable,type CopyableProps} from './copy-control.js';
 export type ImageProps=ImageOptions & Omit<React.ComponentProps<'span'>,'children'|'onLoad'|'onError'>;
 function ImageResource({src,alt,retryKey,fallback='图片无法加载',loadingLabel='图片加载中',onStatusChange}:{src:string;alt:string;retryKey?:string|number;fallback?:string;loadingLabel?:string;onStatusChange?:(status:ImageStatus)=>void}){
   const [status,setStatus]=React.useState<ImageStatus>(src?'loading':'error'),active=React.useRef(true),image=React.useRef<HTMLImageElement>(null),settled=React.useRef<ImageStatus|null>(null);

@@ -231,3 +231,9 @@
   .xui-card-group-body:has(>.xui-card-group-placeholder[data-loading='true']) {display:grid;}
   .xui-card-group-placeholder[data-loading='true'] {display:grid;}
 }
+
+@layer xui-components {
+  .xui-chat-message {display:grid;gap:var(--space-text-gap);min-inline-size:0;}
+  .xui-chat-composer {display:flex;align-items:end;gap:var(--space-control-gap);min-inline-size:0;flex:none;}
+  .xui-chat-composer>.xui-input-group {flex:1;min-inline-size:0;}
+}

@@ -195,15 +195,26 @@ import { VirtualTable, TableSelectionToolbar } from '@coffeehc/xui-react/data-ta
 
 给已加载记录分配稳定键，按可视区渲染。批量操作按选中 ID 执行。[用法](FOUNDATIONS_V5.md#大集合与批量选择) · [采样表示例](../examples/data-table-react/virtual-records.tsx) · [SLOT-007](ADOPTION_CHECKLIST.md#每个页面和组件的-slot-矩阵)
 
-## 在会话回合里展示工具调用摘要
+## 高亮并复制代码
 
-关键词：工具调用摘要、折叠工具调用、会话工具状态、调用结果未知、tool calls
+关键词：语法高亮、代码高亮、标记代码行、复制代码、复制源码、syntax highlighting
 
 ```tsx
-import { Disclosure } from '@coffeehc/xui-react/navigation';
-import { Item } from '@coffeehc/xui-react/display';
+import { CodeBlock } from '@coffeehc/xui-react/display';
+
+<CodeBlock value={source} language="json" highlightLines={[2]} copy />
 ```
 
-按回合取宿主提供的调用记录，单条用 Item 展示，多条用 Disclosure 折叠。摘要列出各状态的数量，缺失的结果显示为未知。当前回合内展开明细，输入草稿仍保留在工作区。
+行号从 1 开始。复制按钮写入完整原文，保留缩进和末尾换行。其他语言可以传入 tokenizeLine。[代码用法](FOUNDATIONS_V5.md#公共会话组件与代码) · [会话示例](../examples/workspace-react/app.tsx) · [BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
 
-[工作区用法](FOUNDATIONS_V5.md#富内容工作区) · [会话示例](../examples/workspace-react/app.tsx) · [SHELL-017](ADOPTION_CHECKLIST.md#页面框架与具名-slot)
+## 在会话回合里展示工具调用摘要
+
+关键词：工具调用摘要、折叠工具调用、会话工具状态、调用结果未知、会话输入、发送消息草稿、tool calls
+
+```tsx
+import { ChatMessage, ChatToolCalls, ChatComposer } from '@coffeehc/xui-react/chat';
+```
+
+按回合取宿主提供的调用记录，交给 ChatToolCalls 按条数直接展示或折叠。摘要列出各状态的数量，缺失的结果显示为未知。当前回合内展开明细，输入草稿仍保留在工作区。
+
+[工作区用法](FOUNDATIONS_V5.md#公共会话组件与代码) · [会话示例](../examples/workspace-react/app.tsx) · [SHELL-017](ADOPTION_CHECKLIST.md#页面框架与具名-slot)

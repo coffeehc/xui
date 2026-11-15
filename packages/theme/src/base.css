@@ -123,3 +123,13 @@
  .xui-card-meta,.xui-copyable-status {font-size:var(--font-size-body-xs);line-height:var(--line-height-body-xs);}
  .xui-card-body:empty,.xui-card-actions:empty,.xui-card-meta:empty {display:none;}
 }
+
+@layer xui-components {
+  .xui-code-frame {display:grid;gap:var(--space-text-gap);min-inline-size:0;}
+  .xui-code-frame>.xui-copyable {justify-self:end;}
+  .xui-code [data-highlighted] {background:var(--interaction-selected);box-decoration-break:clone;}
+  .xui-code [data-token='key'],.xui-code [data-token='keyword'] {color:var(--action-primary);}
+  .xui-code [data-token='string'] {color:var(--status-success-foreground);}
+  .xui-code [data-token='number'] {color:var(--status-warning-foreground);}
+  .xui-code [data-token='comment'] {color:var(--muted-foreground);}
+}

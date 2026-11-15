@@ -11,6 +11,7 @@ export * from './table.js';
 export * from './select.js';
 export * from './combobox.js';
 export * from './tokenizer.js';
+export * from './chat.js';
 export * from './menu.js';
 export * from './popover.js';
 export * from './tooltip.js';

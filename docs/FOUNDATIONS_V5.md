@@ -76,7 +76,12 @@ const css = compileComponentTheme('research', [
 | metadataList | root、entry、label、value |
 | tokenizer | root、input、token、remove、popup、option |
 | contentWorkspace | root、panes、main、inspector |
-| codeBlock | root、code |
+| codeBlock | root、code、line、token、actions |
+| filterBuilder | root、condition、actions |
+| tableSelection | root、summary、actions |
+| chatMessage | root、header、body、actions |
+| chatToolCalls | root、call |
+| chatComposer | root、input、send |
 | dataTable | root、headerCell、row、cell |
 | tableActions | root、inlineAction、overflowTrigger |
 | menu | trigger、popup、item、separator、heading、icon |
@@ -218,6 +223,12 @@ Tokenizer 的 presentation 可选 popup、bottom 或 responsive。responsive 在
 从 `@coffeehc/xui-react/data-table` 导入 VirtualTable 和 TableSelectionToolbar。VirtualTable 对已加载 rows 同时按行和列开窗，列提供像素 width、表头和 cell，rows 提供稳定 rowKey。height 限定视口，rowHeight 是含内边距的固定行高，overscan 是两端多保留的行列数。需要自适应长文本、分页、固定列或拖动列宽的列表使用 DataTable。完整 style.css 包含虚拟表格样式；按需加载时在 table.css 或 critical.css 后引入 `@coffeehc/xui-theme/virtual-table.css`。VirtualTable 保留正在聚焦的行和列，辅助技术能读取全表数量和实际行列索引。
 
 TableSelectionToolbar 接受 count、summary 与调用方授权的操作节点。count 来自宿主的选中 ID 集合，滚动后仍包含屏外已选记录；零项时工具栏收起。宿主负责应用操作、清理选择和回焦。该工具栏也可用于分页表格。[采样记录示例](../examples/data-table-react/virtual-records.tsx)入口为 `/data-table-react/?virtual`。
+
+## 公共会话组件与代码
+
+从 `@coffeehc/xui-react/chat` 导入 ChatMessage、ChatToolCalls 和 ChatComposer。消息可带作者、元数据和动作。工具调用按稳定 ID 显示，缺失状态计入 unknown；单条直接展示，多条可折叠，statusLabels 和 summary 可本地化。ChatComposer 的 value 和 onValueChange 连接宿主草稿，onSend 接收原文。默认由按钮发送，submitOnEnter 开启后 Shift+Enter 换行，输入法组字期间回车交给输入法。
+
+CodeBlock 支持一基行号 highlightLines、JSON 词法着色和可选复制。其他语言可通过 tokenizeLine 返回每行原文中的 UTF-16 区间及 kind，组件负责安全渲染和原文复制。copy 可传翻译文案和剪贴板 writer，失败或成功都由实际写入结果决定。[会话与代码示例](../examples/workspace-react/app.tsx)使用 `?tools&code`。
 
 ## 设计参考
 

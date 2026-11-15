@@ -2,8 +2,8 @@ import * as React from 'react';
 import {createRoot} from 'react-dom/client';
 import {MenuLayout,NavigationMenu} from '@coffeehc/xui-react/menu-layout';
 import {AppShell,ContentWorkspace,PageHeader,Stack,type ShellScrollMode,type ShellContentInset} from '@coffeehc/xui-react/layout';
-import {Disclosure} from '@coffeehc/xui-react/navigation';
-import {Item} from '@coffeehc/xui-react/display';
+import {ChatComposer,ChatMessage,ChatToolCalls,type ChatToolCall} from '@coffeehc/xui-react/chat';
+import {CodeBlock} from '@coffeehc/xui-react/display';
 import {Button} from '@coffeehc/xui-react/button';
 import {Input,InputGroup} from '@coffeehc/xui-react/forms';
 import {ScrollArea,type ScrollAreaFocusMode} from '@coffeehc/xui-react/scroll-area';
@@ -13,32 +13,20 @@ import '@coffeehc/xui-runtime/init.js';
 import '@coffeehc/xui-theme/style.css';
 const query=new URLSearchParams(location.search);
 const items=[{id:'conversation',label:'Conversation',href:'#conversation',icon:'chat' as const},{id:'settings',label:'Settings',href:'#settings',icon:'settings' as const},...(query.has('long-menu')?Array.from({length:40},(_,i)=>({id:`extra-${i}`,label:`Extra navigation ${i+1}`,href:`#extra-${i}`,icon:'settings' as const})):[])];
-type ToolCall = {id: string; name: string; status?: 'Running' | 'Completed' | 'Failed' | 'Awaiting approval'};
-const turns: {message: string; calls: ToolCall[]}[] = [
-  {message: 'Read the latest notes', calls: [{id: 'notes', name: 'Read notes', status: 'Completed'}]},
+const statusLabels={running:'Running',completed:'Completed',failed:'Failed',pending:'Awaiting approval',unknown:'Result unknown'};
+const turns: {message: string; calls: ChatToolCall[]}[] = [
+  {message: 'Read the latest notes', calls: [{id: 'notes', name: 'Read notes', status: 'completed'}]},
   {message: 'Prepare the weekly report', calls: [
-    {id: 'load', name: 'Read weekly entries', status: 'Completed'},
-    {id: 'draft', name: 'Generate draft', status: 'Running'},
+    {id: 'load', name: 'Read weekly entries', status: 'completed'},
+    {id: 'draft', name: 'Generate draft', status: 'running'},
     {id: 'sync', name: 'Check sync result'},
   ]},
 ];
 
-function TurnTools({calls}: {calls: ToolCall[]}) {
-  if (!calls.length) return null;
-  const items = calls.map(call => <Item key={call.id} title={call.name} metadata={call.status ?? 'Result unknown'}/>);
-  if (calls.length === 1) return items[0];
-  const counts = new Map<string, number>();
-  for (const call of calls) {
-    const status = call.status ?? 'Result unknown';
-    counts.set(status, (counts.get(status) ?? 0) + 1);
-  }
-  const summary = [...counts].map(([status, count]) => `${count} ${status.toLowerCase()}`).join(', ');
-  return <Disclosure title={`${calls.length} tool calls · ${summary}`}><Stack gap="text">{items}</Stack></Disclosure>;
-}
-
 declare global {interface Window {workspaceDemo:any}}
 const root=createRoot(document.getElementById('root')!);
 function App(){
+  const [draft,setDraft]=React.useState('Keep my draft');
   const [slots,setSlots]=React.useState(!query.has('plain')),[leading,setLeading]=React.useState(query.has('platform')),[count,setCount]=React.useState(query.has('short')?2:100),[mode,setMode]=React.useState<ShellScrollMode>('workspace'),[active,setActive]=React.useState('conversation'),[sent,setSent]=React.useState(0);
   const [surfacePadding,setSurfacePadding]=React.useState<'default'|'none'>('none');
   const [contentInset,setContentInset]=React.useState<ShellContentInset>(query.has('edge')?'edge':'standard'),[focusMode,setFocusMode]=React.useState<ScrollAreaFocusMode>(query.has('inset')?'inset':'gutter');
@@ -48,9 +36,16 @@ function App(){
   const conversation=(
     <section aria-label="Conversation" style={{display:'flex',flexDirection:'column',blockSize:'100%',minBlockSize:0,minInlineSize:0}}>
       <ScrollArea.Root style={{flex:'1 1 0',minBlockSize:0}}><ScrollArea.Viewport aria-label="Message history" data-testid="history" focusMode={focusMode}><ScrollArea.Content>{query.has('focus')&&<InputGroup.Root><InputGroup.Input aria-label="First history field" defaultValue="History draft"/></InputGroup.Root>}{query.has('tools') ? turns.map(turn =>
-        <section key={turn.message} aria-label={turn.message}><p>{turn.message}</p><TurnTools calls={turn.calls}/></section>
+        <ChatMessage key={turn.message} aria-label={turn.message}><p>{turn.message}</p>
+          <ChatToolCalls calls={turn.calls} statusLabels={statusLabels} summary={(count,counts)=>
+            count+' tool calls · '+(['completed','running','failed','pending','unknown'] as const).filter(status=>counts[status])
+              .map(status=>counts[status]+' '+statusLabels[status].toLowerCase()).join(', ')}/>
+          {query.has('code') && turn.calls.length===1 && <CodeBlock aria-label="Tool result" language="json" highlightLines={[2]} copy
+            value={'{\n  "result": "<ready>",\n  "count": 1\n}'}/>}
+        </ChatMessage>
       ) : Array.from({length:count},(_,i)=><p key={i}>Message {i+1}: Synthetic conversation content.</p>)}{query.has('focus')&&<Button>Last history action</Button>}</ScrollArea.Content></ScrollArea.Viewport></ScrollArea.Root>
-      <form aria-label="Composer" style={{display:'flex',flex:'none',gap:'var(--space-control-gap)',minInlineSize:0}} onSubmit={event=>{event.preventDefault();setSent(n=>n+1);}}><InputGroup.Root style={{flex:'1 1 0',minInlineSize:0}}><InputGroup.Input aria-label="Message draft" defaultValue="Keep my draft"/></InputGroup.Root><Button type="submit">Send message</Button></form>
+      {query.has('tools')?<ChatComposer label="Composer" inputLabel="Message draft" sendLabel="Send message" value={draft}
+        onValueChange={setDraft} submitOnEnter onSend={()=>setSent(n=>n+1)}/>:<form aria-label="Composer" style={{display:'flex',flex:'none',gap:'var(--space-control-gap)',minInlineSize:0}} onSubmit={event=>{event.preventDefault();setSent(n=>n+1);}}><InputGroup.Root style={{flex:'1 1 0',minInlineSize:0}}><InputGroup.Input aria-label="Message draft" defaultValue="Keep my draft"/></InputGroup.Root><Button type="submit">Send message</Button></form>}
     </section>
   );
   const inspector=(

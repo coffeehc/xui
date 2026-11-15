@@ -127,6 +127,7 @@
 | `@coffeehc/xui-react/table` <!-- public-entry: @coffeehc/xui-react/table --> | [源码](../packages/ui-react/src/table.tsx) | [合同](ADOPTION.md#组件层次与扩展原则) | [示例](../examples/foundation-react/app.tsx) |
 | `@coffeehc/xui-react/data-table` <!-- public-entry: @coffeehc/xui-react/data-table --> | [源码](../packages/ui-react/src/data-table.tsx) | [完整组合](COMPONENTS.md#数据表格) | [示例](../examples/data-table-react/app.tsx) |
 | `@coffeehc/xui-react/select` <!-- public-entry: @coffeehc/xui-react/select --> | [源码](../packages/ui-react/src/select.tsx) | [合同](ADOPTION.md#组件层次与扩展原则) | [示例](../examples/foundation-react/app.tsx) |
+| `@coffeehc/xui-react/chat` <!-- public-entry: @coffeehc/xui-react/chat --> | [源码](../packages/ui-react/src/chat.tsx) | [公共会话组件](FOUNDATIONS_V5.md#公共会话组件与代码) | [会话工作区](../examples/workspace-react/app.tsx) |
 | `@coffeehc/xui-react/tokenizer` <!-- public-entry: @coffeehc/xui-react/tokenizer --> | [源码](../packages/ui-react/src/tokenizer.tsx) | [用法](FOUNDATIONS_V5.md#可搜索的多值筛选) | [结构化日志](../examples/log-react/app.tsx) |
 | `@coffeehc/xui-react/combobox` <!-- public-entry: @coffeehc/xui-react/combobox --> | [源码](../packages/ui-react/src/combobox.tsx) | [合同](ADOPTION.md#组件层次与扩展原则) | [示例](../examples/foundation-react/app.tsx) |
 | `@coffeehc/xui-react/grouped-combobox` <!-- public-entry: @coffeehc/xui-react/grouped-combobox --> | [源码](../packages/ui-react/src/grouped-combobox.tsx) | [合同](COMPONENTS.md#groupedcombobox-与-disclosure) | [示例](../examples/grouped-search-react/app.tsx) |

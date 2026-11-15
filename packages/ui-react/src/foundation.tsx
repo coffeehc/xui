@@ -46,8 +46,8 @@ export function spaceValue(space: Space): string {
 }
 const overlayParts = ['popup', 'backdrop', 'header', 'title', 'description', 'body', 'footer', 'closeButton'] as const;
 const componentParts = {
-    filterBuilder: ['root','condition','actions'],
-    tableSelection: ['root','summary','actions'],
+    filterBuilder: ['root','condition','actions'], tableSelection: ['root','summary','actions'],
+    chatMessage: ['root','header','body','actions'], chatToolCalls: ['root','call'], chatComposer: ['root','input','send'],
     dataTable: ['root', 'row', 'headerCell', 'cell'],
     tableActions: ['root', 'inlineAction', 'overflowTrigger'],
     menu: ['trigger', 'popup', 'item', 'separator', 'heading', 'icon'],
@@ -56,7 +56,7 @@ const componentParts = {
     button: ['root'], toolbar: ['root', 'group'], field: ['root', 'label', 'control', 'help', 'status'],
     item: ['root', 'content', 'leading', 'body', 'title', 'description', 'metadata', 'actions'],
     metadataList: ['root', 'entry', 'label', 'value'],
-    contentWorkspace: ['root', 'panes', 'main', 'inspector'], codeBlock: ['root', 'code'],
+    contentWorkspace: ['root', 'panes', 'main', 'inspector'], codeBlock: ['root', 'code','line','token','actions'],
     tokenizer: ['root', 'input', 'token', 'remove', 'popup', 'option'],
     input: ['control'], inputGroup: ['root', 'addon', 'action'], select: ['control'], textarea: ['control'],
 } as const;
@@ -65,8 +65,8 @@ export type ThemeComponent = keyof typeof componentParts;
 type Part<C extends ThemeComponent> = (typeof componentParts)[C][number];
 // Compound parts can share a DOM node with Button or another public component.
 const compoundAttributes = {
-    filterBuilder:'data-xui-filter-part',
-    tableSelection:'data-xui-selection-part',
+    filterBuilder:'data-xui-filter-part', tableSelection:'data-xui-selection-part', chatMessage:'data-xui-message-part',
+    chatToolCalls:'data-xui-tool-calls-part', chatComposer:'data-xui-composer-part',
     dataTable: 'data-xui-table-part', tableActions: 'data-xui-actions-part', menu: 'data-xui-menu-part',
     dialog: 'data-xui-dialog-part', sheet: 'data-xui-sheet-part', tabs: 'data-xui-tabs-part',
 } as const;
