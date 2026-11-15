@@ -353,3 +353,84 @@ import { Blockquote, Citation, Indicator } from '@coffeehc/xui-react/reading';
 ```
 
 引文用 Blockquote 的 attribution 标注出处。Citation 接收站内、页面内或 HTTP(S) 来源。Indicator 在宿主已有选中语义的控件中显示 check、checkbox 或 radio 标记，checked 支持 true、false 或 mixed。[报表工作台](../examples/foundations-v5-react/report-workbench.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+
+## 逐级选择分类和穿梭分配人员
+
+关键词：级联选择、分类路径、省市区、分类联动、穿梭框、左右移动、双栏选择、批量分配、Cascader、Transfer
+
+```tsx
+import { Cascader, Transfer } from '@coffeehc/xui-react/advanced-fields';
+```
+
+Cascader 的 value 是稳定 ID 路径。选父级会清掉后续层级，只有合法且未禁用的叶子 ID 进入 name 字段，required 校验时焦点回到最后一层。Transfer 按稳定 ID 在两栏间移动，搜索不会更改宿主持有的已选集合。禁用项和未知已选 ID 保留，每个已选 ID 以同名字段单独提交。[内容审核示例](../examples/foundations-v5-react/content-review.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 输入验证码评分和颜色
+
+关键词：验证码、短信码、OTP、一次性密码、评分、星级、颜色选择、色板、OTPInput、Rating、ColorPicker
+
+```tsx
+import { OTPInput, Rating, ColorPicker } from '@coffeehc/xui-react/advanced-fields';
+```
+
+OTPInput 采用一个原生输入管理自动填充、粘贴和 FormData。length 为 1 至 12，required 时完整数字长度才可提交。Rating 的 value 为 0 到 max 的整数，0 表示未评分，方向键遵循原生单选行为。ColorPicker 的 value 与 swatches 使用六位十六进制颜色，主题仍由组件语义变量控制。[内容审核示例](../examples/foundations-v5-react/content-review.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 行内编辑和在正文提及人员
+
+关键词：行内编辑、保存草稿、取消修改、提及、@人员、输入建议、EditableText、MentionsInput
+
+```tsx
+import { EditableText, MentionsInput } from '@coffeehc/xui-react/advanced-fields';
+```
+
+EditableText 显式保存或按 Enter 才通知宿主，Escape 取消草稿，结束后回到入口。MentionsInput 按光标前的 @ 查询候选，用方向键和 Enter 选择，保留 textarea 的 IME 输入。候选 ID 用于渲染身份，插入正文为 @label，持久化的人员关联由宿主提取或另存。[内容审核示例](../examples/foundations-v5-react/content-review.tsx) · [BROWSER-002](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 滑动展开操作和移动分页导航
+
+关键词：左滑操作、滑动删除、滑动展开、移动导航、底部导航、横向分页、滚动吸附、SwipeActions、SnapPaging、MobileNav
+
+```tsx
+import { SwipeActions, SnapPaging, MobileNav } from '@coffeehc/xui-react/mobile-navigation';
+```
+
+SwipeActions 用滑动或具名按钮展开动作，点击动作才执行回调。SnapPaging 以 0 开始的 value 指定当前页，原生横向滚动、方向键和上下页按钮同步索引，非当前页的控件退出键盘路径。MobileNav 按宿主 value 给真实 href 链接标记 aria-current。[内容审核示例](../examples/foundations-v5-react/content-review.tsx) · [BROWSER-002](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 吸附工具区和控制长列表滚动
+
+关键词：吸附、固定工具栏、返回顶部、无限滚动、加载下一页、失败重试、虚拟列表、长列表、Affix、BackToTop、InfiniteScroll、VirtualList
+
+```tsx
+import { Affix, BackToTop, InfiniteScroll, VirtualList } from '@coffeehc/xui-react/collection-tools';
+```
+
+Affix 的 offset 与 BackToTop 的 threshold 单位为 CSS 像素，BackToTop 可指定 scrollRef。InfiniteScroll 调用宿主 loadMore，宿主追加 children 和更新 hasMore，组件串行化请求并保留显式加载或重试入口。VirtualList 使用固定 height、itemHeight 和稳定 itemKey，行内容需适配声明的高度，保留窗口外仍存在的焦点行。增量数据和请求上下文仍归宿主。[内容审核示例](../examples/foundations-v5-react/content-review.tsx) · [BROWSER-002](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 呈现时间线评论审核结果和附件
+
+关键词：时间线、评论、审核记录、结果页、完成状态、附件卡片、文件下载、上传进度、Timeline、Comment、Result、FileCard
+
+```tsx
+import { Timeline, Comment, Result, FileCard } from '@coffeehc/xui-react/content-display';
+```
+
+Timeline 按记录顺序显示事件，Comment 用作者、时间、正文和操作构成 article。Result 用于持久结果区域。FileCard 的 size 单位为字节，status 为 ready、uploading 或 error，progress 为 0 至 100。href 与移除回调由宿主提供，只有 ready 状态提供下载链接。[内容审核示例](../examples/foundations-v5-react/content-review.tsx) · [BROWSER-002](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 高亮匹配词和展开长文
+
+关键词：关键词高亮、搜索命中、高亮正文、展开全文、收起长文、分隔线、资料分组、Highlight、ExpandableText、Divider
+
+```tsx
+import { Highlight, ExpandableText, Divider } from '@coffeehc/xui-react/content-display';
+```
+
+Highlight 将 query 当作字面字符串，支持多个词。ExpandableText 以 Unicode 码点计数 limit，展开后保留完整正文和同一按钮。Divider 使用水平或垂直语义分隔线，可显示分组 label。[内容审核示例](../examples/foundations-v5-react/content-review.tsx) · [BROWSER-002](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 渲染 Markdown 正文和资料表格
+
+关键词：Markdown、CommonMark、GFM、富文本正文、任务列表、代码围栏、正文表格
+
+```tsx
+import { Markdown } from '@coffeehc/xui-react/markdown';
+```
+
+将正文传入 value，支持 CommonMark 和 GFM。表格使用 TableContainer 与 Table 的滚动和皮肤，代码围栏使用 CodeBlock。默认安全 URL 处理和原始 HTML 转义由标准解析链负责。样式采用 style.css，或 critical.css 加 extended-foundations.css。Markdown 是正文呈现入口，编辑由宿主输入器负责。[内容审核示例](../examples/foundations-v5-react/content-review.tsx) · [BROWSER-002](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)

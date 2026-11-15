@@ -7,7 +7,9 @@
     "dist",
     "model-profile/README.md"
   ],
-  "sideEffects": ["./dist/button.js"],
+  "sideEffects": [
+    "./dist/button.js"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -264,6 +266,26 @@
     "./carousel": {
       "types": "./dist/carousel.d.ts",
       "import": "./dist/carousel.js"
+    },
+    "./advanced-fields": {
+      "types": "./dist/advanced-fields.d.ts",
+      "import": "./dist/advanced-fields.js"
+    },
+    "./mobile-navigation": {
+      "types": "./dist/mobile-navigation.d.ts",
+      "import": "./dist/mobile-navigation.js"
+    },
+    "./collection-tools": {
+      "types": "./dist/collection-tools.d.ts",
+      "import": "./dist/collection-tools.js"
+    },
+    "./content-display": {
+      "types": "./dist/content-display.d.ts",
+      "import": "./dist/content-display.js"
+    },
+    "./markdown": {
+      "types": "./dist/markdown.d.ts",
+      "import": "./dist/markdown.js"
     }
   },
   "types": "./dist/index.d.ts",
@@ -280,6 +302,8 @@
   },
   "dependencies": {
     "d3-scale": "4.0.2",
-    "d3-shape": "3.2.0"
+    "d3-shape": "3.2.0",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1"
   }
 }

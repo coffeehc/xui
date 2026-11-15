@@ -35,6 +35,7 @@
 
 | import/script | 源码与导出 | 使用合同 | 示例 |
 | --- | --- | --- | --- |
+| `@coffeehc/xui-theme/extended-foundations.css` <!-- public-entry: @coffeehc/xui-theme/extended-foundations.css --> | [源码](../packages/theme/src/extended-foundations.css) | [扩展基础组件](ASTRYX_FOUNDATIONS.md#内容审核工作台组件) | [内容审核](../examples/foundations-v5-react/content-review.tsx) |
 | `@coffeehc/xui-theme/carousel.css` <!-- public-entry: @coffeehc/xui-theme/carousel.css --> | [源码](../packages/theme/src/carousel.css) | [面包屑与走马灯](COMPONENTS.md#面包屑与走马灯4241) | [统一示例](../examples/components-react/navigation-media.tsx) |
 | `@coffeehc/xui-theme/style.css` <!-- public-entry: @coffeehc/xui-theme/style.css --> | [源码](../scripts/tokens.mjs) | [合同](ADOPTION.md#组件层次与扩展原则) | [示例](../examples/foundation-react/app.tsx) |
 | `@coffeehc/xui-theme/tokens.css` <!-- public-entry: @coffeehc/xui-theme/tokens.css --> | [源码](DESIGN.md) | [合同](ADOPTION.md#组件层次与扩展原则) | [示例](../examples/foundation-react/app.tsx) |
@@ -113,6 +114,11 @@
 
 | import/script | 源码与导出 | 使用合同 | 示例 |
 | --- | --- | --- | --- |
+| `@coffeehc/xui-react/markdown` <!-- public-entry: @coffeehc/xui-react/markdown --> | [源码](../packages/ui-react/src/markdown.tsx) | [扩展基础组件](ASTRYX_FOUNDATIONS.md#内容审核工作台组件) | [内容审核](../examples/foundations-v5-react/content-review.tsx) |
+| `@coffeehc/xui-react/advanced-fields` <!-- public-entry: @coffeehc/xui-react/advanced-fields --> | [源码](../packages/ui-react/src/advanced-fields.tsx) | [扩展基础组件](ASTRYX_FOUNDATIONS.md#内容审核工作台组件) | [内容审核](../examples/foundations-v5-react/content-review.tsx) |
+| `@coffeehc/xui-react/mobile-navigation` <!-- public-entry: @coffeehc/xui-react/mobile-navigation --> | [源码](../packages/ui-react/src/mobile-navigation.tsx) | [扩展基础组件](ASTRYX_FOUNDATIONS.md#内容审核工作台组件) | [内容审核](../examples/foundations-v5-react/content-review.tsx) |
+| `@coffeehc/xui-react/collection-tools` <!-- public-entry: @coffeehc/xui-react/collection-tools --> | [源码](../packages/ui-react/src/collection-tools.tsx) | [扩展基础组件](ASTRYX_FOUNDATIONS.md#内容审核工作台组件) | [内容审核](../examples/foundations-v5-react/content-review.tsx) |
+| `@coffeehc/xui-react/content-display` <!-- public-entry: @coffeehc/xui-react/content-display --> | [源码](../packages/ui-react/src/content-display.tsx) | [扩展基础组件](ASTRYX_FOUNDATIONS.md#内容审核工作台组件) | [内容审核](../examples/foundations-v5-react/content-review.tsx) |
 | `@coffeehc/xui-react/carousel` <!-- public-entry: @coffeehc/xui-react/carousel --> | [源码](../packages/ui-react/src/carousel.tsx) | [面包屑与走马灯](COMPONENTS.md#面包屑与走马灯4241) | [统一示例](../examples/components-react/navigation-media.tsx) |
 | `@coffeehc/xui-react` <!-- public-entry: @coffeehc/xui-react --> | [源码](../packages/ui-react/src/index.tsx) | [合同](ADOPTION.md#组件层次与扩展原则) | [示例](../examples/foundation-react/app.tsx) |
 | `@coffeehc/xui-react/button` <!-- public-entry: @coffeehc/xui-react/button --> | [源码](../packages/ui-react/src/button.tsx) | [合同](ADOPTION.md#组件层次与扩展原则) | [示例](../examples/foundation-react/app.tsx) |

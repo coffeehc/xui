@@ -33,6 +33,7 @@
     "./virtual-table.css": "./dist/virtual-table.css",
     "./table-resize.css": "./dist/table-resize.css",
     "./chart.css": "./dist/chart.css",
-    "./carousel.css": "./dist/carousel.css"
+    "./carousel.css": "./dist/carousel.css",
+    "./extended-foundations.css": "./dist/extended-foundations.css"
   }
 }

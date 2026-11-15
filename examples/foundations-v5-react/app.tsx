@@ -1,4 +1,5 @@
 import { ReportWorkbench } from './report-workbench';
+import { ContentReview } from './content-review';
 import * as React from 'react';
 import { ResourceDirectory } from './resource-directory';
 import { NotificationRule } from './notification-rule';
@@ -66,5 +67,5 @@ function App() {
   </ThemeScope></>;
 }
 const params = new URLSearchParams(location.search);
-const example = params.has('report') ? <ReportWorkbench/> : params.has('directory') ? <ResourceDirectory/> : params.has('rule') ? <NotificationRule/> : <App/>;
+const example = params.has('review') ? <ContentReview/> : params.has('report') ? <ReportWorkbench/> : params.has('directory') ? <ResourceDirectory/> : params.has('rule') ? <NotificationRule/> : <App/>;
 createRoot(document.getElementById('root')!).render(example);

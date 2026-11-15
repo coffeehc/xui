@@ -1,6 +1,6 @@
 # Astryx 基础组件对照
 
-本表按页面要完成的操作对照 Astryx Web Core 的组件家族与 xUI 的公开 React 入口。基线为 Astryx `1f76a58` 和 xUI `e36380e`；第一批为资源目录组件，第二批为清单里的报表与资料工作台组件。复合组件按用户能完成的任务判断，子部件、主题提供器、hooks、动画工具和视觉变体不单独计数。Charts、RichText、Lab、Native 的优化另排。[Astryx 固定版本的 Core 导出](https://github.com/meta/astryx/blob/1f76a58a157155b407f4c880fa9d07f8517db698/packages/core/src/index.ts) · [xUI 公开入口](PUBLIC_API.md)
+本表按页面要完成的操作对照 Astryx Web Core 的组件家族与 xUI 的公开 React 入口。前两批基线为 Astryx `1f76a58` 和 xUI `e36380e`，本轮最新映射见文末逐项表；第一批为资源目录组件，第二批为清单里的报表与资料工作台组件，第三批补充内容审核、移动操作和长列表组件。复合组件按用户能完成的任务判断，子部件、主题提供器、hooks、动画工具和视觉变体不单独计数。Charts、RichText、Lab、Native 的优化另排。[Astryx 固定版本的 Core 导出](https://github.com/meta/astryx/blob/1f76a58a157155b407f4c880fa9d07f8517db698/packages/core/src/index.ts) · [xUI 公开入口](PUBLIC_API.md)
 
 ## 本批补齐
 
@@ -45,3 +45,131 @@
 | 搜索、命令、组合筛选、菜单、确认或侧栏 | CommandPicker、QueryForm、FilterBuilder、Menu、TableActions、ContextMenu、AlertDialog、Dialog、Sheet |
 | 表格、元数据、标签页、通知、加载、代码、轮播 | Table、DataTable、VirtualTable、MetadataList、Tabs、Alert、Toast、Progress、Skeleton、CodeBlock、Carousel |
 | 多步流程、卡片选项、单值或区间调整 | Stepper、SelectableCard、Slider，见[通知规则场景](FOUNDATIONS_V5.md#步骤选项卡片与滑块)。 |
+
+
+## 内容审核工作台组件
+
+2026-11-16 继续补充 22 个基础组件。宿主拥有表单值、选中身份、记录、上传状态和加载请求。UI 层负责输入、布局、焦点、滚动及局部交互。复用现有 Field、Input、Textarea、Checkbox、Button、CodeBlock 和 Table。全量 style.css 已包含本批样式，按需加载使用 critical.css 和 extended-foundations.css。
+
+| 页面任务 | 本批组件 | 入口与约定 |
+| --- | --- | --- |
+| 按分类逐级选择、分配审核人员 | Cascader、Transfer | /advanced-fields。级联只提交有效叶子 ID。穿梭框支持两栏筛选和批量移动，保留禁用项及未知已选 ID。 |
+| 填写验证码、评分和颜色 | OTPInput、Rating、ColorPicker | /advanced-fields。验证码保留单一原生输入、粘贴和自动填充。评分使用原生单选键盘语义。颜色使用浏览器选择器和可选色板。 |
+| 行内编辑和提及人员 | EditableText、MentionsInput | /advanced-fields。保存、放弃和回焦完整。提及建议可用方向键和 Enter 插入，输入法组合期间保留正常输入。 |
+| 移动端展开操作和翻阅检查项 | SwipeActions、SnapPaging、MobileNav | /mobile-navigation。滑动展开具名操作，横向分页保留当前索引，移动导航保留原生链接。 |
+| 固定工具区、回顶部和加载长队列 | Affix、BackToTop、InfiniteScroll、VirtualList | /collection-tools。按容器吸附及滚动，加载串行化和失败重试，固定行高虚拟列表保留集合位置与仍存在的焦点行。 |
+| 展示审核记录和附件 | Timeline、Comment、Result、FileCard | /content-display。时间线、评论、完成结果和附件状态各有语义边界。 |
+| 查找与展开正文、区分资料分组 | Highlight、ExpandableText、Divider | /content-display。字面高亮、Unicode 码点截取、水平或垂直语义分隔线。 |
+| 渲染结构化正文 | Markdown | /markdown。CommonMark、GFM 表格与任务列表，复用 CodeBlock 与 Table，采用解析器默认的 URL 安全处理。 |
+
+[内容审核工作台](../examples/foundations-v5-react/content-review.tsx) · [行为验证](../tests/browser/content-review.spec.mjs) · [边界与公开入口](../tests/extended-foundations.test.mjs)
+
+## Astryx Core 逐项能力映射
+
+本次重新核对 Astryx 固定提交 3137fe0df113f955b8a82f3401fd3cfe10f28838 的根入口，按组件或能力目录归并得到 101 项，包含单独导出的 Toast。排除了类型、providers、context、通用 hooks、utils、theme、i18n、动画和重排工厂。目录数与 React 根导出数量的统计口径不同。下表逐项说明页面能力的对应入口，名称相同也需按各自公开契约接入。[Astryx Core 导出](https://github.com/meta/astryx/blob/3137fe0df113f955b8a82f3401fd3cfe10f28838/packages/core/src/index.ts)
+
+| Astryx 家族 | xUI 对应能力 | xUI 子入口 | 边界 |
+| --- | --- | --- | --- |
+| AppShell | AppShell | `/layout` | 基础页面任务已有公开实现。 |
+| AspectRatio | AspectRatio | `/media-viewer` | 基础页面任务已有公开实现。 |
+| Avatar | Avatar | `/avatar` | 基础页面任务已有公开实现。 |
+| AvatarGroup | AvatarGroup | `/avatar` | 基础页面任务已有公开实现。 |
+| Badge | Badge | `/feedback` | 基础页面任务已有公开实现。 |
+| Banner | Alert | `/feedback` | 基础页面任务已有公开实现。 |
+| Blockquote | Blockquote | `/reading` | 基础页面任务已有公开实现。 |
+| BottomSheet | BottomSheet | `/bottom-sheet` | 基础页面任务已有公开实现。 |
+| Breadcrumbs | Breadcrumbs | `/navigation` | 基础页面任务已有公开实现。 |
+| Button | Button | `/button` | 基础页面任务已有公开实现。 |
+| ButtonGroup | ButtonGroup | `/action-group` | 基础页面任务已有公开实现。 |
+| IconButton | IconButton | `/button` | 基础页面任务已有公开实现。 |
+| Card | Card | `/display` | 基础页面任务已有公开实现。 |
+| ClickableCard | ClickableCard | `/action-group` | 基础页面任务已有公开实现。 |
+| Carousel | Carousel | `/carousel` | 基础页面任务已有公开实现。 |
+| SnapPaging | SnapPaging | `/mobile-navigation` | 整页原生滚动吸附；Astryx 另有 Carousel 逐项吸附及自定义惯性控制。 |
+| Calendar | Calendar | `/calendar` | 基础页面任务已有公开实现。 |
+| Center | Stack | `/layout` | 使用 Stack 的 align 与 justify 组合居中。 |
+| CodeBlock | CodeBlock | `/display` | 基础页面任务已有公开实现。 |
+| CommandPalette | CommandPicker | `/command` | 基础页面任务已有公开实现。 |
+| ComplexSelector | ComplexSelector | `/selector` | 基础页面任务已有公开实现。 |
+| Chat | ChatMessage、ChatComposer、ChatToolCalls | `/chat` | 消息、工具调用和输入器可组合，具体对话请求由宿主拥有。 |
+| Markdown | Markdown | `/markdown` | 基础页面任务已有公开实现。 |
+| Citation | Citation | `/reading` | 基础页面任务已有公开实现。 |
+| CheckboxInput | Checkbox | `/forms` | 基础页面任务已有公开实现。 |
+| CheckboxList | CheckboxGroup | `/choice-group` | 基础页面任务已有公开实现。 |
+| Collapsible | Disclosure | `/navigation` | 基础页面任务已有公开实现。 |
+| RadioList | RadioGroup | `/choice-group` | 基础页面任务已有公开实现。 |
+| Resizable | Resizable | `/panels` | 基础页面任务已有公开实现。 |
+| ScrollableArea | ScrollArea | `/scroll-area` | 基础页面任务已有公开实现。 |
+| Divider | Divider | `/content-display` | 基础页面任务已有公开实现。 |
+| VisuallyHidden | VisuallyHidden | `/display` | 基础页面任务已有公开实现。 |
+| EmptyState | EmptyState | `/feedback` | 基础页面任务已有公开实现。 |
+| Lightbox | Lightbox | `/media-viewer` | 基础页面任务已有公开实现。 |
+| Link | Typography.Link | `/display` | 基础页面任务已有公开实现。 |
+| List | List | `/lists` | 基础页面任务已有公开实现。 |
+| MetadataList | MetadataList | `/display` | 基础页面任务已有公开实现。 |
+| NavIcon | Icon | `/display` | 基础页面任务已有公开实现。 |
+| NavMenu | Menu | `/menu` | 基础页面任务已有公开实现。 |
+| Slider | Slider | `/slider` | 基础页面任务已有公开实现。 |
+| Stack | Stack | `/layout` | 基础页面任务已有公开实现。 |
+| Stepper | Stepper | `/navigation` | 基础页面任务已有公开实现。 |
+| Switch | Switch | `/forms` | 基础页面任务已有公开实现。 |
+| DateInput | DateInput | `/date-fields` | 基础页面任务已有公开实现。 |
+| DateTimeInput | DateTimePicker | `/date-time` | 基础页面任务已有公开实现。 |
+| DateRangeInput | DateRangeInput | `/date-fields` | 基础页面任务已有公开实现。 |
+| Field | Field | `/forms` | 基础页面任务已有公开实现。 |
+| FileInput | Upload | `/upload` | 基础页面任务已有公开实现。 |
+| FormLayout | FormLayout | `/forms` | 基础页面任务已有公开实现。 |
+| Grid | Grid | `/layout` | 基础页面任务已有公开实现。 |
+| Section | Section | `/layout` | 基础页面任务已有公开实现。 |
+| SegmentedControl | ToggleGroup | `/toggle-group` | 基础页面任务已有公开实现。 |
+| SelectableCard | SelectableCard | `/forms` | 基础页面任务已有公开实现。 |
+| Selector | Select | `/select` | 基础页面任务已有公开实现。 |
+| MultiSelector | Tokenizer | `/tokenizer` | 基础页面任务已有公开实现。 |
+| Icon | Icon | `/display` | 基础页面任务已有公开实现。 |
+| InfoTip | InfoTip | `/preview` | 基础页面任务已有公开实现。 |
+| Indicator | Indicator | `/reading` | 基础页面任务已有公开实现。 |
+| InputGroup | InputGroup | `/forms` | 基础页面任务已有公开实现。 |
+| Item | Item | `/display` | 基础页面任务已有公开实现。 |
+| Swipe | SwipeActions | `/mobile-navigation` | 当前提供滑动展开动作；Astryx 另有通用手势、释放速度和弹簧控制。 |
+| Text | Typography.Text | `/display` | 基础页面任务已有公开实现。 |
+| TextInput | Input | `/forms` | 基础页面任务已有公开实现。 |
+| TabList | Tabs | `/tabs` | 基础页面任务已有公开实现。 |
+| TextArea | Textarea | `/forms` | 基础页面任务已有公开实现。 |
+| TimeInput | TimeInput | `/date-fields` | 基础页面任务已有公开实现。 |
+| NumberInput | NumberInput | `/text-inputs` | 基础页面任务已有公开实现。 |
+| Table | Table、DataTable、VirtualTable | `/table`、`/data-table` | 基础页面任务已有公开实现。 |
+| ToggleButton | ToggleGroup.Item | `/toggle-group` | 基础页面任务已有公开实现。 |
+| Token | Tag | `/display` | 基础页面任务已有公开实现。 |
+| Typeahead | Combobox | `/combobox` | 基础页面任务已有公开实现。 |
+| Tokenizer | Tokenizer | `/tokenizer` | 基础页面任务已有公开实现。 |
+| Thumbnail | Thumbnail | `/media-viewer` | 基础页面任务已有公开实现。 |
+| PowerSearch | SearchToolbar、FilterBuilder | `/search-toolbar` | 搜索工具栏与条件树组合，查询语法及数据请求由宿主决定。 |
+| TreeList | TreeList | `/tree-list` | 基础页面任务已有公开实现。 |
+| Kbd | Kbd | `/display` | 基础页面任务已有公开实现。 |
+| AlertDialog | AlertDialog | `/alert-dialog` | 基础页面任务已有公开实现。 |
+| Dialog | Dialog | `/dialog` | 基础页面任务已有公开实现。 |
+| ContextMenu | ContextMenu | `/context-menu` | 基础页面任务已有公开实现。 |
+| DropdownMenu | Menu | `/menu` | 基础页面任务已有公开实现。 |
+| Drawer | Sheet | `/sheet` | 基础页面任务已有公开实现。 |
+| MoreMenu | TableActions、Menu | `/table`、`/menu` | 行操作使用 TableActions，独立动作使用 Menu。 |
+| Toolbar | Toolbar | `/layout` | 基础页面任务已有公开实现。 |
+| TopNav | TopNav | `/document-nav` | 基础页面任务已有公开实现。 |
+| SideNav | NavigationMenu | `/menu-layout` | 基础页面任务已有公开实现。 |
+| MobileNav | MobileNav | `/mobile-navigation` | 基础页面任务已有公开实现。 |
+| Pagination | Pagination | `/navigation` | 基础页面任务已有公开实现。 |
+| ProgressBar | Progress | `/feedback` | 基础页面任务已有公开实现。 |
+| Layout | Stack、Grid、Container、ContentWorkspace | `/layout` | 布局按用途组合。 |
+| Popover | Popover | `/popover` | 基础页面任务已有公开实现。 |
+| HoverCard | HoverCard | `/preview` | 基础页面任务已有公开实现。 |
+| Tooltip | Tooltip | `/tooltip` | 基础页面任务已有公开实现。 |
+| Skeleton | Skeleton | `/feedback` | 基础页面任务已有公开实现。 |
+| StatusDot | StatusDot | `/feedback` | 基础页面任务已有公开实现。 |
+| Spinner | Spinner | `/feedback` | 基础页面任务已有公开实现。 |
+| Timestamp | Timestamp | `/time-display` | 基础页面任务已有公开实现。 |
+| Timer | Timer | `/time-display` | 基础页面任务已有公开实现。 |
+| Overlay | Overlay | `/media-viewer` | 基础页面任务已有公开实现。 |
+| Outline | Outline | `/document-nav` | 基础页面任务已有公开实现。 |
+| OverflowList | OverflowList | `/lists` | 基础页面任务已有公开实现。 |
+| Toast | Toast | `/toast` | 基础页面任务已有公开实现。 |
+
+本轮在上述映射之外增加了级联、穿梭、验证码、颜色、评分、行内编辑、提及、长列表和内容审核等用途。配置深度与手势物理效果仍按后续需求继续扩展。
