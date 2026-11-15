@@ -1932,3 +1932,7 @@ For `DateTimePicker`, translate `labels.choose`, `previousMonth`, `nextMonth` an
 ControlSizeProvider、参数化 Stack/Grid/Toolbar、Field 部件、FormLayout 和 SearchToolbar.filters 的公开用法见 [基础组件](FOUNDATIONS_V5.md)。完整示例为 [foundations-v5-react](../examples/foundations-v5-react/app.tsx)。布局与尺寸只负责呈现，表单提交、查询与保存回调仍由宿主提供。
 
 SearchToolbar 动作区从5.0起尊重显式 Button.size，局部 ControlSizeProvider 提供未指定实例的默认值。产品样式可通过具名部件、controlProps 和 compileComponentTheme 配方配置。
+
+## 只读字段与记录条目
+
+React 的 `/display` 与根入口公开 Item、MetadataList、ItemProps、MetadataListProps 和 MetadataEntryProps。组件参数、Entry 语义和主题部件见[记录展示](FOUNDATIONS_V5.md#记录展示)。

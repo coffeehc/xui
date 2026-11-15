@@ -93,7 +93,20 @@ export function getBusinessLogTable(state:Readonly<BusinessLogState>,labels:Read
  validateDataTableKeys([],columns,()=> '');
  return {columns,columnIds:columns.map(column=>column.id),headers:columns.map(column=>column.header),rows:state.data?.list.map(event=>({id:event.id,event,values:columns.map(column=>columnValue(column.id,event))}))??[]};
 }
-export function getBusinessLogFacts(event:Readonly<BusinessLogEvent>,labels:Readonly<BusinessLogLabels>){return [[labels.eventId,event.id],[labels.eventType,event.event_type],[labels.schemaVersion,String(event.schema_version)],[labels.occurredAt,event.occurred_at],[labels.recordedAt,event.recorded_at],[labels.actor,`${labels[event.actor.kind]} · ${event.actor.id}${event.actor.display_name?' · '+event.actor.display_name:''}`],[labels.action,event.action],[labels.result,labels[event.result]],[labels.correlationId,event.correlation_id??labels.unknown],[labels.requestId,event.request_id??labels.unknown]];}
+/** Stable field identities survive localization and let the view choose the appropriate text role. */
+export function getBusinessLogFactEntries(event:Readonly<BusinessLogEvent>,labels:Readonly<BusinessLogLabels>){
+ const values = [
+  ['eventId',event.id], ['eventType',event.event_type], ['schemaVersion',String(event.schema_version)],
+  ['occurredAt',event.occurred_at], ['recordedAt',event.recorded_at],
+  ['actor',`${labels[event.actor.kind]} · ${event.actor.id}${event.actor.display_name?' · '+event.actor.display_name:''}`],
+  ['action',event.action], ['result',labels[event.result]],
+  ['correlationId',event.correlation_id??labels.unknown], ['requestId',event.request_id??labels.unknown],
+ ] as const;
+ return values.map(([id,value])=>({id,label:labels[id],value}));
+}
+export function getBusinessLogFacts(event:Readonly<BusinessLogEvent>,labels:Readonly<BusinessLogLabels>){
+ return getBusinessLogFactEntries(event,labels).map(({label,value})=>[label,value]);
+}
 export interface BusinessLogOptions {loader:BusinessLogLoader;pageSize?:number;filter?:BusinessLogFilter;labels?:Partial<BusinessLogLabels>;resolveObject?:(object:Readonly<BusinessLogObject>)=>string|null;baseURL?:string;referenceOrigins?:readonly string[]}
 export interface BusinessLogState {filter:Readonly<BusinessLogFilter>;filterError:string|null;filterErrorKey?:'invalidFilter'|null;data:Readonly<BusinessLogPage>|null;busy:boolean;error:string|null;errorKey?:BusinessLogFeedbackKey|null;pageIndex:number;canNext:boolean;canPrevious:boolean;detailOpen:boolean;detailId:string|null;detailBusy:boolean;detail:Readonly<BusinessLogDetail>|null;detailError:string|null;detailErrorKey?:BusinessLogFeedbackKey|null;detailState:'idle'|'available'|'expired'|'unavailable'|'forbidden'|'not_found'|'error'}
 export interface BusinessLogController {readonly options:Readonly<BusinessLogOptions>;readonly labels:Readonly<BusinessLogLabels>;getState:()=>Readonly<BusinessLogState>;subscribe:(listener:()=>void)=>()=>void;refresh:()=>Promise<void>;retry:()=>Promise<void>;setFilter:(filter:BusinessLogFilter)=>Promise<void>;next:()=>Promise<void>;previous:()=>void;cancel:()=>void;openDetail:(id:string)=>Promise<void>;retryDetail:()=>Promise<void>;closeDetail:()=>void;resolveObject:(object:Readonly<BusinessLogObject>)=>string|null;destroy:()=>void}

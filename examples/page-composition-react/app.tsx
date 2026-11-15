@@ -5,7 +5,7 @@ import {MenuLayout} from '@coffeehc/xui-react/menu-layout';
 import {PageHeader,FormGrid,FormActions,Stack} from '@coffeehc/xui-react/layout';
 import {Field,Fieldset,Input,Textarea,SimpleSelect,Checkbox} from '@coffeehc/xui-react/forms';
 import {Button} from '@coffeehc/xui-react/button';
-import {Typography} from '@coffeehc/xui-react/display';
+import {MetadataList,Typography} from '@coffeehc/xui-react/display';
 import {Badge,DataRegion,ErrorState,Spinner,EmptyState} from '@coffeehc/xui-react/feedback';
 import {DataTable,type DataTableColumn} from '@coffeehc/xui-react/data-table';
 import {SearchToolbar} from '@coffeehc/xui-react/search-toolbar';
@@ -64,7 +64,13 @@ function App(){
     </MenuLayout>
     <Sheet.Content aria-label="创建研究任务" finalFocus={()=>createReturn.current??false}><Sheet.Header closeButtonProps={{disabled:state.saving,'aria-label':'关闭创建研究任务'}}><Sheet.Title>创建研究任务</Sheet.Title></Sheet.Header><Sheet.Body><StudyForm onCreated={()=>setCreateOpen(false)}/></Sheet.Body><Sheet.Footer><FormActions secondary={<Sheet.Close render={<Button variant="outline" disabled={state.saving}/>}>取消</Sheet.Close>}><Button form="research-form" type="submit" disabled={state.saving} aria-busy={state.saving}>{state.saving?'正在创建…':'创建任务'}</Button></FormActions></Sheet.Footer></Sheet.Content>
   </Sheet.Root>
-    <Sheet.Root open={detailOpen} onOpenChange={setDetailOpen}><Sheet.Content aria-label="研究任务详情" finalFocus={()=>detailReturn.current??false}><Sheet.Header><Sheet.Title>{state.selected?taskName(state.selected):'研究任务详情'}</Sheet.Title></Sheet.Header><Sheet.Body>{state.selected&&<Stack><Badge tone={tone(state.selected)}>{studyStatus[state.selected.status]}</Badge>{state.selected.reason&&<p>{state.selected.reason}</p>}<dl className="xui-details"><dt>编号</dt><dd>{state.selected.id}</dd><dt>冻结模板</dt><dd>{state.selected.template}</dd><dt>研究范围</dt><dd>{state.selected.scope}</dd><dt>候选账户上限</dt><dd>{state.selected.candidateLimit}</dd><dt>回看天数</dt><dd>{state.selected.lookbackDays}</dd></dl>{state.selected.notes&&<p>{state.selected.notes}</p>}</Stack>}</Sheet.Body><Sheet.Footer><FormActions><Sheet.Close render={<Button variant="outline"/>}>关闭详情</Sheet.Close></FormActions></Sheet.Footer></Sheet.Content></Sheet.Root>
+    <Sheet.Root open={detailOpen} onOpenChange={setDetailOpen}><Sheet.Content aria-label="研究任务详情" finalFocus={()=>detailReturn.current??false}><Sheet.Header><Sheet.Title>{state.selected?taskName(state.selected):'研究任务详情'}</Sheet.Title></Sheet.Header><Sheet.Body>{state.selected&&<Stack><Badge tone={tone(state.selected)}>{studyStatus[state.selected.status]}</Badge>{state.selected.reason&&<p>{state.selected.reason}</p>}<MetadataList>
+      <MetadataList.Entry label="编号">{state.selected.id}</MetadataList.Entry>
+      <MetadataList.Entry label="冻结模板">{state.selected.template}</MetadataList.Entry>
+      <MetadataList.Entry label="研究范围">{state.selected.scope}</MetadataList.Entry>
+      <MetadataList.Entry label="候选账户上限">{state.selected.candidateLimit}</MetadataList.Entry>
+      <MetadataList.Entry label="回看天数">{state.selected.lookbackDays}</MetadataList.Entry>
+    </MetadataList>{state.selected.notes&&<p>{state.selected.notes}</p>}</Stack>}</Sheet.Body><Sheet.Footer><FormActions><Sheet.Close render={<Button variant="outline"/>}>关闭详情</Sheet.Close></FormActions></Sheet.Footer></Sheet.Content></Sheet.Root>
   </>;
 }
 const root=createRoot(document.getElementById('root')!);root.render(<App/>);void owner.load();

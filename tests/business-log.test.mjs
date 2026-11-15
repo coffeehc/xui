@@ -106,3 +106,13 @@ test('business log renderers match exact type/version and object links require t
  const matched={eventType:'order.approved',schemaVersion:1,render:()=>null},registry=[matched];assert.equal(findBusinessLogRenderer(registry,parseBusinessLogDetail(detail())),matched);assert.equal(findBusinessLogRenderer(registry,parseBusinessLogDetail(detail({event:event({schema_version:2})}))),undefined);
  let target='/object';const controller=make({baseURL:'https://host.invalid/business-log/',referenceOrigins:['https://allowed.invalid'],resolveObject:()=>target});assert.equal(controller.resolveObject(event().object),'https://host.invalid/object');for(const value of ['javascript:alert(1)','https://user:pass@host.invalid/','https://other.invalid/']){target=value;assert.equal(controller.resolveObject(event().object),null);}target='https://allowed.invalid/object';assert.equal(controller.resolveObject(event().object),target);controller.destroy();assert.equal(controller.resolveObject(event().object),null);
 });
+
+test('read-only facts keep distinct field identities when translations coincide',()=>{
+ const labels=businessLog.resolveBusinessLogLabels({actor:'Person',result:'Person'}),record=event();
+ const entries=businessLog.getBusinessLogFactEntries(record,labels);
+ const byId=new Map(entries.map(fact=>[fact.id,fact]));
+ assert.equal(byId.size,entries.length);
+ assert.equal(byId.get('actor').label,'Person');
+ assert.equal(byId.get('result').label,'Person');
+ assert.deepEqual(businessLog.getBusinessLogFacts(record,labels),entries.map(({label,value})=>[label,value]));
+});

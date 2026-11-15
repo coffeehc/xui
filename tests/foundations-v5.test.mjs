@@ -26,3 +26,18 @@ test('compound fields describe help and validation before hydration, including e
  assert.match(markup,/aria-invalid="true"/);
  assert.match(markup,/for="name"/);
 });
+
+test('record display exposes semantic pairs and preserves zero without empty slots or extra tab stops',async()=>{
+ const {Item,MetadataList}=await import('@coffeehc/xui-react/display');
+ const h=React.createElement;
+ const facts=renderToStaticMarkup(h(MetadataList,{orientation:'vertical'},
+   h(MetadataList.Entry,{label:'Count'},0),h(MetadataList.Entry,{label:'Resource'},h('a',{href:'#resource'},'Open'))));
+ assert.match(facts,/<dl\b/);
+ assert.match(facts,/<dt[^>]*>Count<\/dt><dd[^>]*>0<\/dd>/);
+ assert.match(facts,/<dt[^>]*>Resource<\/dt><dd[^>]*><a href="#resource">Open<\/a><\/dd>/);
+ const item=renderToStaticMarkup(h(Item,{title:'Order',leading:h(React.Fragment),metadata:0,description:false,actions:h('button',null,'Open')}));
+ assert.match(item,/data-xui-part="metadata">0</);
+ assert.match(item,/data-xui-part="actions"><button>Open<\/button>/);
+ assert.doesNotMatch(item,/data-xui-part="(?:leading|description)"|tabindex|role="button"/i);
+ assert.throws(()=>compileComponentTheme('records',[{component:'metadataList',part:'entry',size:'sm',style:{}}]),/size/);
+});

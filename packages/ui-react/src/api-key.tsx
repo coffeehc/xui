@@ -1,3 +1,4 @@
+import {MetadataList} from './record-display.js';
 import {createApiKeyManagerViewController,type ApiKeyManagerViewController} from '@coffeehc/xui-runtime/component-views';
 import type {ApiKeyManagerOptions,ApiKeyManagerPresentation} from '@coffeehc/xui-runtime/api-key';
 import {useOwnedController,useViewRelease,assertControllerProps} from './controller.js';
@@ -107,7 +108,10 @@ function ApiKeyManagerContent({viewController:injected,controller:borrowed,optio
             {editing&&<Checkbox label={labels.enabled} checked={state.updateDraft.enabled} disabled={state.actionBusy} onChange={event=>controller.setUpdateDraft({enabled:event.target.checked})}/>}
           </form>}
           {state.phase==='result'&&<Field label={labels.secret}><Textarea className="xui-code" style={{fontFamily:'var(--font-mono)',fontVariantNumeric:'tabular-nums'}} ref={attachSecret} readOnly autoComplete="off" spellCheck={false} value={controller.readSecret()??''}/></Field>}
-          {(state.phase==='revoke'||state.phase==='delete')&&state.revokeTarget&&<dl className="xui-details"><dt>{labels.name}</dt><dd>{state.revokeTarget.name}</dd><dt>{labels.prefix}</dt><dd className="xui-code">{state.revokeTarget.prefix===null?labels.unknown:`${state.revokeTarget.prefix}…`}</dd></dl>}
+          {(state.phase==='revoke'||state.phase==='delete')&&state.revokeTarget&&<MetadataList>
+            <MetadataList.Entry label={labels.name}>{state.revokeTarget.name}</MetadataList.Entry>
+            <MetadataList.Entry label={labels.prefix}><code className="xui-code">{state.revokeTarget.prefix===null?labels.unknown:`${state.revokeTarget.prefix}…`}</code></MetadataList.Entry>
+          </MetadataList>}
           <div className="xui-feedback-slot" hidden={!state.actionBusy&&!state.actionError}>
           {state.actionBusy&&<Alert tone="warning">{editing?labels.updatePending:state.phase==='create'?labels.creationPending:state.phase==='delete'?labels.deletePending:labels.revokePending}</Alert>}{state.actionError&&<Alert tone="error">{state.actionError}</Alert>}</div>
         </Dialog.Body>

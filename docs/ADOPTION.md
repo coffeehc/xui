@@ -442,6 +442,8 @@ AppShell/MenuLayout 默认启用桌面 `sidebarRevealOnHover`，false 显式退�
 
 [完整查询页](../examples/query-page-react/app.tsx) 使用同一个原生 form、已提交条件与草稿分离、Resource 的同范围刷新/新范围取消代次、受控分页、详情回焦；模型数据为内存合成，未适配任何产品 API。查询前、加载、已查空、首次失败、有数据、刷新、刷新失败和提交新范围须按 [逐项清单](ADOPTION_CHECKLIST.md#手动查询页逐项检查) 在每个真实页面验收。没有真实total时传null，未确认时不造分页。刷新使用已提交条件，重置草稿不自动查询；保留产品现有HTTP/Auth和领域协议，不新增前端DTO适配owner。
 
+5.0.1 起可在表格主列用 Item 组合标题按钮与记录标识，在 Sheet.Body 用 MetadataList.Entry 排列字段和值。打开详情只使用选中记录，关闭后回到对应行入口；详情需要额外读取时由产品原有 loader 负责。参数、密度与主题部件见[记录展示](FOUNDATIONS_V5.md#记录展示)。
+
 4.2.20 为同一版本线的可选维护。新增接口可选，旧 SearchToolbar/EmptyState 默认布局保持；DataTable/CardGroup 在尚未确认数据时取消假0播报，可能改变该阶段的页脚显示。正式产物与公开包浏览器证据只说明库样例，不能代替消费项目真实页面验收；本轮不要求其他项目必须升级。
 
 ### 公共图表接入（4.2.21）

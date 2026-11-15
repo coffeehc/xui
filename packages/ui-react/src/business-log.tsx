@@ -1,9 +1,10 @@
+import {MetadataList} from './record-display.js';
 import {createBusinessLogViewController,type BusinessLogViewController,businessLogFilterDraft} from '@coffeehc/xui-runtime/component-views';
 import {resolveBusinessLogLabels,type BusinessLogOptions,type BusinessLogListPresentation,type BusinessLogLabels,type BusinessLogListColumn,type BusinessLogListColumnId,type BusinessLogCellContext} from '@coffeehc/xui-runtime/business-log';
 import {useOwnedController,useViewRelease,assertControllerProps} from './controller.js';
 import {Dialog as PeerDialog} from '@base-ui/react/dialog';
 import * as React from 'react';
-import {getBusinessLogSnapshot,findBusinessLogRenderer,getBusinessLogFacts,getBusinessLogTable,type BusinessLogController,type BusinessLogDetail,type BusinessLogFilter,type BusinessLogRenderer,type BusinessLogActorKind,type BusinessLogOutcome} from '@coffeehc/xui-runtime/business-log';
+import {getBusinessLogSnapshot,findBusinessLogRenderer,getBusinessLogFactEntries,getBusinessLogTable,type BusinessLogController,type BusinessLogDetail,type BusinessLogFilter,type BusinessLogRenderer,type BusinessLogActorKind,type BusinessLogOutcome} from '@coffeehc/xui-runtime/business-log';
 import {Button} from './button.js';
 import {RefreshAction} from './refresh-action.js';
 import {Field,Input,SimpleSelect} from './forms.js';
@@ -88,7 +89,12 @@ export function BusinessLogExplorer({viewController:injected,controller:borrowed
       emptyState={<EmptyState title={labels.empty}/>} errorState={<ErrorState title={error??labels.readError} onRetry={()=>controller.retry()} retryLabel={labels.retry}/>}
       footer={state.data?<Toolbar><Button variant="outline" disabled={state.busy||!state.canPrevious||!!state.error||!!state.filterError} onClick={()=>controller.previous()}>{labels.previous}</Button><span data-business-log-page>{labels.page} {state.pageIndex+1}</span><Button variant="outline" disabled={state.busy||!state.canNext||!!state.error||!!state.filterError} onClick={()=>controller.next()}>{labels.next}</Button>{getBusinessLogSnapshot(state.data)!==null&&<span className="xui-code" data-business-log-snapshot>{labels.snapshot}: {getBusinessLogSnapshot(state.data)}</span>}</Toolbar>:undefined}/>
     <PeerDialog.Root open={state.detailOpen} onOpenChange={open=>{if(!open)controller.closeDetail();}}><Dialog.Content finalFocus={()=>lastTrigger.current?.isConnected?lastTrigger.current:refresh.current}><Dialog.Title>{labels.detailTitle}</Dialog.Title><Dialog.Body><Stack><div className="xui-feedback-slot" hidden={!state.detailBusy&&!state.detailError}>{state.detailBusy&&<LoadingState>{labels.loading}</LoadingState>}{state.detailError&&<ErrorState title={detailError!} retryLabel={labels.retry} onRetry={state.detailState==='error'?()=>controller.retryDetail():undefined}/>}</div>
-      {detail&&<><strong className="xui-strong">{detail.event.summary}</strong><dl className="xui-details">{getBusinessLogFacts(detail.event,labels).map(([label,value],index)=><React.Fragment key={index}><dt>{label}</dt><dd className={index!==5&&index!==7?'xui-code':undefined}>{value}</dd></React.Fragment>)}<dt>{labels.object}</dt><dd>{object?(href?<a href={href}>{object.kind}: {object.id}</a>:<span>{object.kind}: {object.id}</span>):labels.unknown}</dd></dl>{detail.state==='available'?<><h3 className="xui-detail-heading">{labels.payload}</h3><RenderBoundary resetKey={detail} fallback={()=><><Alert tone="error">{labels.rendererError}</Alert><pre className="xui-code" style={jsonStyle}>{JSON.stringify(detail.payload,null,2)}</pre></>}><Payload detail={detail} renderers={renderers}/></RenderBoundary></>:<Alert tone="warning">{detail.state==='expired'?labels.expired:labels.unavailable}</Alert>}</>}
+      {detail&&<><strong className="xui-strong">{detail.event.summary}</strong>
+        <MetadataList>
+          {getBusinessLogFactEntries(detail.event,labels).map(({id,label,value})=>
+            <MetadataList.Entry key={id} label={label}>{id==='actor'||id==='result'?value:<code className="xui-code">{value}</code>}</MetadataList.Entry>)}
+          <MetadataList.Entry label={labels.object}>{object?(href?<a href={href}>{object.kind}: {object.id}</a>:<span>{object.kind}: {object.id}</span>):labels.unknown}</MetadataList.Entry>
+        </MetadataList>{detail.state==='available'?<><h3 className="xui-detail-heading">{labels.payload}</h3><RenderBoundary resetKey={detail} fallback={()=><><Alert tone="error">{labels.rendererError}</Alert><pre className="xui-code" style={jsonStyle}>{JSON.stringify(detail.payload,null,2)}</pre></>}><Payload detail={detail} renderers={renderers}/></RenderBoundary></>:<Alert tone="warning">{detail.state==='expired'?labels.expired:labels.unavailable}</Alert>}</>}
     </Stack></Dialog.Body><Dialog.Footer><Button variant="outline" onClick={()=>controller.closeDetail()}>{labels.close}</Button></Dialog.Footer></Dialog.Content></PeerDialog.Root>
   </section>;
 }

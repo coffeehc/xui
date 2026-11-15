@@ -87,8 +87,30 @@ ThemeScope 的 CSS 变量经 React 传到 Select、Combobox、Menu、Tooltip、P
 
 实现验证见 [VALIDATION](VALIDATION.md)。本批证据为 xUI 公共产物和库内合成示例，产品接入与真实后端独立验收。
 
+## 记录展示
+
+三个包从 5.0.1 起支持以下 React 组件，均从 `@coffeehc/xui-react/display` 或根入口导入。完整的[手动查询列表示例](../examples/query-page-react/app.tsx)展示了同一条消息在紧凑主列与宽松详情中的两种组合。
+
+~~~tsx
+<Item title={<Button variant="link" onClick={openRecord}>{record.title}</Button>}
+  description={<Typography.Code value={record.id}/>} align="start" gap="text"/>
+
+<MetadataList gap="content" labelWidth="10rem">
+  <MetadataList.Entry label="标识"><Typography.Code value={record.id}/></MetadataList.Entry>
+  <MetadataList.Entry label="状态">{statusBadge}</MetadataList.Entry>
+</MetadataList>
+~~~
+
+| 组件 | 公开参数 | 主题 component / part |
+| --- | --- | --- |
+| Item | title、leading、description、metadata、actions；gap 使用 Space，align 为 start/center/end，wrap 默认为 true | item 的 root、content、leading、body、title、description、metadata、actions |
+| MetadataList | orientation 默认为 horizontal，可选 vertical；labelWidth 接受 CSS 长度或百分比，横排最多占一半；gap 调整条目间距 | metadataList 的 root |
+| MetadataList.Entry | label 是名称，children 是值，支持链接、Badge、代码和带操作的内容 | metadataList 的 entry、label、value |
+
+Item 默认随可用宽度换行。条目容器保持普通 div，集合可用原生 ul/li，表格直接放在单元格中。可聚焦入口放在标题或 actions。MetadataList 使用 dl，每个 Entry 分组对应的 dt 和 dd，保留值 0 和空文本。列表自身净宽不超过 24rem 时自然堆叠，纵排模式在宽屏仍上下排列。尺寸变化由 CSS 处理，焦点和子组件状态随原节点保留。
+
 ## 后续组件家族
 
 Astryx 的启发包括参数化布局、局部尺寸、可独立使用的字段部件和按组件状态配置样式。本批以这些公共能力承接后续组件。参考固定到 Astryx 提交 3ef7c410f206db889bcccb3badbad13eff6c0eca，具体见 [Stack](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Stack/Stack.tsx)、[Toolbar](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Toolbar/Toolbar.tsx)、[字段部件](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Field/fieldParts.ts) 和[主题契约](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/theme/defineTheme.ts)。
 
-后续的 Item/MetadataList、动作溢出、Tokenizer 与结构化筛选，以及富内容工作区，继续使用这套布局、尺寸、部件与样式契约。它们分别需要自己的公开交互、数据与可访问性验收。
+后续的动作溢出、Tokenizer 与结构化筛选，以及富内容工作区，继续使用这套布局、尺寸、部件与样式契约。它们分别需要自己的公开交互、数据与可访问性验收。

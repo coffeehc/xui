@@ -121,7 +121,7 @@ components:
 
 采用 Overview、Colors、Typography、Layout、Elevation & Depth、Shapes、Components、Do's and Don'ts 八段及可选 YAML token 前言组织。此组织方式不要求安装组件库、外部服务、特定设计工具或格式 CLI。
 
-规范版本：5.0.0。当前5.0分支统一发展布局、字段、尺寸与组件样式配置，三个包与规范同步版本。升级按固定源码 SHA、sourceGeneration、公开合同变化与消费实例核对，已有产品分别记录验收结果。
+规范版本：5.0.1。当前5.0分支统一发展布局、字段、只读记录、尺寸与组件样式配置，三个包与规范同步版本。升级按固定源码 SHA、sourceGeneration、公开合同变化与消费实例核对，已有产品分别记录验收结果。
 
 ### React 唯一 UI 与运行时边界
 
@@ -2634,3 +2634,5 @@ Stack、Grid、Toolbar 的方向、对齐、间距和分组使用公开参数。
 Field.Root/Label/Control/Help/Status 支持独立组合，FormLayout 提供按容器宽度响应的标签横排。宿主提供 invalid 与校验消息，布局、尺寸和主题变更保持当前字段节点及草稿。FieldLabelWidth 通过 field-label-width 组件变量配置。
 
 ThemeScope 和 compileComponentTheme 以公开 component/part、变体、尺寸、状态及环境条件编译作用域 CSS。产品可以在公开部件的 className/style、Input/Select 的 controlProps 和主题配方配置样式，配方使用语义变量并验收可访问性。派生浮层接收 React 作用域的主题变量与尺寸，主控件 ref、表单值与事件仍按其公开接口连接。CSS归属检查允许这些已公开的部件和配置，推荐配方作为默认主题提供。
+
+记录主列和列表条目使用 Item 组合标题、前置内容、描述、元信息与操作。宿主选择能打开记录的链接或按钮。MetadataList 用原生描述列表呈现只读名称和值，各 Entry 在同一行组内保留阅读顺序。横排时标签可调宽，列表自身净宽不超过 24rem 时值移至标签下方；显式纵排适合长文本。两者使用 Space 调间距，具名部件通过作用域主题配置。具体入口与部件见[记录展示](FOUNDATIONS_V5.md#记录展示)。

@@ -215,7 +215,7 @@
   .xui-model-profile-catalog>.xui-input {flex:1 1 var(--layout-field-min);min-inline-size:0;}
   .xui-model-profile-capabilities {display:flex;flex-wrap:wrap;gap:var(--layout-field-gap);}
   .xui-model-profile .xui-choice-label {display:inline-flex;align-items:center;gap:var(--space-control-gap);min-inline-size:0;}
-  .xui-model-profile-result dl {display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-control-gap);}
+  .xui-model-profile-result dl:not(.xui-metadata-list) {display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-control-gap);}
   .xui-model-profile-result dd {margin:0;font-variant-numeric:tabular-nums;}
   :is(.xui-input,.xui-select,.xui-input-group)[data-control-size='sm'] {min-height:var(--control-height-sm);min-block-size:var(--control-height-sm);}
   :is(.xui-input,.xui-select,.xui-input-group)[data-control-size='lg'] {min-height:var(--control-height-lg);min-block-size:var(--control-height-lg);}

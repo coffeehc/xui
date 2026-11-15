@@ -14,6 +14,7 @@ test('a combined task finds both recipes and keeps live filtering separate', () 
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(new Set(result.stdout.match(/^## .+$/gm)), new Set(['## 手动查询列表', '## 打开表格行详情并返回原行']));
   assert.match(result.stdout, /QueryForm, QueryField/);
+  assert.match(result.stdout, /Item, MetadataList/);
   assert.match(result.stdout, /Sheet\.Content\.finalFocus/);
   assert.match(result.stdout, /examples\/query-page-react\/app\.tsx/);
   for (const term of ['即时筛选', 'searchtoolbar']) {

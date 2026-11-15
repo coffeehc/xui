@@ -1,4 +1,5 @@
 import type {IconShape} from './icon-shape.js';
+export { Item, MetadataList, type ItemProps, type MetadataListProps, type MetadataEntryProps } from './record-display.js';
 export type {IconShape} from './icon-shape.js';
 import {bindOverflowTextPresentation} from './overflow-text.js';
 import {OverflowTextInteraction} from './overflow-text-context.js';

@@ -14,3 +14,15 @@ export const valid=<ThemeScope name="brand"><ControlSizeProvider size="sm">
 const conflicting=<Grid columns={2} minItemWidth="20rem"/>;
 // @ts-expect-error A component theme only targets its public parts.
 compileComponentTheme('brand',[{component:'input',part:'label',style:{}}]);
+
+import {Item, MetadataList} from '@coffeehc/xui-react/display';
+export const record = <Item title="Order" description="Review" leading={<span/>} metadata={0} actions={<button>Open</button>} gap="text" align="end" wrap/>;
+export const facts = <MetadataList orientation="vertical" gap="section" labelWidth="30%">
+  <MetadataList.Entry label="Record">{record}</MetadataList.Entry>
+</MetadataList>;
+compileComponentTheme('records', [{component:'item',part:'actions',style:{gap:'var(--space-content-gap)'}},
+  {component:'metadataList',part:'value',style:{color:'var(--foreground)'}}]);
+// @ts-expect-error A read-only value isn't an Item part.
+compileComponentTheme('records', [{component:'item',part:'value',style:{}}]);
+// @ts-expect-error Read-only entry spacing is expressed with gap.
+compileComponentTheme('records', [{component:'metadataList',part:'entry',size:'sm',style:{}}]);

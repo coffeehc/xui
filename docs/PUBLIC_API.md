@@ -1358,3 +1358,9 @@ React `/table`、`/data-table` 与根入口正式导出 `TableRowTone`、`TableR
 现有 @coffeehc/xui-react/layout 入口新增 ControlSizeProvider、ThemeScope、compileComponentTheme、Toolbar.Group、Grid.Item 和 FormLayout，导出 ControlSize、Space、ThemeStyle、ComponentThemeRule、ThemeComponent、StackProps、GridProps 与 ToolbarProps。forms 入口新增 Field.Root/Label/Control/Help/Status 和输入控件的 controlProps，仍支持便利 Field。SearchToolbar.filters 是同一公开查询栏的可选槽。
 
 完整参数、覆盖顺序及 CSS 编译约束见 [基础组件合同](FOUNDATIONS_V5.md)。这些能力保持三包同版本和宿主 React/Base UI 单实例，正式消费示例见 [基础组件示例](../examples/foundations-v5-react/app.tsx)。
+
+## 记录展示（5.0.1）
+
+React 的 `/display` 与根入口公开 Item、MetadataList、ItemProps、MetadataListProps 和 MetadataEntryProps。组件参数、Entry 语义和主题部件见[记录展示](FOUNDATIONS_V5.md#记录展示)。
+
+业务日志的 `runtime/business-log.getBusinessLogFactEntries(event, labels)` 提供有序的 id、label、value，字段 id 跨语言稳定。原 getBusinessLogFacts 仍返回同序的名称/值数组。

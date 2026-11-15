@@ -1,3 +1,4 @@
+import {MetadataList} from './record-display.js';
 import {createStructuredLogViewController,type StructuredLogViewController} from '@coffeehc/xui-runtime/component-views';
 import type {StructuredLogOptions} from '@coffeehc/xui-runtime/structured-log';
 import {useOwnedController,useViewRelease,assertControllerProps} from './controller.js';
@@ -88,8 +89,28 @@ function StructuredLogExplorerContent({viewController:injected,controller:borrow
       emptyState={<EmptyState title={labels.empty} align="center"/>} errorState={<ErrorState title={state.error??labels.empty} retryLabel={labels.retry} onRetry={()=>controller.retry()}/>}
       footer={state.data?<Toolbar><Button variant="outline" disabled={state.busy||!state.canPrevious||!!state.error} onClick={()=>controller.previous()}>{labels.previous}</Button><span data-log-page>{labels.page} {state.pageIndex+1}</span><Button variant="outline" disabled={state.busy||!state.canNext||!!state.error} onClick={()=>controller.next()}>{labels.next}</Button><span className="xui-code" data-log-snapshot>{labels.asOf}: {state.data.page.as_of}</span></Toolbar>:undefined}/>
     <PeerDialog.Root open={state.detailOpen} onOpenChange={open=>{if(!open)controller.closeDetail();}}><Dialog.Content finalFocus={()=>lastTrigger.current?.isConnected?lastTrigger.current:refresh.current}><Dialog.Title>{labels.detailTitle}</Dialog.Title><Dialog.Body><Stack><div className="xui-feedback-slot" hidden={!state.detailBusy&&!state.detailError}>{state.detailBusy&&<LoadingState>{labels.loading}</LoadingState>}{state.detailError&&<ErrorState title={state.detailError} onRetry={state.detailState==='error'?()=>controller.retryDetail():undefined} retryLabel={labels.retry}/>}</div>
-      {detail&&<><strong className="xui-strong">{detail.facts.summary}</strong>{state.detailState==='expired'&&<Alert tone="warning">{labels.expired}</Alert>}<dl className="xui-details">{[[labels.recordId,detail.id],[labels.groupId,detail.group_id],[labels.occurredAt,detail.occurred_at??labels.unknown],[labels.recordedAt,detail.recorded_at??labels.unknown],[labels.operation,detail.facts.operation||'—'],[labels.retryable,tri(detail.facts.retryable)],[labels.userFixable,tri(detail.facts.user_fixable)]].map(([label,value],index)=><React.Fragment key={label}><dt>{label}</dt><dd className={index<5?'xui-code':undefined}>{value}</dd></React.Fragment>)}<dt>{labels.source}</dt><dd>{detail.facts.source}</dd><dt>{labels.severity}</dt><dd>{detail.facts.severity}</dd><dt>{labels.nature}</dt><dd>{detail.facts.nature}</dd><dt>{labels.category}</dt><dd>{detail.facts.category||'—'}</dd><dt>{labels.component}</dt><dd>{detail.facts.component||'—'}</dd><dt>{labels.code}</dt><dd className="xui-code">{detail.facts.code||'—'}</dd><dt>{labels.requestId}</dt><dd>{identifier(detail.facts.request_id,labels.requestId)}</dd><dt>{labels.traceId}</dt><dd>{identifier(detail.facts.trace_id,labels.traceId)}</dd><dt>{labels.subject}</dt><dd>{detail.facts.subject?reference(detail.facts.subject):labels.unknown}</dd><dt>{labels.related}</dt><dd>{detail.related.map((value,index)=><div key={index}>{reference(value)}</div>)}</dd></dl>
-      {detail.details_retained&&<><h3 className="xui-detail-heading">{labels.detail}</h3><pre className="xui-code" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{detail.detail??labels.unknown}</pre><h3 className="xui-detail-heading">{labels.stack}</h3><pre className="xui-code" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{detail.stack??labels.unknown}</pre></>}<h3 className="xui-detail-heading">{labels.attributes}</h3><dl className="xui-details">{Object.entries(detail.attributes).map(([key,value])=><React.Fragment key={key}><dt>{key}</dt><dd>{value}</dd></React.Fragment>)}</dl></>}
+      {detail&&<><strong className="xui-strong">{detail.facts.summary}</strong>{state.detailState==='expired'&&<Alert tone="warning">{labels.expired}</Alert>}
+      <MetadataList>
+        <MetadataList.Entry label={labels.recordId}><code className="xui-code">{detail.id}</code></MetadataList.Entry>
+        <MetadataList.Entry label={labels.groupId}><code className="xui-code">{detail.group_id}</code></MetadataList.Entry>
+        <MetadataList.Entry label={labels.occurredAt}><code className="xui-code">{detail.occurred_at??labels.unknown}</code></MetadataList.Entry>
+        <MetadataList.Entry label={labels.recordedAt}><code className="xui-code">{detail.recorded_at??labels.unknown}</code></MetadataList.Entry>
+        <MetadataList.Entry label={labels.operation}><code className="xui-code">{detail.facts.operation||'—'}</code></MetadataList.Entry>
+        <MetadataList.Entry label={labels.retryable}>{tri(detail.facts.retryable)}</MetadataList.Entry>
+        <MetadataList.Entry label={labels.userFixable}>{tri(detail.facts.user_fixable)}</MetadataList.Entry>
+        <MetadataList.Entry label={labels.source}>{detail.facts.source}</MetadataList.Entry>
+        <MetadataList.Entry label={labels.severity}>{detail.facts.severity}</MetadataList.Entry>
+        <MetadataList.Entry label={labels.nature}>{detail.facts.nature}</MetadataList.Entry>
+        <MetadataList.Entry label={labels.category}>{detail.facts.category||'—'}</MetadataList.Entry>
+        <MetadataList.Entry label={labels.component}>{detail.facts.component||'—'}</MetadataList.Entry>
+        <MetadataList.Entry label={labels.code}><code className="xui-code">{detail.facts.code||'—'}</code></MetadataList.Entry>
+        <MetadataList.Entry label={labels.requestId}>{identifier(detail.facts.request_id,labels.requestId)}</MetadataList.Entry>
+        <MetadataList.Entry label={labels.traceId}>{identifier(detail.facts.trace_id,labels.traceId)}</MetadataList.Entry>
+        <MetadataList.Entry label={labels.subject}>{detail.facts.subject?reference(detail.facts.subject):labels.unknown}</MetadataList.Entry>
+        <MetadataList.Entry label={labels.related}>{detail.related.map((value,index)=><div key={index}>{reference(value)}</div>)}</MetadataList.Entry>
+      </MetadataList>
+      {detail.details_retained&&<><h3 className="xui-detail-heading">{labels.detail}</h3><pre className="xui-code" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{detail.detail??labels.unknown}</pre><h3 className="xui-detail-heading">{labels.stack}</h3><pre className="xui-code" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{detail.stack??labels.unknown}</pre></>}<h3 className="xui-detail-heading">{labels.attributes}</h3>
+      <MetadataList>{Object.entries(detail.attributes).map(([key,value])=><MetadataList.Entry key={key} label={key}>{value}</MetadataList.Entry>)}</MetadataList></>}
     </Stack></Dialog.Body><Dialog.Footer><Button variant="outline" onClick={()=>controller.closeDetail()}>{labels.close}</Button></Dialog.Footer></Dialog.Content></PeerDialog.Root>
   </section>;
 }

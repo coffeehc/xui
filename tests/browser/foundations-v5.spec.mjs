@@ -71,3 +71,23 @@ test('scoped component styles and narrow container wrapping',async({page})=>{
   await input.press('Tab');
   await expect(input).toHaveValue('Long draft');
 });
+
+test('standalone item wraps its action while keeping the same keyboard target',async({page})=>{
+  await page.goto('/foundations-v5-react/');
+  const edit=page.getByRole('button',{name:'Edit record'});
+  const item=page.locator('[data-xui-component="item"][data-xui-part="root"]').filter({has:edit});
+  const title=item.getByText('Research project',{exact:true});
+  await edit.focus();
+  const original=await edit.elementHandle();
+  const wide=await title.boundingBox();
+  expect((await edit.boundingBox()).x).toBeGreaterThan(wide.x+wide.width);
+  await page.setViewportSize({width:360,height:800});
+  await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+  await expect.poll(async()=>(await edit.boundingBox()).y-(await title.boundingBox()).y).toBeGreaterThan(0);
+  expect(await edit.evaluate((node,previous)=>previous===node,original)).toBe(true);
+  await expect(edit).toBeFocused();
+  await edit.press('Enter');
+  await expect(page.getByRole('dialog',{name:'Edit record'})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(edit).toBeFocused();
+});

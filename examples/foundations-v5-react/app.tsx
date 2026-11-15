@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { ControlSizeProvider, ThemeScope, compileComponentTheme, Stack, Grid, Toolbar, FormLayout, FormGrid, PageHeader, type ControlSize } from '@coffeehc/xui-react/layout';
 import { Field, Input, SimpleSelect } from '@coffeehc/xui-react/forms';
 import { InputGroup } from '@coffeehc/xui-react/forms';
+import { Item } from '@coffeehc/xui-react/display';
 import { Button } from '@coffeehc/xui-react/button';
 import { SearchToolbar, QueryForm, QueryField } from '@coffeehc/xui-react/search-toolbar';
 import { Sheet } from '@coffeehc/xui-react/sheet';
@@ -35,7 +36,9 @@ function App() {
           <DateTimePicker label="Planned time" value={null} onValueChange={() => { }}/>
         </Grid>
         <ThemeScope name="baseline"><Button variant="secondary">Baseline appearance</Button></ThemeScope>
-        <Button ref={trigger} variant="secondary" onClick={() => setOpen(true)}>Edit record</Button>
+        <Item title="Research project" align="start" actions={
+          <Button ref={trigger} variant="secondary" onClick={() => setOpen(true)}>Edit record</Button>
+        }/>
         <Sheet.Root open={open} onOpenChange={setOpen}>
           <Sheet.Content finalFocus={trigger} aria-label="Record editor">
             <Sheet.Header><Sheet.Title>Edit record</Sheet.Title></Sheet.Header>

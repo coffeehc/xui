@@ -23,6 +23,7 @@ async function focusReachable(locator){
 async function query(page,agent='demo-agent'){await field(page).fill(agent);await page.getByRole('button',{name:'查询消息',exact:true}).click();await expect(results(page).getByRole('row')).toHaveCount(6);}
 
 test('manual query and row detail: one submitted read, Escape restores the opening button', async ({page}) => {
+  await page.setViewportSize({width:1280,height:480});
   await setup(page);
   const requests = () => page.evaluate(() => window.queryDemo.requestCount());
   const agent = field(page);
@@ -35,6 +36,11 @@ test('manual query and row detail: one submitted read, Escape restores the openi
 
   await agent.fill('unsubmitted-agent');
   const trigger = row.getByRole('button', {name: '新消息等待处理', exact: true});
+  await trigger.focus();
+  await trigger.evaluate(node=>node.scrollIntoView({block:'center',inline:'nearest'}));
+  const scroll = () => results(page).evaluate(table=>{const body=table.closest('.xui-data-table-body');return [body.scrollLeft,body.scrollTop,window.scrollY];});
+  const position = await scroll();
+  expect(position.some(offset=>offset>0)).toBe(true);
   await trigger.press('Enter');
   const sheet = page.getByRole('dialog', {name: '消息详情'});
   await expect(sheet).toBeVisible();
@@ -43,6 +49,7 @@ test('manual query and row detail: one submitted read, Escape restores the openi
   await page.keyboard.press('Escape');
   await expect(sheet).toBeHidden();
   await expect(trigger).toBeFocused();
+  expect(await scroll()).toEqual(position);
   await expect(agent).toHaveValue('unsubmitted-agent');
   expect(await requests()).toBe(1);
 });
@@ -136,3 +143,35 @@ for(const mode of ['light','dark','system']){
   });
 }
 async function queryEmpty(page,agent){await field(page).fill(agent);await page.getByRole('button',{name:'查询消息',exact:true}).click();await expect(page.getByRole('button',{name:'查询消息',exact:true})).toBeEnabled();}
+
+test('record parts keep long identifiers readable in a narrow sheet on a wide page',async({page},info)=>{
+  await page.setViewportSize({width:1440,height:960});
+  await setup(page,'light',true);
+  const identifier='research-'+ '0123456789abcdef'.repeat(12);
+  await query(page,identifier);
+  const trigger=results(page).getByRole('button',{name:/研究任务已完成/}).first();
+  await trigger.press('Enter');
+  const sheet=page.getByRole('dialog',{name:'消息详情'});
+  // Scope the semantic label and value to the same native dl group.
+  const pair=sheet.locator('dl > div').filter({has:page.getByText('Agent ID',{exact:true})});
+  const label=pair.getByRole('term'),value=pair.getByRole('definition');
+  await expect(value).toHaveText(identifier);
+  const wide=await label.boundingBox();
+  expect((await value.boundingBox()).x).toBeGreaterThanOrEqual(wide.x+wide.width);
+  expect(wide.width).toBeCloseTo(await label.evaluate(node=>{const probe=document.createElement('span');probe.style.cssText='display:block;width:var(--layout-field-min)';node.append(probe);const width=probe.getBoundingClientRect().width;probe.remove();return width;}),0);
+  expect(await label.evaluate(node=>getComputedStyle(node).color)).not.toBe(await value.evaluate(node=>getComputedStyle(node).color));
+  await info.attach('record-detail-wide.png',{body:await page.screenshot(),contentType:'image/png'});
+  const valueNode=await value.elementHandle();
+  await sheet.evaluate(node=>{node.style.inlineSize='22rem';});
+  await expect.poll(async()=>(await value.boundingBox()).y-(await label.boundingBox()).y).toBeGreaterThan(0);
+  await page.setViewportSize({width:360,height:800});
+  await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+  await settle(page);
+  expect(await value.evaluate((node,previous)=>node===previous,valueNode)).toBe(true);
+  expect(await sheet.evaluate(node=>node.scrollWidth<=node.clientWidth+1)).toBe(true);
+  expect(await value.evaluate(node=>node.scrollWidth<=node.clientWidth+1)).toBe(true);
+  await info.attach('record-detail-narrow.png',{body:await page.screenshot(),contentType:'image/png'});
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  expect(await page.evaluate(()=>window.queryDemo.requestCount())).toBe(1);
+});

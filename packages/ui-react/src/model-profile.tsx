@@ -1,6 +1,7 @@
 import * as React from 'react';
 import {createModelProfileController, modelProfileStoredKey, modelProfileProviders, type ModelProfileController, type ModelProfileControllerOptions, type ModelProfileConfig, type ModelProfileState, type ModelProfileField, type ModelProfileCommittedSave} from '@coffeehc/xui-runtime/model-profile';
 import {createPasswordInputController} from '@coffeehc/xui-runtime/display';
+import {MetadataList} from './record-display.js';
 import {Button} from './button.js';
 import {Field, Fieldset, Input, Textarea, SimpleSelect, Checkbox} from './forms.js';
 import {PasswordInput, type PasswordInputHandle} from './text-inputs.js';
@@ -155,7 +156,13 @@ function ModelProfileFields({controller, labels: overrides, slots, disabled: vie
       {!embedding && <Field label={labels.default_policy} error={issue('default_policy')}><Textarea rows={5} value={state.policyText} disabled={disabled} readOnly={locked} onChange={event => controller.setPolicyText(event.target.value)}/></Field>}
       {slots?.advanced?.(context)}
     </Stack></Disclosure>
-    {state.testResult && <Disclosure title={labels.result} open={resultOpen} onOpenChange={setResultOpen}><div className="xui-model-profile-result" role="status">{slots?.result ? slots.result(context) : <><strong>{state.testResult.passed ? labels.tested : labels.testFailed}</strong><p>{state.testResult.summary}</p><dl><dt>{labels.elapsed}</dt><dd>{state.testResult.elapsed_ms}</dd>{state.testResult.embedding && <><dt>{labels.vectorCount}</dt><dd>{state.testResult.embedding.count}</dd><dt>{labels.dimensions}</dt><dd>{state.testResult.embedding.dimensions}</dd></>}</dl></>}</div></Disclosure>}
+    {state.testResult && <Disclosure title={labels.result} open={resultOpen} onOpenChange={setResultOpen}><div className="xui-model-profile-result" role="status">{slots?.result ? slots.result(context) : <><strong>{state.testResult.passed ? labels.tested : labels.testFailed}</strong><p>{state.testResult.summary}</p><MetadataList>
+      <MetadataList.Entry label={labels.elapsed}>{state.testResult.elapsed_ms}</MetadataList.Entry>
+      {state.testResult.embedding && <>
+        <MetadataList.Entry label={labels.vectorCount}>{state.testResult.embedding.count}</MetadataList.Entry>
+        <MetadataList.Entry label={labels.dimensions}>{state.testResult.embedding.dimensions}</MetadataList.Entry>
+      </>}
+    </MetadataList></>}</div></Disclosure>}
     {(state.error === 'save_unknown' || needsRead) && <Alert tone="error">{needsRead ? labels.savedReload : errorMessage}{(state.saveReceipt?.profile_id || state.data!.profile_id) && <Button type="button" variant="text" onClick={() => void controller.load()}>{labels.reload}</Button>}</Alert>}
     <FormActions secondary={<><Button type="button" variant="text" disabled={locked || busy || !state.dirty || state.error === 'save_unknown'} onClick={() => controller.reset()}>{labels.reset}</Button>{slots?.actions?.(context)}</>}>
       <Button type="button" variant="outline" disabled={locked || busy} aria-busy={state.operation === 'test'} onClick={() => void action('test')}>{state.operation === 'test'&&<Spinner/>}{labels.test}</Button>

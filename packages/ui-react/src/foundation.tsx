@@ -46,6 +46,8 @@ export function spaceValue(space: Space): string {
 }
 const componentParts = {
     button: ['root'], toolbar: ['root', 'group'], field: ['root', 'label', 'control', 'help', 'status'],
+    item: ['root', 'content', 'leading', 'body', 'title', 'description', 'metadata', 'actions'],
+    metadataList: ['root', 'entry', 'label', 'value'],
     input: ['control'], inputGroup: ['root', 'addon', 'action'], select: ['control'], textarea: ['control'],
 } as const;
 /** Public component names and parts accepted by the theme compiler. */
@@ -55,7 +57,7 @@ export type ComponentThemeRule = {
         component: C;
         part: (typeof componentParts)[C][number];
         variant?: C extends 'button' ? 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'link' | 'text' : never;
-        size?: ControlSize | 'xs';
+        size?: C extends 'item' | 'metadataList' ? never : ControlSize | 'xs';
         state?: 'hover' | 'pressed' | 'focus-visible' | 'disabled' | 'readOnly' | 'invalid';
         /** Environment conditions are combined, preserving rule order. */
         when?: {
@@ -87,7 +89,7 @@ export function compileComponentTheme(name: string, rules: readonly ComponentThe
             throw new TypeError('Unknown component theme part');
         if (rule.variant !== undefined && (rule.component !== 'button' || !['primary', 'secondary', 'outline', 'ghost', 'destructive', 'link', 'text'].includes(rule.variant)))
             throw new TypeError('Unknown component theme variant');
-        if (rule.size !== undefined && !['sm', 'default', 'lg', 'xs'].includes(rule.size))
+        if (rule.size !== undefined && (['item', 'metadataList'].includes(rule.component) || !['sm', 'default', 'lg', 'xs'].includes(rule.size)))
             throw new TypeError('Unknown component theme size');
         if (rule.state !== undefined && !Object.hasOwn(states, rule.state))
             throw new TypeError('Unknown component theme state');

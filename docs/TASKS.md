@@ -37,11 +37,24 @@ import { DataTable } from '@coffeehc/xui-react/data-table';
 import { DataTable } from '@coffeehc/xui-react/data-table';
 import { Button } from '@coffeehc/xui-react/button';
 import { Sheet } from '@coffeehc/xui-react/sheet';
+import { Item, MetadataList } from '@coffeehc/xui-react/display';
 ```
 
-在列的 `cell` 中用按钮打开当前记录，保存该按钮的引用。宿主控制选中的记录和 `Sheet.Root` 的开关，`Sheet.Content.finalFocus` 指回打开详情的按钮。关闭后可从原行继续键盘操作。
+在主列用 `Item` 组合标题按钮和记录标识，在 `Sheet.Body` 用 `MetadataList.Entry` 配对字段名与值。在列的 `cell` 中用按钮打开当前记录，保存该按钮的引用。宿主控制选中的记录和 `Sheet.Root` 的开关，`Sheet.Content.finalFocus` 指回打开详情的按钮。关闭后可从原行继续键盘操作。
 
-[Sheet 用法](COMPONENTS.md#弹层与工具栏) · [结果行与详情示例](../examples/query-page-react/app.tsx) · [OVERLAY-004](ADOPTION_CHECKLIST.md#表单数据表格和弹层) · [关闭后回焦用例](../tests/browser/query-page.spec.mjs)
+[记录展示用法](FOUNDATIONS_V5.md#记录展示) · [Sheet 用法](COMPONENTS.md#弹层与工具栏) · [结果行与详情示例](../examples/query-page-react/app.tsx) · [OVERLAY-004](ADOPTION_CHECKLIST.md#表单数据表格和弹层) · [关闭后回焦用例](../tests/browser/query-page.spec.mjs)
+
+## 在列表主列组合记录条目，展示只读字段
+
+关键词：记录条目、列表条目、主列标题、条目操作、只读字段、名称和值、元数据列表、键值对
+
+```tsx
+import { Item, MetadataList } from '@coffeehc/xui-react/display';
+```
+
+用 Item 的 title、description、metadata 和 actions 排列列表或表格主列的记录。将只读字段放入 MetadataList，每个 Entry 用 label 命名，值作为 children。用 gap 配置密度，测试长值、窄容器和条目操作的键盘焦点。
+
+[参数与主题部件](FOUNDATIONS_V5.md#记录展示) · [记录主列及只读字段示例](../examples/query-page-react/app.tsx) · [独立条目操作示例](../examples/foundations-v5-react/app.tsx) · [SLOT-002、SLOT-004、SLOT-007](ADOPTION_CHECKLIST.md#每个页面和组件的-slot-矩阵)
 
 ## 输入时即时筛选列表
 

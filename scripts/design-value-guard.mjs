@@ -183,6 +183,9 @@ export async function auditDesignSources({ root = process.cwd(), availableTokens
         const publicGrid = file === 'packages/ui-react/src/layout.tsx' && (
           prop === 'gridTemplateColumns' && (raw === '\x60repeat($' + '{columns},minmax(0,1fr))\x60' || raw.includes('minItemWidth'))
           || prop === 'gridColumn' && raw === '\x60span $' + '{span}\x60');
+        if (file === 'packages/ui-react/src/record-display.tsx' && prop === 'gridTemplateColumns' && raw === '`minmax(0,min(${labelWidth},50%)) minmax(0,1fr)`') {
+          exceptions.add('Public MetadataList labelWidth'); return;
+        }
         if (publicGrid) { exceptions.add('Public Grid columns, minItemWidth and span'); return; }
         let hasNumericOffset = false;
         const scanNumber = value => { if (ts.isNumericLiteral(value) && Number(value.text) !== 0) hasNumericOffset = true; ts.forEachChild(value, scanNumber); };
