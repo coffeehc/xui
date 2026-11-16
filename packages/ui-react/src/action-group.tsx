@@ -2,7 +2,7 @@ import {compoundPart} from './foundation.js';
 import * as React from 'react';
 import { Toolbar } from '@base-ui/react/toolbar';
 import { Button } from './button.js';
-import { branded, cx } from './shared.js';
+import { branded, cx, hasContent } from './shared.js';
 
 export const ButtonGroup = {
   Root({className, ...props}: React.ComponentProps<typeof Toolbar.Root>) {
@@ -20,6 +20,6 @@ export function ClickableCard({href, onAction, title, children, className, ...pr
     {href !== undefined
       ? <a {...compoundPart('clickableCard','action')} className="xui-card-primary" href={href}>{title}</a>
       : <button {...compoundPart('clickableCard','action')} className="xui-card-primary" type="button" onClick={onAction}>{title}</button>}
-    {React.Children.count(children)>0 && <div {...compoundPart('clickableCard','content')} className="xui-card-secondary">{children}</div>}
+    {hasContent(children) && <div {...compoundPart('clickableCard','content')} className="xui-card-secondary">{children}</div>}
   </article>;
 }

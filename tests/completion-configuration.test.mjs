@@ -14,8 +14,19 @@ import {FormRepeater} from '../packages/ui-react/dist/form-repeater.js';
 import {JsonEditor} from '../packages/ui-react/dist/json-editor.js';
 import {QRCode} from '../packages/ui-react/dist/qr-code.js';
 import {Table,TableRow,TableCell} from '../packages/ui-react/dist/table.js';
+import {ClickableCard} from '../packages/ui-react/dist/action-group.js';
+import {Blockquote} from '../packages/ui-react/dist/reading.js';
 const h=React.createElement,noop=()=>{},rows=[{id:'a',title:'甲',column:'unknown'},{id:'b',title:'乙',column:'todo'}],key=row=>row.id,item=row=>row.title;
 const scope=node=>h(ThemeScope,{name:'test'},h(ControlSizeProvider,{size:'lg'},node));
+
+test('可选次要内容和引用署名保留零值，布尔与空片段不生成空白区域',()=>{
+ for(const empty of [undefined,null,false,true,'',h(React.Fragment,null),[null,false]]){
+  assert.doesNotMatch(render(h(ClickableCard,{title:'记录',onAction:noop},empty)),/xui-card-secondary/);
+  assert.doesNotMatch(render(h(Blockquote,{attribution:empty},'正文')),/<figcaption/);
+ }
+ assert.match(render(h(ClickableCard,{title:'记录',onAction:noop},0)),/xui-card-secondary">0<\/div>/);
+ assert.match(render(h(Blockquote,{attribution:0},'正文')),/<figcaption[^>]*>0<\/figcaption>/);
+});
 
 test('内容槽保留零值、稳定身份与原语义，主题和尺寸不增加包装DOM',()=>{
  const html=render(scope(h('main',null,h(Comment,{author:0,avatar:0,time:0,actions:0},0),h(Timeline,{label:'历史',items:[{id:'zero',title:0,time:0,children:0}]}))));

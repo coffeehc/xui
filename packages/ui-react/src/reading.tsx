@@ -1,12 +1,12 @@
 import {useComponentPresentation,type ComponentPresentationProps} from './component-presentation.js';
 import * as React from 'react';
 import {parseHttpURL} from '@coffeehc/xui-runtime/text-links';
-import {cx} from './shared.js';
+import {cx,hasContent} from './shared.js';
 
 export function Blockquote({controlSize,rootProps,attribution,children,className,...props}:React.ComponentProps<'blockquote'> & {attribution?:React.ReactNode} & ComponentPresentationProps<'figure'>) {
   const presentation=useComponentPresentation('blockquote',controlSize);
   return presentation.wrap(<figure {...presentation.root(rootProps,"xui-quotation")}><blockquote {...presentation.part('quote')} {...props} className={cx('xui-blockquote',className)}>{children}</blockquote>
-    {attribution!=null && <figcaption {...presentation.part('attribution')}>{attribution}</figcaption>}
+    {hasContent(attribution) && <figcaption {...presentation.part('attribution')}>{attribution}</figcaption>}
   </figure>);
 }
 export function Citation({controlSize,rootProps,href,children,className,...props}:React.ComponentProps<'a'> & {href:string} & ComponentPresentationProps<'cite'>) {
