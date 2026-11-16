@@ -4,7 +4,9 @@
     "exportName": "FormWorkbench",
     "styles": [
       "floating",
-      "configuration-tools"
+      "configuration-tools",
+      "workspace-tools",
+      "table-resize"
     ]
   },
   "config": {

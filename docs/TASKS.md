@@ -543,3 +543,16 @@ import { Tokenizer } from '@coffeehc/xui-react/tokenizer';
 ```
 
 用 FormLayout 设默认标签布局，Field 局部覆盖，labelActions 放独立操作。SimpleSelect 的 renderOption/renderValue 保留原生值，readOnly 保留表单值。Tokenizer 的 searchValue/open 与反馈由宿主按请求事实更新，filterOption=null 接受已过滤候选。高级键值与 JSON 编辑复用只读、文案、数量和格式配置。[记录工作台](../examples/foundations-v5-react/form-workbench.tsx) · [完整配置](FOUNDATIONS_V5.md#表单与选择器配置深度) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 配置表格列、分页选择、列表与菜单
+
+关键词：表格列配置、列显隐、列顺序、列对齐、截断、受控排序、跨页选择、当前页全选、批量部分失败、列表状态、菜单说明、快捷键提示、勾选菜单、单选菜单、DataTable、List、Menu、TableActions
+
+```tsx
+import { DataTable, TableSelectionToolbar } from '@coffeehc/xui-react/data-table';
+import { List } from '@coffeehc/xui-react/lists';
+import { Menu } from '@coffeehc/xui-react/menu';
+import { TableActions } from '@coffeehc/xui-react/table';
+```
+
+DataTable 用 columnOrder/columnVisibility 控制列，用 sorting 接收排序事实，用 selection 接收显式 ID 集合。当前页全选跳过不可选行，保留分页外身份；TableSelectionToolbar 只组合操作，部分成功及失败重试由宿主处理。List 配合 Item 呈现相同记录；Menu.View 用 checkbox/radio-group 表达显示偏好，description/shortcut 分别提供说明和提示。TableActions 收纳行操作，详情关闭经原解析器回焦。[完整配置](FOUNDATIONS_V5.md#表格列表与菜单配置深度) · [同一记录工作台](../examples/foundations-v5-react/record-collection.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)

@@ -49,3 +49,5 @@ export function validateDataTableKeys<T>(rows: readonly T[], columns: readonly {
 }
 
 export {createDataTableColumnSizingController,type DataTableColumnWidths,type DataTableColumnResizeOptions,type DataTableColumnSizingOptions,type DataTableColumnSizingChange,type DataTableColumnResizeDraft,type DataTableColumnSizingState,type DataTableColumnSizingController} from './data-table-sizing.js';
+
+export {selectionState as getDataTableSelectionState,setSelection as setDataTableSelection} from './selection.js';

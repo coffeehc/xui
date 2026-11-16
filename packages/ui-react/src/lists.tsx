@@ -1,11 +1,18 @@
 import * as React from 'react';
 import {cx} from './shared.js';
+import {compoundPart,spaceValue,type Space} from './foundation.js';
+
+/** 原生列表的间距、内边距和分隔线；复合内容复用 Item。 */
+export type ListProps=React.ComponentProps<'ul'>&{separators?:boolean;gap?:Space;padding?:Space};
+/** selected/expanded 是宿主事实；disabled 保护本项的 Action/Link，内嵌条目独立。 */
+export type ListItemProps=React.ComponentProps<'li'>&{selected?:boolean;disabled?:boolean;expanded?:boolean};
+const ListItemContext=/* @__PURE__ */ React.createContext(false);
 
 export const List = {
-  Root({className,...props}:React.ComponentProps<'ul'>) { return <ul {...props} className={cx('xui-record-list',className)}/>; },
-  Item(props:React.ComponentProps<'li'>) { return <li {...props}/>; },
-  Action({className,type='button',...props}:React.ComponentProps<'button'>) { return <button {...props} type={type} className={cx('xui-list-link xui-list-action',className)}/>; },
-  Link({className,...props}:React.ComponentProps<'a'>) { return <a {...props} className={cx('xui-list-link',className)}/>; },
+  Root({className,separators=true,gap,padding,style,...props}:ListProps) { return <ul {...props} {...compoundPart('list','root')} data-separators={separators} style={{rowGap:gap&&spaceValue(gap),padding:padding&&spaceValue(padding),...style}} className={cx('xui-record-list',className)}/>; },
+  Item({selected,disabled=false,expanded,...props}:ListItemProps) { return <ListItemContext.Provider value={disabled}><li {...props} {...compoundPart('list','item')} data-selected={selected} data-expanded={expanded} aria-disabled={disabled}/></ListItemContext.Provider>; },
+  Action({className,type='button',disabled,...props}:React.ComponentProps<'button'>) {const itemDisabled=React.useContext(ListItemContext);return <button {...props} {...compoundPart('list','action')} disabled={disabled||itemDisabled} type={type} className={cx('xui-list-link xui-list-action',className)}/>; },
+  Link({className,onClick,onAuxClick,href,'aria-disabled':disabled,...props}:React.ComponentProps<'a'>) {const itemDisabled=React.useContext(ListItemContext),blocked=itemDisabled||disabled===true||disabled==='true';return <a {...props} {...compoundPart('list','link')} aria-disabled={blocked||undefined} href={blocked?undefined:href} onClick={event=>{if(blocked)event.preventDefault();else onClick?.(event);}} onAuxClick={event=>{if(blocked)event.preventDefault();else onAuxClick?.(event);}} className={cx('xui-list-link',className)}/>; },
 };
 export interface OverflowListProps<T> {
   label:string;items:readonly T[];itemKey:(item:T)=>string;renderItem:(item:T)=>React.ReactNode;

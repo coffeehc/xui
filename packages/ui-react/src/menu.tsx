@@ -7,9 +7,9 @@ import * as React from 'react';
 import { Menu as Base } from '@base-ui/react/menu';
 import {bindMenuKeyboardFocus} from './menu-keyboard.js';
 import {branded,cx} from './shared.js';
-import {createMenuController,type MenuController,type MenuConfig,type MenuControllerOptions,type MenuNode,type MenuItemTone} from '@coffeehc/xui-runtime/menu';
+import {createMenuController,type MenuController,type MenuConfig,type MenuControllerOptions,type MenuNode,type MenuRadioItem,type MenuItemTone} from '@coffeehc/xui-runtime/menu';
 import {resolveNavigationIcon,type NavigationIconResolver} from '@coffeehc/xui-runtime/navigation';
-export type {MenuController,MenuConfig,MenuControllerOptions,MenuControllerState,MenuNode,MenuEntry,MenuActionItem,MenuGroup,MenuHeading,MenuSeparator,MenuActionEvent,MenuItemTone} from '@coffeehc/xui-runtime/menu';
+export type {MenuController,MenuConfig,MenuControllerOptions,MenuControllerState,MenuNode,MenuEntry,MenuActionItem,MenuCheckboxItem,MenuActivatableItem,MenuRadioItem,MenuRadioGroup,MenuGroup,MenuHeading,MenuSeparator,MenuActionEvent,MenuItemTone} from '@coffeehc/xui-runtime/menu';
 /** Optional visual emphasis only; permissions, confirmation and execution remain with the host. */
 export type MenuSeparatorProps=React.ComponentProps<typeof Base.Separator>;
 /** Peer item props with the same render/ref/events and an optional public tone. */
@@ -35,6 +35,9 @@ export const Menu = {
  Separator:function Separator({className,...props}:MenuSeparatorProps){return <Base.Separator {...props} {...compoundPart('menu', 'separator')} className={branded('xui-menu-separator',className)}/>;},
  /** Decorative icon slot. Its direct SVG child follows the shared control icon size. */
  Icon: function Icon({className,...props}:React.ComponentProps<'span'>){return <span aria-hidden="true" {...props} {...compoundPart('menu', 'icon')} className={cx('xui-icon-container xui-menu-icon',className)}/>;},
+ Label: function Label({className,...props}:React.ComponentProps<'span'>){return <span {...props} {...compoundPart('menu','label')} className={cx('xui-menu-label',className)}/>;},
+ Description: function Description({className,...props}:React.ComponentProps<'span'>){return <span {...props} {...compoundPart('menu','description')} className={cx('xui-menu-description',className)}/>;},
+ Shortcut: function Shortcut({className,...props}:React.ComponentProps<'span'>){return <span aria-hidden="true" {...props} {...compoundPart('menu','shortcut')} className={cx('xui-menu-shortcut',className)}/>;},
  SubmenuTrigger:function SubmenuTrigger({className,...props}:React.ComponentProps<typeof Base.SubmenuTrigger>){return <Base.SubmenuTrigger {...props} {...compoundPart('menu', 'item')} className={branded('xui-menu-item',className)}/>;},
  Item: function Item({className,tone='default',...props}:MenuItemProps){return <Base.Item {...props} {...compoundPart('menu', 'item')} data-tone={tone} className={branded('xui-menu-item',className)}/>;},
  LinkItem: function LinkItem({className,...props}:React.ComponentProps<typeof Base.LinkItem>){return <Base.LinkItem {...props} {...compoundPart('menu', 'item')} className={branded('xui-menu-item',className)}/>;},
@@ -65,17 +68,26 @@ function ConnectedMenu({controller,trigger,resolveIcon,contentProps}:MenuViewPar
  const applyFocus=()=>{const current=controller.getState(),request=current.focusRequest,node=request?refs.current.get(request.itemId):undefined;if(current.open&&request&&request.sequence!==consumed.current&&node?.isConnected&&!node.matches('[data-disabled],[aria-disabled="true"]')){consumed.current=request.sequence;node.focus();}};
  React.useLayoutEffect(applyFocus,[controller,state.open,state.focusRequest,state.config]);
  const finalFocus=()=>{const doc=triggerRef.current?.ownerDocument,active=doc?.activeElement;return !active||active===doc?.body||!!popup.current?.contains(active)||!!triggerRef.current?.contains(active);};
- const renderNodes=(nodes:readonly MenuNode[]):React.ReactNode=>{
-  const visible=nodes.filter(node=>!node.hidden&&(node.kind!=='group'||node.items.some(item=>!item.hidden)));
+ const contentId=React.useId();
+ const renderNodes=(nodes:readonly (MenuNode|MenuRadioItem)[]):React.ReactNode=>{
+  const visible=nodes.filter(node=>!node.hidden&&(!('items' in node)||node.items.some(item=>!item.hidden)));
   return visible.map((node,index)=>{
    if(node.kind==='separator')return index>0&&index<visible.length-1&&visible[index-1].kind!=='separator'?<Menu.Separator key={node.id}/>:null;
    if(node.kind==='heading')return <Menu.Heading key={node.id}>{node.label}</Menu.Heading>;
    if(node.kind==='group')return <Menu.Group key={node.id}>{node.label&&<Menu.GroupLabel>{node.label}</Menu.GroupLabel>}{renderNodes(node.items)}</Menu.Group>;
+   if(node.kind==='radio-group')return <Menu.RadioGroup key={node.id} value={node.value} onValueChange={()=>{}}>{node.label&&<Menu.GroupLabel>{node.label}</Menu.GroupLabel>}{renderNodes(node.items)}</Menu.RadioGroup>;
    const icon=node.icon?resolveNavigationIcon(node.icon,resolveIcon):undefined;
-   return <Menu.Item key={node.id} ref={element=>{if(element)refs.current.set(node.id,element);else refs.current.delete(node.id);}} data-menu-action-id={node.id} disabled={node.disabled} tone={node.tone} closeOnClick={false}
-    onFocus={()=>controller.recordFocus(node.id)} onClick={event=>{if(!event.defaultPrevented)controller.activate(node.id,{source:event.detail===0?'keyboard':'pointer',originalEvent:event.nativeEvent});}}>
-    {icon&&<Menu.Icon><svg viewBox={icon.viewBox??'0 0 20 20'} fill="none" stroke="currentColor" strokeWidth="var(--icon-stroke-width)">{icon.paths.map((d,i)=><path key={i} d={d}/>)}</svg></Menu.Icon>}{node.label}
-   </Menu.Item>;
+   const props={ref:(element:HTMLElement|null)=>{if(element)refs.current.set(node.id,element);else refs.current.delete(node.id);},'data-menu-action-id':node.id,disabled:node.disabled,'data-tone':node.tone,closeOnClick:false,
+    'aria-labelledby':`${contentId}-${encodeURIComponent(node.id)}-label`,'aria-describedby':node.description?`${contentId}-${encodeURIComponent(node.id)}-description`:undefined,
+    onFocus:()=>controller.recordFocus(node.id),onClick:(event:React.MouseEvent<HTMLElement>)=>{if(!event.defaultPrevented)controller.activate(node.id,{source:event.detail===0?'keyboard':'pointer',originalEvent:event.nativeEvent});}};
+   const content=<>
+    {icon&&<Menu.Icon><svg viewBox={icon.viewBox??'0 0 20 20'} fill="none" stroke="currentColor" strokeWidth="var(--icon-stroke-width)">{icon.paths.map((d,i)=><path key={i} d={d}/>)}</svg></Menu.Icon>}
+    {node.kind==='checkbox'&&<Base.CheckboxItemIndicator keepMounted className="xui-menu-indicator" {...compoundPart('menu','indicator')}>✓</Base.CheckboxItemIndicator>}
+    {node.kind==='radio'&&<Base.RadioItemIndicator keepMounted className="xui-menu-indicator" {...compoundPart('menu','indicator')}>●</Base.RadioItemIndicator>}
+    <span className="xui-menu-copy"><Menu.Label id={`${contentId}-${encodeURIComponent(node.id)}-label`}>{node.label}</Menu.Label>{node.description&&<Menu.Description id={`${contentId}-${encodeURIComponent(node.id)}-description`}>{node.description}</Menu.Description>}</span>
+    {node.shortcut&&<Menu.Shortcut>{node.shortcut}</Menu.Shortcut>}
+   </>;
+   return node.kind==='checkbox'?<Menu.CheckboxItem key={node.id} {...props} checked={node.checked} onCheckedChange={()=>{}}>{content}</Menu.CheckboxItem>:node.kind==='radio'?<Menu.RadioItem key={node.id} {...props} value={node.value}>{content}</Menu.RadioItem>:<Menu.Item key={node.id} {...props} tone={node.tone}>{content}</Menu.Item>;
   });
  };
  return <Base.Root open={state.open} disabled={state.destroyed||state.config.disabled} loopFocus={state.config.loopFocus} onOpenChange={open=>controller.setOpen(open)} onOpenChangeComplete={open=>{if(open)applyFocus();}}>

@@ -99,3 +99,12 @@
   .xui-business-log-cell[data-overflow='ellipsis']>:is(.xui-button,.xui-link) {inline-size:100%;max-inline-size:var(--table-action-max-inline-size);}
   .xui-business-log-table .xui-data-table-body .xui-button {inline-size:max-content;max-inline-size:min(100%,var(--table-action-max-inline-size));}
 }
+
+@layer xui-components {
+  .xui-table :is(th,td)[data-align='center'] {text-align:center;}
+  .xui-table :is(th,td)[data-align='end'] {text-align:end;}
+  .xui-table td[data-overflow='wrap'] {white-space:normal;overflow-wrap:anywhere;}
+  .xui-table td[data-overflow='nowrap'] {white-space:nowrap;overflow-wrap:normal;}
+  .xui-table-cell-ellipsis {max-inline-size:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .xui-table-cell-ellipsis>* {max-inline-size:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+}

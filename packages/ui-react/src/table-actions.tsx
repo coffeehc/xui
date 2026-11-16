@@ -12,6 +12,9 @@ export interface TableAction {
   placement?: TableActionPlacement;
   tone?: ButtonTone;
   disabled?: boolean;
+  icon?:React.ReactNode;
+  description?:string;
+  shortcut?:string;
   /** Resolve when the next surface closes: the row may have changed width in the meantime. */
   onAction: (returnFocus: () => HTMLButtonElement | null) => void;
 }
@@ -35,7 +38,14 @@ function ActionButton({action, ref, returnFocus}: {
     aria-label={action.ariaLabel} disabled={action.disabled} onClick={event => {
       const button = event.currentTarget;
       action.onAction(returnFocus ?? (() => button.isConnected ? button : null));
-    }}>{action.label}</Button>;
+    }}><ActionLabel action={action}/></Button>;
+}
+function ActionLabel({action}:{action:TableAction}){return <>{action.icon&&<span aria-hidden="true" className="xui-icon-container">{action.icon}</span>}{action.label}</>;}
+function ActionMenuItem({action,onFocus,returnFocus}:{action:TableAction;onFocus:()=>void;returnFocus:()=>HTMLButtonElement|null}){
+  const id=React.useId();
+  return <Menu.Item disabled={action.disabled} tone={action.tone} aria-label={action.ariaLabel??action.label} aria-describedby={action.description?id:undefined} onFocus={onFocus} onClick={()=>action.onAction(returnFocus)}>
+    {action.icon&&<Menu.Icon>{action.icon}</Menu.Icon>}<span className="xui-menu-copy"><Menu.Label>{action.label}</Menu.Label>{action.description&&<Menu.Description id={id}>{action.description}</Menu.Description>}</span>{action.shortcut&&<Menu.Shortcut>{action.shortcut}</Menu.Shortcut>}
+  </Menu.Item>;
 }
 
 /** Children remain inline. Only configured actions participate in the overflow policy. */
@@ -137,7 +147,7 @@ function OverflowActions({items, overflow, children, ...props}: LayoutProps & {i
   return <div {...props} data-action-overflow="">
     <span ref={measure} className="xui-table-actions-measure" aria-hidden="true">
       {overflow.strategy === 'fit' ? <span ref={ruler} inert className="xui-actions-fit-ruler">
-        {items.map(item => <Button key={item.id} {...compoundPart('tableActions','inlineAction')} variant="text" size="xs" tone={item.tone} disabled={item.disabled} tabIndex={-1}>{item.label}</Button>)}
+        {items.map(item => <Button key={item.id} {...compoundPart('tableActions','inlineAction')} variant="text" size="xs" tone={item.tone} disabled={item.disabled} tabIndex={-1}><ActionLabel action={item}/></Button>)}
         <Button {...compoundPart('tableActions','overflowTrigger')} {...compoundPart('menu','trigger')} variant="text" size="xs" tabIndex={-1}>{overflow.label}</Button>
       </span> : <span ref={ruler} style={{inlineSize: overflow.collapseBelow ?? 'var(--layout-field-min)'}}/>}
     </span>
@@ -160,9 +170,7 @@ function OverflowActions({items, overflow, children, ...props}: LayoutProps & {i
       {menu.length > 0 && <Menu.Trigger {...compoundPart('tableActions', 'overflowTrigger')} ref={more} render={<Button variant="text" size="xs"/>}
         aria-label={overflow.ariaLabel}>{overflow.label}</Menu.Trigger>}
       <Menu.Content ref={popup} finalFocus={finalFocus} positionerProps={{align:'end'}}>
-        {menu.map(item => <Menu.Item key={item.id} disabled={item.disabled} tone={item.tone} aria-label={item.ariaLabel}
-          onFocus={()=>{activeAction.current=item.id;}}
-          onClick={()=>item.onAction(()=>resolveButton(item.id))}>{item.label}</Menu.Item>)}
+        {menu.map(item => <ActionMenuItem key={item.id} action={item} onFocus={()=>{activeAction.current=item.id;}} returnFocus={()=>resolveButton(item.id)}/>)}
       </Menu.Content>
     </Menu.Root>
   </div>;

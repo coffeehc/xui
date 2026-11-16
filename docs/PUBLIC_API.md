@@ -1414,3 +1414,7 @@ React `/table` 的 TableActions 支持具名动作与按容器宽度收纳；`/a
 ### 表单与选择器配置深度
 
 既有 `/forms` 与根入口新增类型 FieldLayoutOptions、SimpleSelectProps、SimpleSelectOption；Field 增加 Header/Actions 部件与 labelActions。既有组件的布局、只读、富内容、受控候选和编辑配置均为兼容扩展，无新增包入口或业务状态 owner。接口与示例见[配置表](FOUNDATIONS_V5.md#表单与选择器配置深度)，行为规则见 [DESIGN 表单](DESIGN.md#表单和响应式)。
+
+### 表格、列表与菜单配置深度
+
+既有 React `/data-table` 与根入口增加 DataTableSort、DataTableSorting、DataTableSelection 类型，既有 columns 增加对齐、溢出和排序呈现，表格增加受控列偏好、sorting、selection。runtime `/data-table` 与根入口导出 getDataTableSelectionState / setDataTableSelection，供同一宿主的列表/表格组合使用。React `/lists` 增加 ListProps、ListItemProps 类型及原生列表状态；`/menu` 的配置增加 checkbox/radio-group/radio 以及对应命名类型，MenuActionEvent.item 扩大为 MenuActivatableItem，并提供 checked/value 建议。原 kind=item 行为保持。Menu 和 ContextMenu 共用 Label/Description/Shortcut 部件，TableAction 增加图标、说明与提示。三包公开入口数不变，完整边界见[配置表](FOUNDATIONS_V5.md#表格列表与菜单配置深度)。

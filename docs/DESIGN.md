@@ -1925,6 +1925,8 @@ layout 是从页面壳到控件内部的公共结构合同。每段内容先确�
 | 卡片集合 | CardGroup.rows/rowKey/renderCard、cardSizing、toolbar、emptyState/errorState/feedback/footer与受控pagination | renderCard返回Card公开配置，集合创建实例；所有资源类型共用同一呈现。默认natural兼容；资源列表显式equal，由当前网格完整内容计算共同卡高 | 单一body滚动，toolbar/footer在外；稳定key保草稿/焦点；equal伸展content、卡尾靠底，不固定像素高度，不裁正文/动作 |
 | 表格 | DataTable.toolbar/columns、emptyState/errorState/feedback/footer、受控 pagination | 对象主列、技术值、状态 Badge 与行操作按各自语义；唯一计数/分页 | 首次加载在数据区；刷新保留行；表内横滚和既有 sticky，不用外框遮罩 |
 
+DataTable 的列呈现、显隐和顺序用公开配置表达；sorting 与 selection 接收宿主确认事实，不隐式重排数据、读取列表或持久化偏好。当前页全选仅改动当前可选行，保留屏外及不可选的既有 ID；批量部分成功由宿主只清理成功项并保留失败项。List 复用 Item 承载相同记录，原生 ul/li 不改造成无键盘合同的 listbox。Menu 的说明独立于名称，快捷键文字只作提示；配置式勾选和单选通过事件提出变更，未确认时保留旧值。公开参数与主题状态见[表格、列表与菜单配置](FOUNDATIONS_V5.md#表格列表与菜单配置深度)。
+
 DataTable表体仅在实际存在纵向滚动范围时保留纵向边界；表格内容未溢出时，鼠标位于单元格上时，纵向滚轮仍交给既有页面/内容滚动owner。不能要求用户移到表格外才能滚动，也不能由宿主添加wheel转发、私有CSS或第二个滚动owner。横向滚动继续归表体，真正有界表体在首末边界不意外带动外层。此判断由公共布局观察器随数据、字号和可用高度更新，不按行数或layout名称猜测，详见[组件滚动合同](COMPONENTS.md#页面标题筛选与滚动)。
 | 弹层 | Dialog/Sheet.Header/Title/Description、Body、Footer | 标题与说明分开，body 负责长内容，footer 放所属 FormActions | 开关只改可见性；正常 body 滚动、极端高度公共回退；关闭返回真实触发入口 |
 | 导航/菜单 | NavigationMenu 的 items[].label/icon、renderLabel/renderAction 与公开渲染/事件扩展；Menu/ContextMenu 的 Item/Icon/Separator | 选中由真实 active/expanded，危险项使用 danger，图标继承语义色 | 独立分支和动作不导航；disabled 不执行；键盘及长名称由公共组件管理 |

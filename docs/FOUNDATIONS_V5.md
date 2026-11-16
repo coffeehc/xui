@@ -263,3 +263,25 @@ Astryx 的启发包括参数化布局、局部尺寸、可独立使用的字段�
 公开主题的 field 增加 header/actions 部件，tokenizer 增加 feedback/footer 部件。[核心边界](../tests/browser/form-configuration.spec.mjs) · [工作台流程](../tests/browser/form-workbench.spec.mjs) · [类型与静态语义](../tests/form-configuration.test.mjs)
 
 候选反馈中的交互动作由宿主接线。重试会移除当前错误按钮时，先用 Tokenizer.ref 回焦搜索输入，再更新 Resource 状态，保持后续键盘搜索连续；组件不推断反馈槽中的操作含义。
+
+## 表格、列表与菜单配置深度
+
+[记录配置工作台](../examples/foundations-v5-react/form-workbench.tsx)继续在 `?forms` 使用同一组记录验证查询、分页选择、批量操作及详情编辑。[集合组合](../examples/foundations-v5-react/record-collection.tsx)拥有列偏好、排序、分页和显式选择集合；记录变更仍由页面的单一数据 owner 确认。演示中的首次刷新失败和批量部分失败均为内存 mock。刷新按已应用查询 key 隔离，查询范围变化取消旧刷新并清除旧反馈；读取计数包含显式查询、刷新和重试尝试。
+
+| 能力 | 公开配置 | 行为与边界 |
+| --- | --- | --- |
+| 列呈现 | DataTableColumn.align / headerAlign / overflow | 对齐使用 start/center/end，兼容 RTL。overflow 为 wrap/nowrap/ellipsis；截断保留可访问树中的全文，宿主提供查看详情入口。已有 width、sticky、resize 继续组合。 |
+| 列偏好 | DataTable.columnOrder / columnVisibility | 未列出的列接在原顺序后，false 隐藏列，未知旧偏好忽略，重复顺序及全部隐藏拒绝。列宽按稳定 ID 保留，组件不写本地存储。 |
+| 受控排序 | DataTable.sorting、DataTableColumn.sortable / sortLabel | value 为 null 或 {columnId,direction}，direction 为 ascending/descending；按钮按升序、降序、清除提出 onValueChange，组件不重排 rows，也不隐式读取。非文本表头用 sortLabel 或 sorting.label 提供名称。 |
+| 显式选择 | DataTable.selection | value 为稳定 string/number ID 集合，onValueChange 返回下一集合及 source/checked/rowKey。rowLabel 和 selectAllLabel 命名原生 Checkbox，isRowSelectable 定义本页可选范围。启用 selection 后，行及 cell context 的 selected 统一由 value 计算；rowState 继续提供 tone/expanded。当前页全选、取消全选仅修改该范围，保留屏外、未知及不可选的已有 ID。 |
+| 批量操作 | TableSelectionToolbar 与宿主选择集合 | count 包含屏外已选；宿主决定请求、确认、部分成功和清理。示例仅清理已确认成功项，失败项保留选择并显式重试，成功项不重放。 |
+| 列表状态 | List.Root 的 separators/gap/padding；List.Item 的 selected/disabled/expanded | 保留 ul/li 语义，内容复用 Item。disabled 保护本项的 List.Action/Link，内层 List.Item 独立；任意其他交互子组件仍由宿主传 disabled。expanded 为呈现事实，实际展开按钮自己提供 aria-expanded/controls。 |
+| 菜单内容 | Menu.Label / Description / Shortcut；ContextMenu 共用这些部件 | 标签和说明分开关联；快捷键只显示提示，不注册键盘绑定。Menu.View 的 description/shortcut 为非空纯文本，icon 继续使用公开图标解析。 |
+| 菜单选择 | Menu.View 配置中的 checkbox、radio-group/radio | checkbox 显式 checked；radio-group 显式 value（允许 null/未知历史值），组内 radio 的 value 唯一。onAction 给出 checked/value 建议，宿主确认后更新 config；组件不擅自改选。选择项默认保持菜单展开，closeOnClick 可显式覆盖。原 item 仍默认关闭。 |
+| 行操作内容 | TableAction.icon / description / shortcut | 图标参与真实按钮与测量探针，fit 策略计算实际宽度；说明与快捷键进入溢出菜单，焦点仍通过原 returnFocus 解析器返回当前可用动作。 |
+
+按需样式：基础 critical.css 已包含列呈现；Menu 使用 floating.css，List 使用 workspace-tools.css，交互列宽使用 table-resize.css。工作台依照同一页面清单加载这些分片。列表的 list.root/item/action/link、表格的 dataTable.sortButton、菜单的 menu.label/description/shortcut/indicator 可配置主题；list.item 支持 selected/expanded，dataTable.row 支持 expanded，menu.item 支持 checked，全部沿声明位置的 ThemeScope 进入 Portal。
+
+runtime `/data-table` 的 getDataTableSelectionState(keys,value) 与 setDataTableSelection(value,keys,checked) 可用于同一选择集合的列表视图；keys 必须由宿主限定为当前可选范围。这些纯函数不判断权限、不加载数据、不清理未知 ID。CheckboxGroup 与 DataTable 内部共用同一范围增删计算。
+
+[关键边界测试](../tests/browser/collection-configuration.spec.mjs) · [类型与静态语义](../tests/collection-configuration.test.mjs)

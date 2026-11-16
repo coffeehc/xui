@@ -3,7 +3,7 @@ import {Button} from '@coffeehc/xui-react/button';
 import {Field,Fieldset,FormLayout,Input,InputGroup,SimpleSelect,Checkbox} from '@coffeehc/xui-react/forms';
 import {ControlSizeProvider,Container,PageHeader,Stack,Toolbar} from '@coffeehc/xui-react/layout';
 import {QueryField,QueryForm} from '@coffeehc/xui-react/search-toolbar';
-import {DataTable,type DataTableColumn} from '@coffeehc/xui-react/data-table';
+import {RecordCollection} from './record-collection.js';
 import {Badge,ErrorState,Spinner,useResource} from '@coffeehc/xui-react/feedback';
 import {MetadataList,Typography} from '@coffeehc/xui-react/display';
 import {Disclosure} from '@coffeehc/xui-react/navigation';
@@ -18,6 +18,8 @@ const members=[{value:'lin',label:'林澄'},{value:'chen',label:'陈可'},{value
 const initial:RecordValue[]=[
   {id:'CFG-01',name:'日报规则',status:'active',reviewers:['lin','former'],parameters:[{id:'path',key:'PATH',value:'/daily'}],json:'{"channel":"daily","retry":2}'},
   {id:'CFG-02',name:'周报规则',status:'paused',reviewers:['chen'],parameters:[{id:'path',key:'PATH',value:'/weekly'}],json:'{"channel":"weekly"}'},
+  {id:'CFG-03',name:'月报规则',status:'active',reviewers:['sun'],parameters:[{id:'path',key:'PATH',value:'/monthly'}],json:'{"channel":"monthly"}'},
+  {id:'CFG-04',name:'归档规则',status:'archived',reviewers:[],parameters:[{id:'path',key:'PATH',value:'/archive'}],json:'{"channel":"archive"}'},
 ];
 const statusName=(value:string)=>value==='active'?'启用':'暂停';
 const memberName=(value:string)=>members.find(item=>item.value===value)?.label??`原成员（${value}）`;
@@ -37,7 +39,7 @@ export function FormWorkbench(){
   const advancedRoot=React.useRef<HTMLDivElement>(null),invalidFrame=React.useRef(false);
   const [locked,setLocked]=React.useState(false),[pickerOpen,setPickerOpen]=React.useState(false),[search,setSearch]=React.useState('');
   const [saveError,setSaveError]=React.useState(''),[savedForm,setSavedForm]=React.useState('');
-  const returnTo=React.useRef<HTMLButtonElement|null>(null),queryInput=React.useRef<HTMLInputElement>(null),nameInput=React.useRef<HTMLInputElement>(null),reviewerInput=React.useRef<HTMLInputElement>(null);
+  const returnTo=React.useRef<()=>HTMLButtonElement|null>(()=>null),queryInput=React.useRef<HTMLInputElement>(null),nameInput=React.useRef<HTMLInputElement>(null),reviewerInput=React.useRef<HTMLInputElement>(null);
   const failedCandidates=React.useRef(false),failedSave=React.useRef(false);
   const candidates=React.useMemo(()=>createResource<TokenizerOption[]>({timeoutMs:2000,loader:async(key,signal)=>{
     await pause(signal);if(!failedCandidates.current){failedCandidates.current=true;throw new Error('候选服务暂不可用');}
@@ -58,12 +60,7 @@ export function FormWorkbench(){
     }
   },[saving.status,saving.value]);
   const rows=applied?records.filter(item=>item.name.includes(applied.name)&&(applied.status==='all'||item.status===applied.status)):[];
-  const open=(item:RecordValue,button:HTMLButtonElement)=>{returnTo.current=button;setRecord(item);setEditing(false);setSaveError('');};
-  const columns:DataTableColumn<RecordValue>[]=[
-    {id:'name',header:'记录',cell:item=><Button variant="link" data-record-open={item.id} onClick={event=>open(item,event.currentTarget)}>{item.name}</Button>},
-    {id:'status',header:'状态',cell:item=><Badge tone={item.status==='active'?'success':'neutral'}>{statusName(item.status)}</Badge>},
-    {id:'id',header:'编号',cell:item=>item.id},
-  ];
+  const open=(id:string,focus:()=>HTMLButtonElement|null)=>{returnTo.current=focus;setRecord(records.find(item=>item.id===id)??null);setEditing(false);setSaveError('');};
   const edit=(part:Partial<RecordValue>)=>{setDraft(current=>current?{...current,...part}:null);setSaveError('');};
   const close=()=>{if(saving.busy)return;setPickerOpen(false);setRecord(null);setEditing(false);};
   const beginEdit=()=>{setDraft(structuredClone(record!));setEditing(true);setSearch('');setLocked(false);setAdvanced(false);setSaveError('');};
@@ -81,10 +78,11 @@ export function FormWorkbench(){
       </SimpleSelect></QueryField></>}
       actions={<Button type="submit">查询记录</Button>} summary={applied?`已查询：${applied.name||'全部名称'} · ${applied.status==='all'?'全部状态':statusName(applied.status)}`:undefined}/></ControlSizeProvider>
     <Typography.Text>列表读取 <output aria-label="列表读取次数">{reads}</output> 次</Typography.Text>
-    <DataTable label="配置记录" rows={rows} columns={columns} rowKey={item=>item.id} status={applied?'ready':'idle'} hasValue={!!applied}
-      labels={{loading:'正在读取',empty:'没有匹配记录',error:'读取失败',retry:'重试',refreshing:'正在刷新',idle:'点击查询开始'}}/>
-    <output aria-label="最近保存载荷">{savedForm}</output>
-    <Sheet.Root open={!!record} onOpenChange={next=>{if(!next)close();}}><Sheet.Content aria-label="记录详情" finalFocus={()=>returnTo.current?.isConnected?returnTo.current:queryInput.current}>
+    <RecordCollection rows={rows} queried={!!applied} queryKey={JSON.stringify(applied)} onOpen={open} onRead={()=>setReads(value=>value+1)}
+      onPause={ids=>setRecords(current=>current.map(item=>ids.includes(item.id)?{...item,status:'paused'}:item))}
+      onDelete={id=>setRecords(current=>current.filter(item=>item.id!==id))}/>
+    <output aria-label="最近保存载荷" style={{minInlineSize:0,overflowWrap:'anywhere'}}>{savedForm}</output>
+    <Sheet.Root open={!!record} onOpenChange={next=>{if(!next)close();}}><Sheet.Content aria-label="记录详情" finalFocus={()=>returnTo.current()??queryInput.current}>
       <Sheet.Header><Sheet.Title>{editing?'编辑记录':record?.name}</Sheet.Title></Sheet.Header>
       <Sheet.Body>{record&&!editing?<Stack><MetadataList>
         <MetadataList.Entry label="编号">{record.id}</MetadataList.Entry><MetadataList.Entry label="状态">{statusName(record.status)}</MetadataList.Entry>

@@ -31,10 +31,10 @@
   .xui-resize-handle::before {content:'';display:block;inline-size:var(--line-width-emphasis);block-size:100%;background:var(--surface-line-strong);}
   .xui-resize-handle:focus-visible::before,.xui-resize-handle:hover::before {background:var(--interaction-focus);}
   .xui-record-list,.xui-outline ul,.xui-mega-columns ul,.xui-top-nav {list-style:none;margin:0;padding:0;}
-  .xui-record-list>li+li {border-block-start:var(--line-width-surface) solid var(--separator-line);}
+  .xui-record-list:not([data-separators='false'])>li+li {border-block-start:var(--line-width-surface) solid var(--separator-line);}
   .xui-list-link {display:block;padding:var(--space-control-gap);overflow-wrap:anywhere;color:var(--foreground);text-decoration:none;}
   .xui-list-action {inline-size:100%;border:0;background:transparent;font:inherit;text-align:start;cursor:pointer;}
-  .xui-list-link:not(:disabled):hover,.xui-list-link:focus-visible {background:var(--interaction-hover);}
+  .xui-list-link:not(:disabled,[aria-disabled='true']):hover,.xui-list-link:focus-visible {background:var(--interaction-hover);}
   .xui-overflow-list {position:relative;overflow:clip;display:flex;align-items:center;max-inline-size:100%;min-inline-size:0;gap:var(--space-control-gap);}
   .xui-overflow-list>[data-overflow-item] {flex:none;inline-size:max-content;}
   .xui-overflow-hidden {position:absolute;inset-inline-start:0;visibility:hidden;pointer-events:none;}
@@ -58,4 +58,12 @@
   .xui-bottom-handle::after {content:'';inline-size:var(--control-height);block-size:var(--space-text-gap);border-radius:var(--radius-sm);background:var(--surface-line-strong);}
   .xui-bottom-body {min-block-size:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:var(--space-section-gap);}
   :is(.xui-thumbnail-open,.xui-list-link,.xui-bottom-handle):focus-visible {outline:var(--focus-width) solid var(--interaction-focus);outline-offset:calc(-1 * var(--focus-width));}
+}
+
+@layer xui-components {
+  .xui-record-list {display:grid;min-inline-size:0;}
+  .xui-record-list>li {min-inline-size:0;}
+  .xui-record-list>li[data-selected='true'] {background:var(--interaction-selected);color:var(--interaction-selected-foreground);}
+  .xui-record-list>li[aria-disabled='true'] {color:var(--muted-foreground);}
+  .xui-list-link[aria-disabled='true'] {color:var(--muted-foreground);cursor:default;}
 }

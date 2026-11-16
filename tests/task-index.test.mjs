@@ -30,6 +30,7 @@ test('task descriptions distinguish the submit gesture, live filtering and openi
   const manual = '手动查询列表';
   const detail = '打开表格行详情并返回原行';
   const live = '输入时即时筛选列表';
+  const collection = '配置表格列、分页选择、列表与菜单';
   const cases = [
     ['手动查询列表和行详情', [manual, detail]],
     ['点查询后显示列表，点开一条记录看明细，关掉以后继续操作刚才那一行', [manual, detail]],
@@ -41,7 +42,8 @@ test('task descriptions distinguish the submit gesture, live filtering and openi
     ['输入时按回车才过滤列表', [manual]],
     ['按回车打开详情', [detail]],
     ['按回车打开行详情，随后加载附件', [detail]],
-    ['列表用 DataTable，但无需打开行详情', [manual]],
+    ['列表用 DataTable，但无需打开行详情', [manual, collection]],
+    ['列显隐和当前页全选，配合勾选菜单', [collection]],
     ['不要手动查询，改用 SearchToolbar', [live]],
     ['不要即时筛选', []],
     ['增强合约列表的查询条件的维度', [manual, live]],

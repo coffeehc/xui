@@ -1,10 +1,11 @@
+import {useDataTableColumns,DataTableHeader,stickyEdge} from './data-table-columns.js';
 import {useDataTableColumnSizing,ColumnResizeHandle,type DataTableColumnSizingProps} from './data-table-sizing.js';
 import {isDataTableRowEvent} from './data-table-row-events.js';
 import {observeDataTableLayout} from './data-table-layout.js';
 import {compoundPart} from './foundation.js';
 import * as React from 'react';
 import {validateDataTableKeys,type DataTableViewOptions,type DataTableColumnWidth,type DataTableRowContext,type DataTableColumnResizeOptions} from '@coffeehc/xui-runtime/data-table';
-import {Table,TableContainer,TableRow,TableCell,TableHeaderCell,type TableRowState} from './table.js';
+import {Table,TableContainer,TableRow,TableCell,type TableRowState} from './table.js';
 import {Toolbar} from './layout.js';
 import {Field,type FieldProps} from './forms.js';
 import {DataRegion,LoadingState} from './feedback.js';
@@ -36,6 +37,34 @@ export interface DataTableColumn<T> {
   ariaSort?:React.AriaAttributes['aria-sort'];
   /** Pin a column to its logical edge. The standard actions column defaults to end; false explicitly unpins it. */
   sticky?:'start'|'end'|false;
+/** 逻辑方向对齐，headerAlign 可单独覆盖表头。 */
+  align?:'start'|'center'|'end';
+  headerAlign?:'start'|'center'|'end';
+/** ellipsis 只裁视觉呈现，完整内容仍在可访问树中；查看全文由宿主入口提供。 */
+  overflow?:'wrap'|'nowrap'|'ellipsis';
+/** 只有同时提供 sorting 时才生成排序按钮。 */
+  sortable?:boolean;
+  /** 非文本表头的排序按钮名称。 */
+  sortLabel?:string;
+}
+/** 单列排序事实；UI 不排序 rows，也不触发隐式请求。 */
+export interface DataTableSort {columnId:string;direction:'ascending'|'descending'}
+/** 单列排序事实；UI 不排序 rows，也不触发隐式请求。 */
+/** 按升序、降序、清除循环提出变更，宿主确认后才更新指示。 */
+export interface DataTableSorting {
+  value:DataTableSort|null;
+  onValueChange:(value:DataTableSort|null)=>void;
+  label?:(columnId:string,next:DataTableSort|null)=>string;
+}
+/** 显式选择集合可包含屏外 ID；全选仅作用于本页可选行，不推断全量数据。 */
+export interface DataTableSelection<T> {
+  value:readonly (string|number)[];
+  onValueChange:(value:(string|number)[],details:{source:'row'|'page';checked:boolean;rowKey?:string|number})=>void;
+  /** 每行选择控件的完整可访问名称。 */
+  rowLabel:(row:T)=>string;
+  selectAllLabel:string;
+  isRowSelectable?:(row:T)=>boolean;
+  disabled?:boolean;
 }
 export interface DataTableProps<T> extends DataTableViewOptions {
   rows:readonly T[]; columns:readonly DataTableColumn<T>[]; rowKey:(row:T)=>string|number;
@@ -48,14 +77,17 @@ export interface DataTableProps<T> extends DataTableViewOptions {
   footer?:React.ReactNode;
   /** Optional local column sizing. Omit for the original responsive layout without handles. */
   columnSizing?:DataTableColumnSizingProps;
+  /** 未列出的列跟随原顺序；未知旧偏好忽略，重复 ID 拒绝。 */
+  columnOrder?:readonly string[];
+  /** false 隐藏对应列；至少保留一列，未知旧偏好忽略。 */
+  columnVisibility?:Readonly<Record<string,boolean>>;
+  sorting?:DataTableSorting;
+  selection?:DataTableSelection<T>;
   striped?:boolean; stickyHeader?:boolean;
   className?:string; id?:string;
 }
 export function DataTableToolbar({className,...props}:React.ComponentProps<typeof Toolbar>) {return <Toolbar {...props} className={cx('xui-data-table-toolbar',className)}/>;}
 export function DataTableFilter({className,grow=false,...props}:FieldProps&{grow?:boolean}) {return <Field {...props} data-grow={grow} className={cx('xui-data-table-filter',className)}/>;}
-function stickyEdge<T>({id,sticky}:DataTableColumn<T>) {
-  return sticky===false?undefined:sticky??(id==='actions'?'end':undefined);
-}
 /** One stable row surface lends existing actions to passive text reveal. */
 function DataRow<T>({row,columns,context,state,events}:{row:T;columns:readonly DataTableColumn<T>[];context:DataTableCellContext;state?:TableRowState;events:React.HTMLAttributes<HTMLTableRowElement>}){
   const interaction=React.useRef<HTMLTableRowElement>(null);
@@ -63,13 +95,15 @@ function DataRow<T>({row,columns,context,state,events}:{row:T;columns:readonly D
   return <OverflowTextInteraction.Provider value={interaction}>
     <TableRow ref={interaction} {...state} {...events} {...compoundPart('dataTable', 'row')}>
       {columns.map(column => <TableCell key={column.id} sticky={stickyEdge(column)} className={column.cellClassName}
-        {...compoundPart('dataTable', 'cell')} data-selected={state?.selected}>{column.cell(row, cellContext)}</TableCell>)}
+        {...compoundPart('dataTable', 'cell')} data-align={column.align} data-overflow={column.overflow} data-selected={state?.selected}>
+        {column.overflow==='ellipsis'?<div className="xui-table-cell-ellipsis">{column.cell(row,cellContext)}</div>:column.cell(row,cellContext)}</TableCell>)}
     </TableRow>
   </OverflowTextInteraction.Provider>;
 }
 /** Query facts stay controlled. Optional local sizing never requests data or changes page facts. */
-export function DataTable<T>({rows,columns,rowKey,rowState,rowEvents,toolbar,idleState,emptyState,errorState,feedback,footer,striped=false,stickyHeader=true,className,id,columnSizing:resizeOptions,...options}:DataTableProps<T>) {
-  const keys=validateDataTableKeys(rows,columns,rowKey),view=useCollectionView(options,rows.length),{state}=view,{labels}=state;
+export function DataTable<T>({rows,columns:inputColumns,rowKey,rowState,rowEvents,toolbar,idleState,emptyState,errorState,feedback,footer,striped=false,stickyHeader=true,className,id,columnSizing:resizeOptions,columnOrder=[],columnVisibility,sorting,selection,...options}:DataTableProps<T>) {
+  const keys=validateDataTableKeys(rows,inputColumns,rowKey),view=useCollectionView(options,rows.length),{state}=view,{labels}=state;
+  const {columns,selected}=useDataTableColumns({rows,keys,inputColumns,columnOrder,columnVisibility,selection,sorting,blocked:state.blocked});
   const rowEvent=<E extends React.SyntheticEvent<HTMLTableRowElement>>(row:T,index:number,event:E,handler:((row:T,context:DataTableRowContext,event:E)=>void)|undefined)=>{
     if(!state.blocked&&isDataTableRowEvent(event.nativeEvent,event.currentTarget))handler?.(row,{rowIndex:index,rowKey:keys[index],busy:state.busy,disabled:state.blocked},event);
   };
@@ -87,8 +121,9 @@ export function DataTable<T>({rows,columns,rowKey,rowState,rowEvents,toolbar,idl
       // is resolved outside table layout; transformed ancestors do not scale it.
       const widths=columns.map((column,index)=>column.width===undefined?null:win.getComputedStyle(probes.children[index]).width);
       const floor=resizeOptions?parseFloat(win.getComputedStyle(minimum.current!).width):0;
+      // 无拖动手柄且显式给宽的选择列，不受可拖动列的最小宽度约束。
       const resolved=widths.map((width,index)=>{
-        const column=columns[index],initial=resizeOptions?Math.max(width?parseFloat(width):0,column.resize&&column.resize.minWidth!==undefined?column.resize.minWidth:floor):width?parseFloat(width):null;
+        const column=columns[index],initial=resizeOptions?Math.max(width?parseFloat(width):0,column.resize===false&&width?0:column.resize&&column.resize.minWidth!==undefined?column.resize.minWidth:floor):width?parseFloat(width):null;
         return fixedWidths&&Object.hasOwn(fixedWidths,column.id)?fixedWidths[column.id]:initial;
       });
       if(fixedWidths){
@@ -132,8 +167,9 @@ export function DataTable<T>({rows,columns,rowKey,rowState,rowEvents,toolbar,idl
         <div ref={widthProbes} className="xui-data-table-widths" aria-hidden="true" hidden={!columnSizing&&!resizeOptions}>{columns.map(column=><div key={column.id} style={column.width===undefined?undefined:{width:column.width}}/>)}{resizeOptions&&<><div ref={minimum} style={{width:'var(--data-table-column-resize-min)'}}/><div ref={maximum} style={{width:'var(--data-table-column-resize-max)'}}/></>}</div>
         <Table ref={layoutTable} data-column-sizing={columnSizing} striped={striped} stickyHeader={stickyHeader} data-resizable={!!resizeOptions||undefined} aria-label={options.label}>
           <colgroup ref={columnGroup}>{columns.map(column=><col key={column.id} style={column.width===undefined?undefined:{width:column.width}}/>)}</colgroup>
-          <thead><TableRow>{columns.map(column=><TableHeaderCell {...compoundPart('dataTable', 'headerCell')} key={column.id} sticky={stickyEdge(column)} aria-label={typeof column.header==='string'?column.header:undefined} data-resizable={resizeOptions&&column.resize!==false||undefined} aria-sort={column.ariaSort}>{column.header}{resizeOptions&&column.resize!==false&&<ColumnResizeHandle onCommitWidth={onCommitWidth} columnId={column.id} label={column.resize?.label??`Resize ${typeof column.header==='string'?column.header:column.id}`} bounds={column.resize} blocked={state.blocked} controller={sizing.controller} table={layoutTable} ids={columns.map(column=>column.id)} minimum={minimum} maximum={maximum}/>}</TableHeaderCell>)}</TableRow></thead>
-          <tbody>{hasRows?rows.map((row,index)=><DataRow key={keys[index]} row={row} columns={columns} context={{rowIndex:index,rowKey:keys[index],busy:state.busy,disabled:state.blocked}} state={rowState?.(row)} events={{
+          <thead><TableRow>{columns.map(column=><DataTableHeader key={column.id} column={column} sorting={sorting} blocked={state.blocked}
+            resize={resizeOptions&&column.resize!==false?<ColumnResizeHandle onCommitWidth={onCommitWidth} columnId={column.id} label={column.resize?.label??`Resize ${typeof column.header==='string'?column.header:column.id}`} bounds={column.resize} blocked={state.blocked} controller={sizing.controller} table={layoutTable} ids={columns.map(column=>column.id)} minimum={minimum} maximum={maximum}/>:null}/>)}</TableRow></thead>
+          <tbody>{hasRows?rows.map((row,index)=><DataRow key={keys[index]} row={row} columns={columns} context={{rowIndex:index,rowKey:keys[index],busy:state.busy,disabled:state.blocked}} state={{...rowState?.(row),...(selection?{selected:selected!.has(keys[index])}:{})}} events={{
             onClick:rowEvents?.onClick?event=>rowEvent(row,index,event,rowEvents.onClick):undefined,
             onDoubleClick:rowEvents?.onDoubleClick?event=>rowEvent(row,index,event,rowEvents.onDoubleClick):undefined,
             onContextMenu:rowEvents?.onContextMenu?event=>rowEvent(row,index,event,rowEvents.onContextMenu):undefined,

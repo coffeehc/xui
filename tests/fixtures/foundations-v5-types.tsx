@@ -36,3 +36,23 @@ compileComponentTheme('records', [
 compileComponentTheme('records', [{component:'menu',part:'popup',tone:'danger',style:{}}]);
 // @ts-expect-error The tab, not its list, owns the selection.
 compileComponentTheme('records', [{component:'tabs',part:'list',state:'selected',style:{}}]);
+
+import {DataTable,type DataTableSort,type DataTableSelection} from '@coffeehc/xui-react/data-table';
+import type {DataTableSorting as RootSorting,ListItemProps as RootListItem,MenuRadioGroup as RootRadioGroup} from '@coffeehc/xui-react';
+import {List,type ListProps} from '@coffeehc/xui-react/lists';
+import {Menu,type MenuConfig,type MenuCheckboxItem} from '@coffeehc/xui-react/menu';
+import {getDataTableSelectionState,setDataTableSelection} from '@coffeehc/xui-runtime/data-table';
+const sort:DataTableSort={columnId:'name',direction:'ascending'};
+const sorting:RootSorting={value:sort,onValueChange:next=>void next};
+const selection:DataTableSelection<{id:number}>={value:[0,'offpage'],onValueChange:(ids,details)=>{void ids;void details.source;},selectAllLabel:'本页',rowLabel:row=>`选择 ${row.id}`};
+export const configuredTable=<DataTable label="记录" rows={[{id:0}]} rowKey={row=>row.id} columns={[{id:'name',header:'名称',sortable:true,align:'end',headerAlign:'center',overflow:'ellipsis',cell:row=>row.id}]} sorting={sorting} selection={selection} columnOrder={['name']} columnVisibility={{name:true}}/>;
+const listProps:ListProps={separators:false,gap:'text',padding:'content'},itemProps:RootListItem={selected:true,expanded:true};
+export const configuredList=<List.Root {...listProps}><List.Item {...itemProps}><Item title={<List.Action>打开</List.Action>}/></List.Item></List.Root>;
+const check:MenuCheckboxItem={kind:'checkbox',id:'show',label:'显示',actionId:'show',checked:false,description:'说明',shortcut:'显示'};
+const radio:RootRadioGroup={kind:'radio-group',id:'order',value:null,items:[{kind:'radio',id:'one',value:'one',label:'一',actionId:'order'}]};
+const menu:MenuConfig={items:[check,radio]};
+export const configuredMenu=<Menu.View config={menu} trigger={<button>设置</button>} onAction={event=>{void event.checked;void event.value;}}/>;
+getDataTableSelectionState([0,2],[0]);setDataTableSelection(['offpage',0],[2],true);
+compileComponentTheme('records',[{component:'list',part:'item',state:'expanded',style:{color:'inherit'}},{component:'menu',part:'item',state:'checked',style:{fontWeight:600}}]);
+// @ts-expect-error 排序方向只接受完整的原生 ARIA 方向名称。
+const invalidSort:DataTableSort={columnId:'name',direction:'asc'};
