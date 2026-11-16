@@ -649,3 +649,5 @@ import {ImageCropper,SignaturePad} from '@coffeehc/xui-react/creative-media';
 使用具名部件配置内容、媒体、动态表单与任务组件；复合呈现的 `rootProps` 只负责根部件外观，值、行身份、回调和表单归属继续由原接口负责。用 `readOnly` 阻止编辑意图，保留查看与现有确认值；样式或尺寸切换不重建宿主记录。[配置说明](FOUNDATIONS_V5.md#内容媒体与任务组件配置收尾) · [全部公共入口归属](FOUNDATION_COVERAGE.md) · [交互边界验收](../tests/browser/completion-configuration.spec.mjs)
 
 正式示例可访问 `?review&presentation`、`?assets&presentation`、`?report&presentation`，在同一工作台切换主题和尺寸。[内容审核](../examples/foundations-v5-react/content-review.tsx) · [素材发布](../examples/foundations-v5-react/asset-workbench.tsx) · [经营报表](../examples/foundations-v5-react/report-workbench.tsx)
+
+本任务复验 [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)，并按上述交互边界用例检查只读、宿主拒绝和 Portal 回焦。
