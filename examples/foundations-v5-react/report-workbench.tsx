@@ -1,3 +1,4 @@
+import {CompletionPresentation} from './completion-presentation';
 import * as React from 'react';
 import { ButtonGroup, ClickableCard } from '@coffeehc/xui-react/action-group';
 import { Button } from '@coffeehc/xui-react/button';
@@ -92,19 +93,17 @@ export function ReportWorkbench() {
     setRunning(true);
   }
 
-  function openMedia(id: string) {
-    const active = document.activeElement;
-    if (active instanceof HTMLElement) mediaReturnFocus.current = active;
+  function openMedia(id: string,trigger:HTMLElement) {
+    mediaReturnFocus.current = trigger;
     setSelectedMedia(id);
     setLightboxOpen(true);
   }
 
-  function rememberMediaTrigger() {
-    const active = document.activeElement;
-    if (active instanceof HTMLElement) mediaReturnFocus.current = active;
+  function rememberMediaTrigger(event:React.MouseEvent<HTMLButtonElement>) {
+    mediaReturnFocus.current = event.currentTarget;
   }
 
-  return <Container><Stack paddingInline="section" paddingBlock="section" gap="section">
+  return <CompletionPresentation><Container><Stack paddingInline="section" paddingBlock="section" gap="section">
     <PageHeader title="经营报表工作台" description="样例经营数据工作区：筛选区域经营数据，查看资料并记录审阅进度。" />
     <TopNav label="报表导航" sections={[
       { id: 'reports', label: '工作台', columns: [
@@ -258,7 +257,7 @@ export function ReportWorkbench() {
               <Grid minItemWidth="var(--layout-field-min)">
                 {visibleMedia.map(item => <Thumbnail key={item.id} src={item.src} alt={item.alt}
                   openLabel={`预览${item.alt}`} removeLabel={`移除${item.alt}`}
-                  onOpen={event => { mediaReturnFocus.current = event.currentTarget; openMedia(item.id); }}
+                  onOpen={event => openMedia(item.id,event.currentTarget)}
                   onRemove={() => setRemovedMedia(values => [...values, item.id])}/>) }
               </Grid>
               <OverflowList label="关联快照" items={snapshots} itemKey={item => item.id}
@@ -291,5 +290,5 @@ export function ReportWorkbench() {
         </Stack>
       </div>}
     />
-  </Stack></Container>;
+  </Stack></Container></CompletionPresentation>;
 }

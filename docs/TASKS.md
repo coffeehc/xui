@@ -2,6 +2,8 @@
 
 从要完成的操作或已知组件名查找。可以描述触发动作和预期结果，例如“按回车才加载结果”，也可以明确排除某种交互，例如“不要即时筛选”。组合任务可以命中多项。每项给出公开导入、接线要点，以及同一版本的用法、示例和验收项。
 
+查看所有运行时公开组件的主题接入、组合覆盖与未独立设皮肤的结构入口：[公共基础出口覆盖清单](FOUNDATION_COVERAGE.md)。
+
 在 xui 仓库根运行 `node .agents/skills/adopt-xui/scripts/find-task.mjs "手动查询列表和行详情"`。省略查询词可列出任务。消费固定版本时，传入 `--archive <归档目录>/source/xui-source.tar` 读取该提交的索引，结果中的链接相对于该版本的 `docs/TASKS.md`。
 
 | 通用说法 | 候选任务 | 选型依据 |
@@ -633,3 +635,17 @@ import {Toast} from '@coffeehc/xui-react/toast';
 ~~~
 
 Root/controlSize 接到局部作用域，浮层沿声明位置投影主题。候选内容回调保留原 ID 与可访问名称，控件只提出选择请求。Avatar 的 size 显式优先；Card 的 title 保留规范名称，renderTitle 只改内容。Toast 继续使用已有队列 Provider 和 View，主题切换不重建通知或占用页面布局。[配置契约](FOUNDATIONS_V5.md#选择器与常用组合配置) · [同一记录分配](../examples/foundations-v5-react/record-assignment.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 配置内容、媒体与任务组件
+
+关键词：基础组件配置、内容主题、媒体主题、任务队列主题、看板主题、通知主题、只读签名、只读排序、只读滑动、移动分页、根属性、rootProps、配置覆盖、基础组件覆盖
+
+```tsx
+import {ThemeScope,ControlSizeProvider,compileComponentTheme} from '@coffeehc/xui-react/layout';
+import {Kanban,NotificationCenter} from '@coffeehc/xui-react/work-queue';
+import {ImageCropper,SignaturePad} from '@coffeehc/xui-react/creative-media';
+```
+
+使用具名部件配置内容、媒体、动态表单与任务组件；复合呈现的 `rootProps` 只负责根部件外观，值、行身份、回调和表单归属继续由原接口负责。用 `readOnly` 阻止编辑意图，保留查看与现有确认值；样式或尺寸切换不重建宿主记录。[配置说明](FOUNDATIONS_V5.md#内容媒体与任务组件配置收尾) · [全部公共入口归属](FOUNDATION_COVERAGE.md) · [交互边界验收](../tests/browser/completion-configuration.spec.mjs)
+
+正式示例可访问 `?review&presentation`、`?assets&presentation`、`?report&presentation`，在同一工作台切换主题和尺寸。[内容审核](../examples/foundations-v5-react/content-review.tsx) · [素材发布](../examples/foundations-v5-react/asset-workbench.tsx) · [经营报表](../examples/foundations-v5-react/report-workbench.tsx)

@@ -7,7 +7,7 @@ export type {NavigationTone,NavigationVariant} from '@coffeehc/xui-runtime/navig
 import * as React from 'react';
 import { useRender } from '@base-ui/react/use-render';
 import { cx, branded } from './shared.js';
-export function Nav({className,...props}: React.ComponentProps<'nav'>) { return <nav {...props} className={cx('xui-nav',className)} />; }
+export function Nav({className,...props}: React.ComponentProps<'nav'>) { return <nav {...props} {...compoundPart('nav','root')} className={cx('xui-nav',className)} />; }
 export type NavItemState = { selected:boolean; disabled:boolean; collapsed:boolean;tone?:NavigationTone;variant?:NavigationVariant };
 export type NavItemProps = useRender.ComponentProps<'a',NavItemState,React.ComponentPropsWithRef<'a'>> & { selected?: boolean; disabled?: boolean; collapsed?: boolean;
   /** Warning changes local text/icon/indicator semantics and keeps the surface transparent. */
@@ -18,7 +18,7 @@ export function NavItem({selected,'aria-current':ariaCurrent,disabled,collapsed,
   const renderCurrent=React.isValidElement<React.ComponentProps<'a'>>(render)?render.props['aria-current']:undefined;
   const current=selected === undefined ? ariaCurrent ?? renderCurrent : selected ? 'page' : undefined;
   const state={selected:current==='page',disabled:!!disabled,collapsed:!!collapsed,tone,variant};
-  const element=useRender({defaultTagName:'a',render,ref,state,props:{...props,className:cx('xui-nav-item',className),'aria-current':current,'aria-disabled':disabled || undefined,'data-collapsed':collapsed,'data-tone':tone,'data-variant':variant}}) as React.ReactElement<React.ComponentProps<'a'> & {'data-collapsed'?:boolean;'data-tone'?:NavigationTone;'data-variant'?:NavigationVariant}>;
+  const element=useRender({defaultTagName:'a',render,ref,state,props:{...props,...compoundPart('nav','item'),'data-selected':current==='page',className:cx('xui-nav-item',className),'aria-current':current,'aria-disabled':disabled || undefined,'data-collapsed':collapsed,'data-tone':tone,'data-variant':variant}}) as React.ReactElement<React.ComponentProps<'a'> & {'data-collapsed'?:boolean;'data-tone'?:NavigationTone;'data-variant'?:NavigationVariant}>;
   const merged=element.props as React.ComponentProps<'a'>;
   // Capture guards run before a composed link's router handler. Enabled links
   // retain the browser's normal modifiers, target and download behavior.

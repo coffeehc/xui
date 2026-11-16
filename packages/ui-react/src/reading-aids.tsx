@@ -1,3 +1,4 @@
+import {compoundPart} from './foundation.js';
 import * as React from 'react';
 import { cx } from './shared.js';
 
@@ -12,7 +13,7 @@ export interface KbdProps extends Omit<React.ComponentProps<'span'>, 'children'>
 
 export function Kbd({ keys, label, className, ...props }: KbdProps) {
   if (!keys.length || keys.some(key => !key.trim())) throw new TypeError('Kbd requires nonempty key names');
-  return <span {...props} className={cx('xui-kbd', className)} role="img" aria-label={label ?? keys.join(' + ')}>
-    {keys.map((key, index) => <kbd key={index} aria-hidden="true">{key}</kbd>)}
+  return <span {...props} {...compoundPart('kbd','root')} className={cx('xui-kbd', className)} role="img" aria-label={label ?? keys.join(' + ')}>
+    {keys.map((key, index) => <kbd {...compoundPart('kbd','key')} key={index} aria-hidden="true">{key}</kbd>)}
   </span>;
 }

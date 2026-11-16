@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import ts from 'typescript';
 import { checkPublicEntryIndex } from './public-api.mjs';
+import { checkFoundationCoverage } from './check-foundation-coverage.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
@@ -68,9 +69,10 @@ export async function checkDocs() {
   const interfaceConfig=parse(await readFile(resolve(root,'.agents/skills/adopt-xui/agents/openai.yaml'),'utf8'));
   if(!interfaceConfig.interface?.default_prompt?.includes('$adopt-xui'))throw Error('Skill UI prompt must invoke $adopt-xui');
   const publicEntries=await checkPublicEntryIndex(await readFile(resolve(root,'docs/PUBLIC_API.md'),'utf8'));
+  const foundationCoverage=await checkFoundationCoverage(root);
   const adoptionChecks=checkAdoptionChecklist(await readFile(resolve(root,'docs/ADOPTION_CHECKLIST.md'),'utf8'));
   const themeComponents=checkThemeParts(await readFile(resolve(root,'packages/ui-react/src/foundation.tsx'),'utf8'),await readFile(resolve(root,'docs/FOUNDATIONS_V5.md'),'utf8'));
-  return { files: files.length, links, publicEntries, skills:1,adoptionChecks,themeComponents };
+  return { files: files.length, links, publicEntries, foundationCoverage:foundationCoverage.exports,skills:1,adoptionChecks,themeComponents };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

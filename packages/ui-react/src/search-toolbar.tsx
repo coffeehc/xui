@@ -1,3 +1,4 @@
+import {compoundPart} from './foundation.js';
 import {useOverlay,type OverlayController} from './interaction-hooks.js';
 import type {ControllerProps} from './controller.js';
 import * as React from 'react';
@@ -34,15 +35,15 @@ function SearchToolbarFrame({search,filters,actions,advanced,controller,defaultE
     if(body&&(body.contains(active??null)||focusWithin.current&&active===body.ownerDocument.body))(trigger.current??Array.from(row.current?.querySelectorAll<HTMLElement>('button,a[href],input,select,textarea,[tabindex]')??[]).find(node=>!node.matches(':disabled,[aria-disabled="true"]')&&node.getClientRects().length>0)??row.current)?.focus();
     focusWithin.current=false;
   },[open,hasAdvanced]);
-  const controls=<>{actions}{hasAdvanced&&<Button ref={trigger} variant="text" aria-expanded={open} aria-controls={panelId} onClick={()=>model.onOpenChange(!open,{reason:'trigger-press'})}>{advancedLabel.trim()?advancedLabel:'Advanced options'}<DisclosureIndicator open={open}/></Button>}</>;
-  return <div role="group" {...props} className={cx('xui-search-toolbar',className)} data-layout={layout} data-empty={!hasSearch&&!hasFilters&&!hasActions&&!hasAdvanced}>
-    <Toolbar ref={row} tabIndex={-1} className="xui-search-toolbar-row">
-      {hasSearch&&<div className="xui-search-toolbar-search">{search}</div>}{hasFilters&&<div className="xui-search-toolbar-filters">{filters}</div>}
-      {(hasActions||hasAdvanced)&&<div className="xui-search-toolbar-actions">
-        {layout==='query'?<div className="xui-query-controls">{controls}</div>:controls}
+  const controls=<>{actions}{hasAdvanced&&<Button {...compoundPart('searchToolbar','trigger')} data-expanded={open} ref={trigger} variant="text" aria-expanded={open} aria-controls={panelId} onClick={()=>model.onOpenChange(!open,{reason:'trigger-press'})}>{advancedLabel.trim()?advancedLabel:'Advanced options'}<DisclosureIndicator open={open}/></Button>}</>;
+  return <div role="group" {...props} {...compoundPart('searchToolbar','root')} className={cx('xui-search-toolbar',className)} data-layout={layout} data-empty={!hasSearch&&!hasFilters&&!hasActions&&!hasAdvanced}>
+    <Toolbar {...compoundPart('searchToolbar','row')} ref={row} tabIndex={-1} className="xui-search-toolbar-row">
+      {hasSearch&&<div {...compoundPart('searchToolbar','search')} className="xui-search-toolbar-search">{search}</div>}{hasFilters&&<div {...compoundPart('searchToolbar','filters')} className="xui-search-toolbar-filters">{filters}</div>}
+      {(hasActions||hasAdvanced)&&<div {...compoundPart('searchToolbar','actions')} className="xui-search-toolbar-actions">
+        {layout==='query'?<div {...compoundPart('searchToolbar','controls')} className="xui-query-controls">{controls}</div>:controls}
       </div>}
     </Toolbar>
-    <div ref={panel} id={panelId} className="xui-search-toolbar-advanced" hidden={!hasAdvanced||!open} inert={!hasAdvanced||!open} onFocusCapture={()=>{focusWithin.current=true;}} onBlurCapture={event=>{if(!event.currentTarget.hidden)focusWithin.current=event.currentTarget.contains(event.relatedTarget);}}>{advanced}</div>
+    <div {...compoundPart('searchToolbar','advanced')} data-expanded={open&&hasAdvanced} ref={panel} id={panelId} className="xui-search-toolbar-advanced" hidden={!hasAdvanced||!open} inert={!hasAdvanced||!open} onFocusCapture={()=>{focusWithin.current=true;}} onBlurCapture={event=>{if(!event.currentTarget.hidden)focusWithin.current=event.currentTarget.contains(event.relatedTarget);}}>{advanced}</div>
   </div>;
 }
 export function SearchToolbar(props:SearchToolbarProps){return <SearchToolbarFrame {...props}/>;}

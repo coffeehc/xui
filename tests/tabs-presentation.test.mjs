@@ -71,10 +71,10 @@ test('line is the default visual list variant; explicit segmented retains the sa
 
 test('Tabs text slots preserve full accessible text and keep icons/metadata outside the moving label',()=>{
  const html=renderTabs('content','line');
- assert.match(html,/<span class="xui-overflow-text xui-tab-label"><span class="xui-overflow-text-content">Overview<\/span><\/span>/);
- assert.doesNotMatch(html,/<span class="xui-overflow-text-content">[^<]*◉/);
+ assert.match(html,/<span[^>]* class="xui-overflow-text xui-tab-label"><span[^>]* class="xui-overflow-text-content">Overview<\/span><\/span>/);
+ assert.doesNotMatch(html,/<span[^>]* class="xui-overflow-text-content">[^<]*◉/);
  const composed=renderToStaticMarkup(h(Tabs.Root,{defaultValue:1},h(Tabs.List,{'aria-label':'Labels'},h(Tabs.Tab,{value:1},h(Tabs.Label,{text:'名称 & <safe>'}),h('span',{'data-count':true},3)),h(Tabs.Tab,{value:2},42))));
- assert.match(composed,/名称 &amp; &lt;safe&gt;/);assert.match(composed,/<span data-count="true">3<\/span>/);assert.match(composed,/<span class="xui-overflow-text-content">42<\/span>/);
+ assert.match(composed,/名称 &amp; &lt;safe&gt;/);assert.match(composed,/<span data-count="true">3<\/span>/);assert.match(composed,/<span[^>]* class="xui-overflow-text-content">42<\/span>/);
  assert.doesNotMatch(composed,/title=|interactionRef=|aria-hidden="true"/);
 });
 

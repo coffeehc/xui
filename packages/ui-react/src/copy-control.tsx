@@ -1,3 +1,4 @@
+import {compoundPart} from './foundation.js';
 import * as React from 'react';
 import {
   createCopyController,
@@ -47,9 +48,9 @@ export function CopyControl({ showValue, ...props }: CopyableProps & { showValue
     controller?: CopyController;
   };
   return (
-    <span {...spanProps} className={cx('xui-copyable', className)} data-status={state.status}>
-      {showValue && <code className="xui-code">{state.value}</code>}
-      <Button
+    <span {...spanProps} {...compoundPart('copyable','root')} className={cx('xui-copyable', className)} data-status={state.status}>
+      {showValue && <code {...compoundPart('copyable','value')} className="xui-code">{state.value}</code>}
+      <Button {...compoundPart('copyable','copy')}
         variant="ghost"
         size="xs"
         disabled={state.disabled || state.status === 'copying'}
@@ -59,7 +60,7 @@ export function CopyControl({ showValue, ...props }: CopyableProps & { showValue
       >
         {labels.copy}
       </Button>
-      <span className="xui-copyable-status" role="status" aria-live="polite">
+      <span {...compoundPart('copyable','status')} className="xui-copyable-status" role="status" aria-live="polite">
         {state.status === 'idle' ? '' : labels[state.status]}
       </span>
     </span>

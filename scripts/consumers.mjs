@@ -141,7 +141,7 @@ await writeFile(`${archives}/public-api.json`, JSON.stringify({ entries: publicA
 // 列对齐与截断补齐共享表格呈现，基础及图表组合各增加 128 字节 CSS 额度；JS 预算不变。
 // 反馈槽与局部尺寸、状态点基础样式及页码呈现实测增加约 225 gzip 字节；仅为基础及图表组合各增加 256 字节 CSS 额度。
 // 选择器公共部件与尺寸作用域使图表共享壳增加约 240 gzip 字节，保留依赖门禁，仅增加 128 字节额度。
-const performance = { budgets: { buttonMinified: 65536, buttonGzip: 16384, criticalCssGzip: 24192, reactInitialJsGzip: 161792, narrowServiceGzip: 4672,chartCssGzip:25024,chartJsGzip:172160 }, button: [], services: [], consumers: [] };
+const performance = { budgets: { buttonMinified: 65536, buttonGzip: 16384, criticalCssGzip: 24192, reactInitialJsGzip: 161792, narrowServiceGzip: 4672,chartCssGzip:25024,chartJsGzip:172288 }, button: [], services: [], consumers: [] };
 await mkdir('.consumers', { recursive: true });
 // Recreate one generated cache so npm cannot reuse a stale same-version tarball.
 const runDirectory = resolve('.consumers/current');

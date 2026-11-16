@@ -1,3 +1,4 @@
+import {CompletionPresentation} from './completion-presentation';
 import * as React from 'react';
 import {Button} from '@coffeehc/xui-react/button';
 import {TagInput, DurationInput, TreeMultiSelect} from '@coffeehc/xui-react/creation-fields';
@@ -95,7 +96,7 @@ export function AssetWorkbench() {
 
   const videoSources = ['data:video/mp4;base64,AAAA','data:video/mp4;base64,AQIDBA=='];
 
-  return <Container><Stack paddingInline="section" paddingBlock="section" gap="section">
+  return <CompletionPresentation><Container><Stack paddingInline="section" paddingBlock="section" gap="section">
     <PageHeader title="素材发布工作台" description="整理发布信息、复核创意素材并确认上线前检查项。" />
     <Toolbar aria-label="发布操作">
       <Button ref={tourTrigger} onClick={() => {setTourIndex(0);setTourOpen(true);setTourNotice('正在检查发布资料');}}>开始发布巡检</Button>
@@ -186,5 +187,5 @@ export function AssetWorkbench() {
     <Result title="发布准备状态" description="所有改动均保存在当前页面的示例状态中。" tone={countdownComplete ? 'warning' : 'neutral'} />
     <Tour open={tourOpen} onOpenChange={open => {setTourOpen(open);if(!open)setTourNotice('巡检已结束');}}
       index={tourIndex} onIndexChange={setTourIndex} finalFocus={tourTrigger} steps={tourSteps} />
-  </Stack></Container>;
+  </Stack></Container></CompletionPresentation>;
 }

@@ -65,9 +65,9 @@ export function OverflowList<T>({label,items,itemKey,renderItem,renderOverflow}:
     const target = more.current?.querySelector<HTMLElement>(selector) ?? restored?.querySelector<HTMLElement>(selector) ?? root.current;
     target?.focus({preventScroll:true});
   },[count]);
-  return <div ref={root} role="group" aria-label={label} tabIndex={-1} className="xui-overflow-list">
-    {items.map((item,index) => <div key={itemKey(item)} data-overflow-item="" inert={index >= count}
+  return <div {...compoundPart('overflowList','root')} ref={root} role="group" aria-label={label} tabIndex={-1} className="xui-overflow-list">
+    {items.map((item,index) => <div {...compoundPart('overflowList','item')} key={itemKey(item)} data-overflow-item="" inert={index >= count}
       aria-hidden={index >= count || undefined} className={index >= count ? 'xui-overflow-hidden' : undefined}>{renderItem(item)}</div>)}
-    {count < items.length && <div ref={more} className="xui-overflow-more">{renderOverflow(items.slice(count))}</div>}
+    {count < items.length && <div {...compoundPart('overflowList','overflow')} ref={more} className="xui-overflow-more">{renderOverflow(items.slice(count))}</div>}
   </div>;
 }

@@ -47,7 +47,7 @@ test('disabled copy never writes',async()=>{
 
 test('OverflowText preserves safe complete SSR text and heading semantics without synthetic interaction',()=>{
  const name='完整长中文 <script> & resource';const markup=renderToString(React.createElement('h3',null,React.createElement(OverflowText,{text:name})));
- assert.match(markup,/^<h3><span class="xui-overflow-text">/);assert.match(markup,/完整长中文 &lt;script&gt; &amp; resource/);assert.doesNotMatch(markup,/tabindex|role=|<button|aria-hidden|style=/);
+ assert.match(markup,/^<h3><span[^>]* class="xui-overflow-text">/);assert.match(markup,/完整长中文 &lt;script&gt; &amp; resource/);assert.doesNotMatch(markup,/tabindex|role=|<button|aria-hidden|style=/);
 });
 
 test('Card emits named semantic slots, safe title and neutral badge without empty footer tracks',()=>{
@@ -59,5 +59,5 @@ test('Card emits named semantic slots, safe title and neutral badge without empt
 
 test('Card footer OverflowText keeps complete SSR text with only existing business focus targets',()=>{
  const html=render(Card,{title:'资源',footerMeta:React.createElement(OverflowText,{text:'v2 · 只读 · standard-skills'}),footerActions:React.createElement('button',null,'详情')});
- assert.match(html,/xui-card-meta[^>]*><span class="xui-overflow-text"><span class="xui-overflow-text-content">v2 · 只读 · standard-skills/);assert.equal((html.match(/<button/g)??[]).length,1);assert.doesNotMatch(html,/tabindex|aria-hidden|provider/i);
+ assert.match(html,/xui-card-meta[^>]*><span[^>]* class="xui-overflow-text"><span[^>]* class="xui-overflow-text-content">v2 · 只读 · standard-skills/);assert.equal((html.match(/<button/g)??[]).length,1);assert.doesNotMatch(html,/tabindex|aria-hidden|provider/i);
 });

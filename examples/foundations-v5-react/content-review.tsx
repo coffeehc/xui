@@ -1,3 +1,4 @@
+import {CompletionPresentation} from './completion-presentation';
 import * as React from 'react';
 import { Button } from '@coffeehc/xui-react/button';
 import { Cascader, ColorPicker, EditableText, MentionsInput, OTPInput, Rating, Transfer } from '@coffeehc/xui-react/advanced-fields';
@@ -140,7 +141,7 @@ export function ContentReview() {
     { id: 'return', label: '退回修改', tone: 'danger' as const, onAction: () => setResult('已退回：请补充原始数据来源') },
   ];
 
-  return <Container><Stack paddingInline="section" paddingBlock="section" gap="section">
+  return <CompletionPresentation><Container><Stack paddingInline="section" paddingBlock="section" gap="section">
     <PageHeader title="内容审核工作台" description="检查来源、授权和表述，记录复核意见并更新稿件状态。" />
     <Affix offset={0}>
       <Toolbar aria-label="审核操作">
@@ -258,5 +259,5 @@ export function ContentReview() {
       { id: 'evidence', label: '核查资料', href: '#evidence' },
       { id: 'history', label: '审核记录', href: '#history' },
     ]} />
-  </Stack></Container>;
+  </Stack></Container></CompletionPresentation>;
 }

@@ -1,3 +1,4 @@
+import {useComponentPresentation,type ComponentPresentationProps} from './component-presentation.js';
 import * as React from 'react';
 
 type Instant = Date | number;
@@ -17,7 +18,7 @@ function useClock(live: boolean, fixed: number | undefined, interval: number,sto
   }, [live, fixed, interval,stopAt]);
   return fixed === undefined ? clock : millis(fixed);
 }
-export interface TimestampProps extends Omit<React.ComponentProps<'time'>, 'children'|'dateTime'> {
+export interface TimestampProps extends Omit<React.ComponentProps<'time'>, 'children'|'dateTime'>, ComponentPresentationProps<'time'> {
   value: Instant; locale?: string; timeZone?: string; relative?: boolean; now?: number;
 }
 function relativeText(delta: number, locale: string) {
@@ -25,34 +26,37 @@ function relativeText(delta: number, locale: string) {
   const [unit, scale] = periods.find(([,span]) => Math.abs(delta) >= span) ?? periods[periods.length - 1];
   return new Intl.RelativeTimeFormat(locale,{numeric:'auto'}).format(Math.round(delta / scale),unit);
 }
-export function Timestamp({value, locale='zh-CN', timeZone='UTC', relative=false, now, ...props}: TimestampProps) {
+export function Timestamp({controlSize,rootProps,value, locale='zh-CN', timeZone='UTC', relative=false, now, ...props}: TimestampProps) {
+  const presentation=useComponentPresentation('timestamp',controlSize);
   const ms = millis(value);
   const clock = useClock(relative, now, 1000);
   const absolute = new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'long',timeZone}).format(ms);
-  return <time dateTime={new Date(ms).toISOString()} title={absolute} aria-label={relative ? absolute : undefined} {...props}>
+  return presentation.wrap(<time {...presentation.root(rootProps,undefined)} dateTime={new Date(ms).toISOString()} title={absolute} aria-label={relative ? absolute : undefined} {...props}>
     {relative && clock !== null ? relativeText(ms-clock,locale) : absolute}
-  </time>;
+  </time>);
 }
 
-export interface TimerProps extends Omit<React.ComponentProps<'time'>, 'children'|'dateTime'> {
+export interface TimerProps extends Omit<React.ComponentProps<'time'>, 'children'|'dateTime'>, ComponentPresentationProps<'time'> {
   start: Instant; end?: Instant; now?: number;
 }
-export function Timer({start, end, now, ...props}: TimerProps) {
+export function Timer({controlSize,rootProps,start, end, now, ...props}: TimerProps) {
+  const presentation=useComponentPresentation('timer',controlSize);
   const clock = useClock(end === undefined, now, 1000);
   const until = end === undefined ? clock : millis(end);
   const from = millis(start);
   const seconds = until === null ? null : Math.max(0,Math.floor((until-from)/1000));
   const parts = seconds === null ? [] : [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60];
-  return <time {...props} role="timer" dateTime={seconds === null ? undefined : 'PT'+seconds+'S'}>
+  return presentation.wrap(<time {...presentation.root(rootProps,undefined)} {...props} role="timer" dateTime={seconds === null ? undefined : 'PT'+seconds+'S'}>
     {seconds === null ? '—' : parts.map(n => String(n).padStart(2,'0')).join(':')}
-  </time>;
+  </time>);
 }
 
 /** 截止时刻以毫秒或 Date 表示，每个截止时刻只触发一次完成回调，now 可固定时钟。 */
-export interface CountdownProps extends Omit<React.ComponentProps<'time'>,'children'|'dateTime'> {
+export interface CountdownProps extends Omit<React.ComponentProps<'time'>,'children'|'dateTime'>, ComponentPresentationProps<'time'> {
   until:Instant;now?:number;onComplete?:()=>void;
 }
-export function Countdown({until,now,onComplete,...props}:CountdownProps) {
+export function Countdown({controlSize,rootProps,until,now,onComplete,...props}:CountdownProps) {
+  const presentation=useComponentPresentation('countdown',controlSize);
   const end=millis(until),clock=useClock(true,now,1000,end),completed=React.useRef<number|null>(null);
   const latest=React.useRef(onComplete);latest.current=onComplete;
   const seconds=clock===null?null:Math.max(0,Math.ceil((end-clock)/1000));
@@ -60,5 +64,5 @@ export function Countdown({until,now,onComplete,...props}:CountdownProps) {
     if(seconds===0&&completed.current!==end){completed.current=end;latest.current?.();}
   },[seconds,end]);
   const parts=seconds===null?[]:[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60];
-  return <time {...props} role="timer" dateTime={new Date(end).toISOString()}>{seconds===null?'—':parts.map(part=>String(part).padStart(2,'0')).join(':')}</time>;
+  return presentation.wrap(<time {...presentation.root(rootProps,undefined)} {...props} role="timer" dateTime={new Date(end).toISOString()}>{seconds===null?'—':parts.map(part=>String(part).padStart(2,'0')).join(':')}</time>);
 }

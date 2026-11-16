@@ -3,6 +3,30 @@
 > 证据可用性：本文件保留历次执行记录；标注“历史本地路径”的报告与截图未随 Git 提供，不是可点击或可由干净检出复核的证据。历史通过结论不等于本次复验；当前验证范围与限制见对应日期章节。仍有相对链接的文件继续由文档检查严格核验。
 
 
+
+## 基础配置与公共入口收尾（2026-11-17）
+
+本轮将内容、媒体、任务、集合、移动交互和动态表单的剩余配置一起接入，主题 family 从 82 扩大到 140（新增 58 类主题配置，并非新增 58 个组件）。原生 Table/Nav、Carousel、Typography、轻量展示部件、BottomSheet 与 SearchToolbar 也有独立主题部件。公共入口仍是 208 个大写运行时导出、158 个包入口；没有新增依赖或包入口。[完整配置](FOUNDATIONS_V5.md#内容媒体与任务组件配置收尾) · [覆盖清单](FOUNDATION_COVERAGE.md) · [任务查询](TASKS.md#配置内容媒体与任务组件)
+
+覆盖表按真实组件树区分：156 项主题直连、29 项组合覆盖、6 项服务/上下文、14 项结构/实用、3 项 Charts 后置专项。结构布局沿用公开参数、slots 和原生属性，不虚构主题 family。守卫核对实际运行时导出（排除 RouteService 这类合并符号的 type-only 重导出）、来源、重复/冲突、分类、未知及漏映射 family，接入常规文档检查。RichText/Lab/Native 的独立包专项仍按原安排后置；NativeSelect 是本轮已覆盖的 Web 选择控件。
+
+| 范围 | 当前验证证据 |
+| --- | --- |
+| 源码与契约 | TypeScript、450 个 Token、文档/公共入口/覆盖守卫通过；852/852 单元通过。安全文本、零值槽、根属性合并、几何优先级、未知列与受控拒绝、只读动作、原生表单和编码矩阵分别验证。原生 Table 使用 data-xui-native-table-part，保留同节点 DataTable 的原部件属性。 |
+| 正式包与消费者 | 三包重新打包并独立安装；全部公开 ESM/CSS、声明与运行时导出通过，无源码 alias。React/ReactDOM/Base UI 单实例版本为 19.2.8/19.2.8/1.7.0。最终构建和消费者 sourceGeneration 同为 `50003bf72776824a2805309e49693c190d8b3c829eb11efe4d793f2727231cda`。 |
+| Chromium 定向回归 | 18 个相关文件 147/147 通过，涵盖选择器、常用组合、表单、导航与浮层、列表/表格、媒体展示、反馈、Controller 和 5.0 记录页；沿用其中主题、窄屏、放大、真实 Chrome 缩放、forced-colors/reduced-motion 等既有断言。不是全仓 2,000 多项浏览器测试的重跑。 |
+| 三引擎收口 | [跨引擎配置](../playwright.cross-browser.config.mjs)的六个文件分组运行在 Chromium、Firefox、WebKit 各 47/47 通过，去重合计 141/141（原六文件矩阵 138 项，加轮播三引擎 3 项），无跳过、重试或 flaky。轮播 current 主题与宿主拒绝/确认保持原节点。内容审核、素材发布、报表、动态表单/任务边界和新配置验证覆盖 390/1280px，原记录节点、值、文案与 Portal 保持。Chromium 另验 CDP 真实触屏签名，其余引擎用真实指针；各引擎均验键盘签名、PNG 导出、二维码/条码独立解码和 WebM 实际解码播放。 |
+| 开发监测 | 修复开发构建把 foundations-v5-react 误识别为旧 heavy-panel 示例，开发与正式消费者读取同一 pages.json 并生成可选样式。watch 验证在现有工作区运行，以内存原文恢复文件；CSS、Token、TSX、声明、init、原子保存、错误保留与恢复全流程 1/1 通过（约 199 秒），结束后原文全部恢复，再生成正式产物。没有保留第二份源码。 |
+| 冷启动 | Vite 8.2.2 的独立正式包宿主回归 1/1 通过：默认冷启动 3 次重新优化/full-reload；热缓存与显式声明入口的冷启动均为 0 次，声明入口模式保留同一文档身份。 |
+
+三引擎收口修复了移动分页的实际边界：只读时原生方向键可能滚动，随后解除只读会让旧的延迟滚动事件误发翻页请求。组件现在阻止该键盘路径，保留事件发生时的只读/禁用事实，并在宿主拒绝时恢复当前页。通知自定义触发内容仍保留规范可访问名称；AlertDialog 的 popup/backdrop 补齐 dialog 部件与声明位置的 Portal 主题/尺寸；ContextMenu.Trigger 补齐 menu trigger 部件。
+
+报表示例现在直接使用 onOpen 事件的 currentTarget 保存回焦节点，避免 WebKit 点击按钮未聚焦时，被 document.activeElement 覆盖。附件方向键用例等待真实焦点进入弹层，关闭后回到原缩略图；三个引擎和两种宽度均通过。此前记录的附件键盘等待竞态与本次 WebKit 回焦问题均已关闭。虚拟列表用例等待首行完成容器测量；呈现面板通过实际 SimpleSelect 的按钮/option 路径操作，不把它当作原生 select。
+
+体积保持受门禁约束：Button 根入口 7,056 gzip 字节，子入口 6,727；critical CSS 24,192、图表 CSS 25,010 均未增加。图表 JS 从 172,085 增至 172,198（+113，约 0.07%），仅该项额度从 172,160 调至 172,288（+128）；其他额度不变。公共引导为 82,344 gzip 字节，十个页面保持按需加载，首屏未引入二维码、Markdown、图表等可选依赖。
+
+本轮普通 Web 基础组件与配置清单已收尾。示例使用内存宿主，不代表消费项目后端或生产验收。未推送或发布；正式 dist、构建/消费者收据和简要验收记录保留，本任务生成的临时诊断、截图、trace 与冷启动安装目录在复核后清理。
+
 ## 选择器与常用组合配置（2026-11-16）
 
 沿用 `?forms` 的记录编辑流程，在[复核分配](../examples/foundations-v5-react/record-assignment.tsx)用五种公开选择入口修改同一份 reviewers 草稿。Select、Combobox、GroupedCombobox、CommandPicker、ComplexSelector，以及 Accordion、ToggleGroup、Avatar、AvatarGroup、Card、CardGroup、ScrollArea、Toast 共十三类接入适用配置。详细合同见[配置说明](FOUNDATIONS_V5.md#选择器与常用组合配置)和[任务索引](TASKS.md#配置复核分配选择器和常用组合)。

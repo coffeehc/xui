@@ -67,6 +67,64 @@ const css = compileComponentTheme('research', [
 
 | 组件 | 公开 part |
 | --- | --- |
+| table | root、container、caption、head、body、row、headerCell、cell、expandedRow、expandButton、sortButton |
+| nav | root、item |
+| carousel | root、controlsSlot、controls、previous、next、playback、indicators、indicator、viewport、slide、placeholder、status |
+| icon | root |
+| separator | root |
+| tag | root、label、remove |
+| image | root、content、placeholder |
+| overflowText | root、content |
+| typography | heading、text、link、code |
+| linkedText | root |
+| kbd | root、key |
+| metricCard | root、content、header、label、marker、value |
+| clickableCard | root、action、content |
+| buttonGroup | root、button |
+| copyable | root、value、copy、status |
+| bottomSheet | backdrop、viewport、popup、handle、body、title、description、trigger、close |
+| overflowList | root、item、overflow |
+| searchToolbar | root、row、search、filters、actions、controls、trigger、advanced |
+| highlight | mark |
+| divider | root、label |
+| timeline | root、item、indicator、content、title、time、body |
+| comment | root、avatar、content、header、author、time、body、actions |
+| expandableText | root、body、toggle |
+| fileCard | root、name、size、progress、error、remove |
+| swipeActions | root、content、trigger、actions、action |
+| snapPaging | root、viewport、page、actions、previous、summary、next |
+| mobileNav | root、item、icon、label |
+| affix | root |
+| backToTop | root |
+| infiniteScroll | root、sentinel、status、load |
+| virtualList | root、space、item |
+| sortableList | root、list、item、content、actions、previous、next、status |
+| masonry | root、item |
+| tour | root、header、title、body、unavailable、footer、previous、summary、next、highlight |
+| imageCompare | root、viewport、before、after、slider |
+| imageCropper | root、stage、image、selection、fields、field、export、error |
+| signaturePad | root、help、surface、canvas、stroke、cursor、actions、undo、clear |
+| audioPlayer | root、caption、media、error、transcript |
+| videoPlayer | root、caption、media、error、transcript |
+| aspectRatio | root |
+| overlay | root |
+| thumbnail | root、image、open、remove |
+| lightbox | root、header、title、body、image、footer、previous、summary、next |
+| formRepeater | root、row、content、remove、add |
+| keyValueEditor | root、fields、key、value |
+| jsonEditor | root、field、input、actions、format、apply |
+| diffViewer | root、summary、table、row、oldLine、newLine、change、line、noNewline |
+| qrCode | root、image、caption |
+| barcode | root、viewport、image、caption、value |
+| kanban | root、column、heading、count、cards、card、move、status |
+| notificationCenter | trigger、root、header、title、markAll、feedback、list、item、itemHeader、itemTitle、badge、description、time、markRead |
+| markdown | root |
+| blockquote | root、quote、attribution |
+| citation | root、link |
+| indicator | root |
+| timestamp | root |
+| timer | root |
+| countdown | root |
 | combobox | input、trigger、clear、inputGroup、popup、list、item、itemIndicator、group、groupLabel、empty、chips、chip、chipRemove、arrow |
 | groupedCombobox | root、input、controls、groupTrigger、groupLabel、list、group、item、feedback、pages |
 | commandPicker | root、input、empty、list、group、item、indicator、selected、token |
@@ -435,3 +493,30 @@ runtime `/data-table` 的 getDataTableSelectionState(keys,value) 与 setDataTabl
 Select、Combobox、GroupedCombobox、CommandPicker 的候选支持 selected/active，分别匹配实际选中或高亮属性；select.control 和 combobox.trigger 支持 expanded。静态禁用候选只有其实际属性，不虚构高亮。适用状态在类型和编译时同时校验，不能把候选状态套到分组标签或卡片标题。
 
 局部尺寸会传给内部按钮与派生浮层，已有显式按钮 size 仍优先。头像省略 size 时现在继承最近的尺寸作用域；Toast 内置动作与关闭入口跟随本地尺寸。按需样式继续使用 critical、floating 和 collections；widgets 已包含于 critical，选择器候选尺寸样式归既有 selection 基础层。没有新增依赖或公开包入口。
+
+## 内容、媒体与任务组件配置收尾
+
+主题总表覆盖 140 类。每个 React 公共基础入口的配置归属及组合关系见[覆盖清单](FOUNDATION_COVERAGE.md)。结构布局原语继续使用已有语义参数和原生属性；业务整页复用其基础部件。Charts 专项优化，以及独立 RichText、Lab、Native 包仍沿用此前后置安排。
+
+| 范围 | 本轮接入与配置 |
+| --- | --- |
+| 内容与阅读 | Divider、Timeline、Comment、Highlight、ExpandableText、FileCard、Markdown、Blockquote、Citation、Indicator、Timestamp、Timer、Countdown；保留文本安全、时间语义和零值槽。FileCard 支持格式化字节数、失败文案及只读移除保护。 |
+| 集合与移动 | Affix、BackToTop、InfiniteScroll、VirtualList、SortableList、Masonry、OverflowList、SwipeActions、SnapPaging、MobileNav；虚拟行高与索引继续由原模型决定。InfiniteScroll 可关闭自动加载并定制状态文案；排序、分页与滑动动作可只读，分页在宿主拒绝时恢复当前页。 |
+| 媒体与引导 | AspectRatio、Overlay、Thumbnail、Lightbox、Tour、ImageCompare、ImageCropper、SignaturePad、AudioPlayer、VideoPlayer；保持原生媒体、字幕、画布导出与稳定来源隔离。对比支持 ratio，裁剪、签名与移除入口支持只读，标题、动作及反馈可配置。只读裁剪仍允许导出当前确认区域。 |
+| 动态表单与任务 | FormRepeater、KeyValueEditor、JsonEditor、DiffViewer、QRCode、Barcode、Kanban、NotificationCenter；保留行身份、未知列、原文差异、黑白编码矩阵和原生表单提交。行增删文案与数量错误可配置；看板支持列标题、移列及未知列文案；通知支持未读数量触发内容和已读/空态文案。 |
+| 原生及轻量部件 | Table 系列、Nav、Carousel、Typography、LinkedText、Icon、Separator、Tag、Image、OverflowText、Kbd、MetricCard、ClickableCard、ButtonGroup、Copyable、BottomSheet、SearchToolbar 接入独立主题部件。已有原生属性、公开槽与 Controller 保持；原生 Table 与 DataTable 使用不同主题属性，可在同一 DOM 节点上同时生效。 |
+
+上表前四组中的复合呈现组件提供 `controlSize` 和 `rootProps`，其中 Highlight 仅提供 mark 主题部件，OverflowList 及后表中的轻量部件沿用已有公开参数/原生属性。`rootProps` 只接收 className、style、id、title、dir、lang、aria-describedby、aria-details 与 data-*；事件、ref、可访问名称及受控值由原参数负责。原来已接收原生属性的组件仍可直接传入这些属性。AspectRatio.ratio、Overlay.point 和 VirtualList 的行高/位置优先于样式中的同名几何值。尺寸上下文通过 Provider 传给实际子控件，不增加 DOM 包装或重建宿主记录。
+
+```tsx
+const css = compileComponentTheme('content', [
+  {component:'kanban',part:'heading',style:{color:'var(--action-primary)'}},
+  {component:'notificationCenter',part:'title',style:{fontWeight:'var(--font-weight-heading)'}},
+  {component:'swipeActions',part:'trigger',state:'expanded',style:{color:'var(--action-primary)'}},
+  {component:'table',part:'row',state:'selected',style:{background:'var(--interaction-selected)'}},
+]);
+```
+
+主题配置只改变呈现，不确认移列、排序、已读或表单保存；这些事实仍由宿主返回。新增基础组件必须在[公共入口覆盖守卫](../scripts/check-foundation-coverage.mjs)中明确归属，否则文档检查失败。
+
+运行正式消费者示例 `?review&presentation`、`?assets&presentation`、`?report&presentation`，可在同一记录页切换主题和尺寸；切换保留记录、草稿和节点。[交互边界测试](../tests/browser/completion-configuration.spec.mjs)单独验证宿主拒绝、只读变更、通知 Portal 和回焦；[静态契约](../tests/completion-configuration.test.mjs)验证安全文本、原生表格共存、根属性与几何边界。

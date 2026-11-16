@@ -1,6 +1,6 @@
 import * as React from 'react';
 import {Drawer} from '@base-ui/react/drawer';
-import {usePortalTheme} from './foundation.js';
+import {compoundPart,usePortalTheme} from './foundation.js';
 import {branded} from './shared.js';
 
 type Snap = Drawer.Root.SnapPoint;
@@ -27,10 +27,10 @@ function Content({children,className,handleLabel='调整面板高度',...props}:
   if (!snap) throw new TypeError('BottomSheet.Content requires BottomSheet.Root');
   const theme = usePortalTheme();
   const index = snap.points.indexOf(snap.current!);
-  return <Drawer.Portal><Drawer.Backdrop {...theme} className="xui-backdrop"/>
-    <Drawer.Viewport className="xui-bottom-viewport"><Drawer.Popup {...theme} {...props} style={{...theme.style,...props.style}}
+  return <Drawer.Portal><Drawer.Backdrop {...theme} {...compoundPart('bottomSheet','backdrop')} className="xui-backdrop"/>
+    <Drawer.Viewport {...compoundPart('bottomSheet','viewport')} className="xui-bottom-viewport"><Drawer.Popup {...theme} {...props} {...compoundPart('bottomSheet','popup')} style={{...theme.style,...props.style}}
       className={branded('xui-layer xui-bottom-popup',className)}>
-      {snap.points.length > 1 && <div className="xui-bottom-handle" role="slider" tabIndex={0} aria-orientation="vertical"
+      {snap.points.length > 1 && <div {...compoundPart('bottomSheet','handle')} className="xui-bottom-handle" role="slider" tabIndex={0} aria-orientation="vertical"
         aria-label={handleLabel} aria-valuemin={1} aria-valuemax={snap.points.length} aria-valuenow={index+1}
         onKeyDown={event => {
           const keys:Record<string,number> = {ArrowUp:index+1,ArrowDown:index-1,Home:0,End:snap.points.length-1};
@@ -39,8 +39,8 @@ function Content({children,className,handleLabel='调整面板高度',...props}:
             snap.change(snap.points[Math.max(0,Math.min(snap.points.length-1,keys[event.key]))]);
           }
         }}/>}
-      <Drawer.Content className="xui-bottom-body">{children}</Drawer.Content>
+      <Drawer.Content {...compoundPart('bottomSheet','body')} className="xui-bottom-body">{children}</Drawer.Content>
     </Drawer.Popup></Drawer.Viewport>
   </Drawer.Portal>;
 }
-export const BottomSheet = {Root,Trigger:Drawer.Trigger,Content,Title:Drawer.Title,Description:Drawer.Description,Close:Drawer.Close};
+export const BottomSheet = {Root,Trigger:(props:React.ComponentProps<typeof Drawer.Trigger>)=><Drawer.Trigger {...props} {...compoundPart('bottomSheet','trigger')}/>,Content,Title:(props:React.ComponentProps<typeof Drawer.Title>)=><Drawer.Title {...props} {...compoundPart('bottomSheet','title')}/>,Description:(props:React.ComponentProps<typeof Drawer.Description>)=><Drawer.Description {...props} {...compoundPart('bottomSheet','description')}/>,Close:(props:React.ComponentProps<typeof Drawer.Close>)=><Drawer.Close {...props} {...compoundPart('bottomSheet','close')}/>};

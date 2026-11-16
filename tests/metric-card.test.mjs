@@ -15,7 +15,7 @@ test('MetricCard is a public Surface composition with name/value semantics and u
   assert.equal(RootMetricCard,MetricCard);
   const markup=render({label:'记录数',value:0});
   assert.match(markup,/^<section\b[^>]*class="xui-surface xui-metric-card" data-padding="default"[^>]*>/);
-  assert.match(markup,/<dl class="xui-metric-card-content"><dt class="xui-metric-card-header"><span class="xui-metric-card-label">记录数<\/span><\/dt><dd class="xui-metric-card-value">0<\/dd><\/dl>/);
+  assert.match(markup,/<dl[^>]* class="xui-metric-card-content"><dt[^>]* class="xui-metric-card-header"><span[^>]* class="xui-metric-card-label">记录数<\/span><\/dt><dd[^>]* class="xui-metric-card-value">0<\/dd><\/dl>/);
   assert.ok(!/role=|tabindex=|aria-live=|xui-metric-card-marker/.test(markup));
   assert.match(render({label:'调用方名称',value:'1,234.50 自定单位'}),/>1,234.50 自定单位<\/dd>/);
   assert.match(render({label:'尚未提供',value:'—'}),/>—<\/dd>/);
@@ -32,7 +32,7 @@ test('optional marker preserves zero, host accessibility and interactive content
   assert.match(render({label:'指标',value:0,marker:0}),/class="xui-metric-card-marker">0<\/span>/);
   const marker=React.createElement('button',{type:'button','aria-label':'查看指标说明'},'?');
   const markup=render({label:'指标',value:0,marker});
-  assert.match(markup,/<span class="xui-metric-card-marker"><button type="button" aria-label="查看指标说明">\?<\/button><\/span>/);
+  assert.match(markup,/<span[^>]* class="xui-metric-card-marker"><button type="button" aria-label="查看指标说明">\?<\/button><\/span>/);
   assert.ok(!markup.includes('aria-hidden'));
   assert.match(render({label:'指标',value:'未知',marker:React.createElement('span',{'aria-hidden':true},'●')}),/aria-hidden="true"/);
   assert.match(render({label:'<script>bad()</script>',value:'<b>text</b>'}),/&lt;script&gt;bad\(\)&lt;\/script&gt;/);

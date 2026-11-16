@@ -1,3 +1,4 @@
+import {compoundPart} from './foundation.js';
 import * as React from 'react';
 import {Surface} from './feedback.js';
 import {cx} from './shared.js';
@@ -13,13 +14,13 @@ export type MetricCardProps=Omit<React.ComponentProps<typeof Surface>,'children'
 
 /** One passive metric. Arrangement, formatting, loading and business semantics stay with the host. */
 export function MetricCard({label,value,marker,className,...props}:MetricCardProps){
-  return <Surface {...props} className={cx('xui-metric-card',className)}>
-    <dl className="xui-metric-card-content">
-      <dt className="xui-metric-card-header">
-        <span className="xui-metric-card-label">{label}</span>
-        {marker!==undefined&&marker!==null&&typeof marker!=='boolean'&&marker!==''&&<span className="xui-metric-card-marker">{marker}</span>}
+  return <Surface {...props} {...compoundPart('metricCard','root')} className={cx('xui-metric-card',className)}>
+    <dl {...compoundPart('metricCard','content')} className="xui-metric-card-content">
+      <dt {...compoundPart('metricCard','header')} className="xui-metric-card-header">
+        <span {...compoundPart('metricCard','label')} className="xui-metric-card-label">{label}</span>
+        {marker!==undefined&&marker!==null&&typeof marker!=='boolean'&&marker!==''&&<span {...compoundPart('metricCard','marker')} className="xui-metric-card-marker">{marker}</span>}
       </dt>
-      <dd className="xui-metric-card-value">{value}</dd>
+      <dd {...compoundPart('metricCard','value')} className="xui-metric-card-value">{value}</dd>
     </dl>
   </Surface>;
 }

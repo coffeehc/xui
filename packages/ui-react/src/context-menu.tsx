@@ -3,10 +3,11 @@ import * as React from 'react';
 import {ContextMenu as Base} from '@base-ui/react/context-menu';
 import {Menu} from './menu.js';
 import {branded} from './shared.js';
+import {compoundPart} from './foundation.js';
 export type {MenuItemTone,MenuItemProps,MenuSeparatorProps} from './menu.js';
 /** Context state/virtual anchor belong to the peer; keyboard activation uses its contextmenu path. */
 export const ContextMenu={...Base,Root,Popup:Menu.Popup,Label:Menu.Label,Description:Menu.Description,Shortcut:Menu.Shortcut,Icon:Menu.Icon,Separator:Menu.Separator,Item:Menu.Item,LinkItem:Menu.LinkItem,CheckboxItem:Menu.CheckboxItem,RadioGroup:Menu.RadioGroup,RadioItem:Menu.RadioItem,GroupLabel:Menu.GroupLabel,SubmenuTrigger:Menu.SubmenuTrigger,
-  Trigger:function Trigger({className,onKeyDown,onContextMenu,...props}:React.ComponentProps<typeof Base.Trigger>){return <Base.Trigger {...props} className={branded('xui-context-trigger',className)} onContextMenu={event=>{onContextMenu?.(event);if(event.defaultPrevented)event.preventBaseUIHandler();}} onKeyDown={event=>{
+  Trigger:function Trigger({className,onKeyDown,onContextMenu,...props}:React.ComponentProps<typeof Base.Trigger>){return <Base.Trigger {...props} {...compoundPart('menu','trigger')} className={branded('xui-context-trigger',className)} onContextMenu={event=>{onContextMenu?.(event);if(event.defaultPrevented)event.preventBaseUIHandler();}} onKeyDown={event=>{
     onKeyDown?.(event);
     if(event.defaultPrevented||event.baseUIHandlerPrevented||event.nativeEvent.isComposing||event.altKey||event.ctrlKey||event.metaKey)return;
     // 重复按键也要取消浏览器和 peer 的默认路径，避免在 keyup 再产生一次打开通知。

@@ -47,6 +47,64 @@ export function spaceValue(space: Space): string {
 const overlayParts = ['popup', 'backdrop', 'header', 'title', 'description', 'body', 'footer', 'closeButton'] as const;
 const choiceParts=['root','control','body','label','description'] as const;
 const componentParts = {
+    table:['root','container','caption','head','body','row','headerCell','cell','expandedRow','expandButton','sortButton'],
+    nav:['root','item'],
+    carousel:['root','controlsSlot','controls','previous','next','playback','indicators','indicator','viewport','slide','placeholder','status'],
+    icon:['root'],
+    separator:['root'],
+    tag:['root','label','remove'],
+    image:['root','content','placeholder'],
+    overflowText:['root','content'],
+    typography:['heading','text','link','code'],
+    linkedText:['root'],
+    kbd:['root','key'],
+    metricCard:['root','content','header','label','marker','value'],
+    clickableCard:['root','action','content'],
+    buttonGroup:['root','button'],
+    copyable:['root','value','copy','status'],
+    bottomSheet:['backdrop','viewport','popup','handle','body','title','description','trigger','close'],
+    overflowList:['root','item','overflow'],
+    searchToolbar:['root','row','search','filters','actions','controls','trigger','advanced'],
+    highlight:['mark'],
+    divider:['root','label'],
+    timeline:['root','item','indicator','content','title','time','body'],
+    comment:['root','avatar','content','header','author','time','body','actions'],
+    expandableText:['root','body','toggle'],
+    fileCard:['root','name','size','progress','error','remove'],
+    swipeActions:['root','content','trigger','actions','action'],
+    snapPaging:['root','viewport','page','actions','previous','summary','next'],
+    mobileNav:['root','item','icon','label'],
+    affix:['root'],
+    backToTop:['root'],
+    infiniteScroll:['root','sentinel','status','load'],
+    virtualList:['root','space','item'],
+    sortableList:['root','list','item','content','actions','previous','next','status'],
+    masonry:['root','item'],
+    tour:['root','header','title','body','unavailable','footer','previous','summary','next','highlight'],
+    imageCompare:['root','viewport','before','after','slider'],
+    imageCropper:['root','stage','image','selection','fields','field','export','error'],
+    signaturePad:['root','help','surface','canvas','stroke','cursor','actions','undo','clear'],
+    audioPlayer:['root','caption','media','error','transcript'],
+    videoPlayer:['root','caption','media','error','transcript'],
+    aspectRatio:['root'],
+    overlay:['root'],
+    thumbnail:['root','image','open','remove'],
+    lightbox:['root','header','title','body','image','footer','previous','summary','next'],
+    formRepeater:['root','row','content','remove','add'],
+    keyValueEditor:['root','fields','key','value'],
+    jsonEditor:['root','field','input','actions','format','apply'],
+    diffViewer:['root','summary','table','row','oldLine','newLine','change','line','noNewline'],
+    qrCode:['root','image','caption'],
+    barcode:['root','viewport','image','caption','value'],
+    kanban:['root','column','heading','count','cards','card','move','status'],
+    notificationCenter:['trigger','root','header','title','markAll','feedback','list','item','itemHeader','itemTitle','badge','description','time','markRead'],
+    markdown:['root'],
+    blockquote:['root','quote','attribution'],
+    citation:['root','link'],
+    indicator:['root'],
+    timestamp:['root'],
+    timer:['root'],
+    countdown:['root'],
     combobox:['input','trigger','clear','inputGroup','popup','list','item','itemIndicator','group','groupLabel','empty','chips','chip','chipRemove','arrow'],
     groupedCombobox:['root','input','controls','groupTrigger','groupLabel','list','group','item','feedback','pages'],
     commandPicker:['root','input','empty','list','group','item','indicator','selected','token'],
@@ -109,12 +167,13 @@ const componentParts = {
 } as const;
 /** Public component names and parts accepted by the theme compiler. */
 export type ThemeComponent = keyof typeof componentParts;
-type Part<C extends ThemeComponent> = (typeof componentParts)[C][number];
+export type Part<C extends ThemeComponent> = (typeof componentParts)[C][number];
 // Compound parts can share a DOM node with Button or another public component.
 // 常规复合部件从组件名生成属性，仅保留历史缩写；普通组件不携带整份主题注册表。
 const directComponents = ['button','toolbar','field','item','metadataList','contentWorkspace','codeBlock','tokenizer','input','inputGroup','select','textarea'] as const;
-type CompoundComponent=Exclude<ThemeComponent,(typeof directComponents)[number]>;
+export type CompoundComponent=Exclude<ThemeComponent,(typeof directComponents)[number]>;
 const compoundAttributes = {
+    table:'data-xui-native-table-part',
     loadingState:'data-xui-loading-part',
     emptyState:'data-xui-empty-part',
     errorState:'data-xui-error-part',
@@ -138,12 +197,12 @@ function compoundAttribute(component:CompoundComponent){
 export function compoundPart<C extends CompoundComponent>(component: C, part: Part<C>) {
     return { [compoundAttribute(component)]: part };
 }
-const sizedComponents = ['combobox','groupedCombobox','commandPicker','complexSelector','accordion','toggleGroup','avatar','avatarGroup','card','cardGroup','scrollArea','toast','disclosure','breadcrumbs','outline','topNav','popover','tooltip','hoverCard','infoTip','cascader','transfer','colorPicker','rating','otpInput','editableText','mentionsInput','tagInput','durationInput','treeMultiSelect','dateTimePicker','button', 'toolbar', 'field', 'tokenizer', 'input', 'inputGroup', 'select', 'textarea','calendar','dateRange','checkbox','radio','switch','selectableCard','checkboxGroup','radioGroup','slider','numberInput','surface','alert','badge','statusDot','skeleton','spinner','progress','loadingState','emptyState','errorState','dataRegion','result','stepper','pagination'] as const;
+const sizedComponents = ['divider','timeline','comment','expandableText','fileCard','swipeActions','snapPaging','mobileNav','affix','backToTop','infiniteScroll','virtualList','sortableList','masonry','tour','imageCompare','imageCropper','signaturePad','audioPlayer','videoPlayer','aspectRatio','overlay','thumbnail','lightbox','formRepeater','keyValueEditor','jsonEditor','diffViewer','qrCode','barcode','kanban','notificationCenter','markdown','blockquote','citation','indicator','timestamp','timer','countdown','combobox','groupedCombobox','commandPicker','complexSelector','accordion','toggleGroup','avatar','avatarGroup','card','cardGroup','scrollArea','toast','disclosure','breadcrumbs','outline','topNav','popover','tooltip','hoverCard','infoTip','cascader','transfer','colorPicker','rating','otpInput','editableText','mentionsInput','tagInput','durationInput','treeMultiSelect','dateTimePicker','button', 'toolbar', 'field', 'tokenizer', 'input', 'inputGroup', 'select', 'textarea','calendar','dateRange','checkbox','radio','switch','selectableCard','checkboxGroup','radioGroup','slider','numberInput','surface','alert','badge','statusDot','skeleton','spinner','progress','loadingState','emptyState','errorState','dataRegion','result','stepper','pagination'] as const;
 // 纯元数据初始化：未使用主题编译器时，普通控件无需保留整个部件注册表。
-const selectedParts = /* @__PURE__ */ (()=>({select:['item'],combobox:['item'],groupedCombobox:['item'],commandPicker:['item'],calendar:['day'],treeList:['item','row','toggle','label'],list:['item'],item: componentParts.item, dataTable: ['row', 'cell'], tabs: ['tab']} as const))();
-const expandedParts={accordion:['item','trigger','panel'],toast:['viewport','root'],select:['control'],combobox:['trigger'],groupedCombobox:['groupTrigger'],disclosure:['root','trigger','label','indicator','content'],topNav:['trigger'],treeList:['item','row','toggle'],list:['item'],dataTable:['row']} as const;
+const selectedParts = /* @__PURE__ */ (()=>({table:['row'],nav:['item'],select:['item'],combobox:['item'],groupedCombobox:['item'],commandPicker:['item'],calendar:['day'],treeList:['item','row','toggle','label'],list:['item'],item: componentParts.item, dataTable: ['row', 'cell'], tabs: ['tab']} as const))();
+const expandedParts={table:['row','expandButton'],swipeActions:['root','trigger'],expandableText:['toggle'],searchToolbar:['trigger','advanced'],accordion:['item','trigger','panel'],toast:['viewport','root'],select:['control'],combobox:['trigger'],groupedCombobox:['groupTrigger'],disclosure:['root','trigger','label','indicator','content'],topNav:['trigger'],treeList:['item','row','toggle'],list:['item'],dataTable:['row']} as const;
 const checkedParts= /* @__PURE__ */ (()=>({toggleGroup:['item'],menu:['item'],checkbox:choiceParts,radio:choiceParts,switch:choiceParts,selectableCard:choiceParts} as const))();
-const currentParts={stepper:['item','indicator','content','label','description','status','action'],pagination:['page'],outline:['item','link'],breadcrumbs:['current'],otpInput:['slot']} as const;
+const currentParts={carousel:['indicator','slide'],mobileNav:['item'],stepper:['item','indicator','content','label','description','status','action'],pagination:['page'],outline:['item','link'],breadcrumbs:['current'],otpInput:['slot']} as const;
 type CurrentState<C,P>=C extends keyof typeof currentParts?P extends (typeof currentParts)[C][number]?'current':never:never;
 type IndeterminateState<C>=C extends 'progress'?'indeterminate':never;
 const toneValues={menu:['default','danger'],alert:['info','success','warning','error'],badge:['neutral','info','success','warning','error'],statusDot:['neutral','info','success','warning','error'],result:['neutral','success','warning','error']} as const;

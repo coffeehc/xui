@@ -131,6 +131,8 @@ for (const width of [390, 1280]) {
 
     const virtualRegion = page.getByRole('region', {name:'最近审核意见'});
     const virtualList = virtualRegion.getByRole('list', {name:'最近审核意见'});
+    // 行集合在容器测量后建立，等待实际首行而非假定导航返回时已经测量。
+    await expect(virtualList.getByRole('listitem').first()).toBeVisible();
     const initialRows = await virtualList.getByRole('listitem').count();
     expect(initialRows).toBeGreaterThan(0);
     expect(initialRows).toBeLessThan(120);

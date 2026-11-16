@@ -24,10 +24,10 @@ export type TypographyTextProps = ((Omit<React.ComponentProps<'span'>,'color'> &
 };
 export type TypographyLinkProps = React.ComponentProps<'a'>;
 export type TypographyCodeProps = Omit<React.ComponentProps<'code'>,'children'|'dangerouslySetInnerHTML'> & {value:string;block?:boolean};
-function Heading({level,visualRole='section',className,...props}:TypographyHeadingProps){if(!Number.isInteger(level)||level<1||level>6)throw new TypeError('Heading level must be 1–6');const Tag=`h${level}` as 'h2';return <Tag {...props} className={cx('xui-heading',className)} data-visual-role={visualRole}/>;}
-function Text({as:Tag='span',tone='default',color,style,className,...props}:TypographyTextProps){return React.createElement(Tag,{...props,className:cx('xui-text',className),'data-tone':tone,style:color===undefined?style:{...style,color}});}
-function Link({className,...props}:TypographyLinkProps){return <a {...props} className={cx('xui-link',className)}/>;}
-function Code({value,block=false,className,...props}:TypographyCodeProps){return block?<CodeSurface codeProps={{...props,className}}>{value}</CodeSurface>:<code {...props} className={cx('xui-code',className)}>{value}</code>;}
+function Heading({level,visualRole='section',className,...props}:TypographyHeadingProps){if(!Number.isInteger(level)||level<1||level>6)throw new TypeError('Heading level must be 1–6');const Tag=`h${level}` as 'h2';return <Tag {...props} {...compoundPart('typography','heading')} className={cx('xui-heading',className)} data-visual-role={visualRole}/>;}
+function Text({as:Tag='span',tone='default',color,style,className,...props}:TypographyTextProps){return React.createElement(Tag,{...props,...compoundPart('typography','text'),className:cx('xui-text',className),'data-tone':tone,style:color===undefined?style:{...style,color}});}
+function Link({className,...props}:TypographyLinkProps){return <a {...props} {...compoundPart('typography','link')} className={cx('xui-link',className)}/>;}
+function Code({value,block=false,className,...props}:TypographyCodeProps){return block?<CodeSurface codeProps={{...props,...compoundPart('typography','code'),className}}>{value}</CodeSurface>:<code {...props} {...compoundPart('typography','code')} className={cx('xui-code',className)}>{value}</code>;}
 export type LinkedTextProps=Omit<React.ComponentProps<'span'>,'children'|'dangerouslySetInnerHTML'>&{
  value?:string|number|null;children?:React.ReactNode;
  /** Native link props; href and content always come from the safe text parser. */
@@ -41,7 +41,7 @@ export function LinkedText({value,children,linkProps,stopPropagation=false,class
   if(Array.isArray(node))return node.map((child,index)=><React.Fragment key={`${path}-${index}`}>{render(child,`${path}-${index}`)}</React.Fragment>);
   return node;
  };
- return <span {...props} className={cx('xui-linked-text',className)}>{render(value??children,'text')}</span>;
+ return <span {...props} {...compoundPart('linkedText','root')} className={cx('xui-linked-text',className)}>{render(value??children,'text')}</span>;
 }
 export const Typography={Heading,Text,Link,Code,LinkedText};
 /** Passive glyph presentation. Put actions in Button/IconButton, not on the icon. */
@@ -62,25 +62,25 @@ export function Icon({color,blink=false,variant='plain',shape,className,style,'a
  // inherit the owning control's foreground without an !important override.
  const {color:styleColor,...layoutStyle}=style??{},foreground=color??styleColor;
  const appearance=foreground===undefined?layoutStyle:{...layoutStyle,'--icon-color':foreground} as React.CSSProperties;
- return <span {...props} className={cx('xui-icon',className)} data-variant={variant} {...(shape?{'data-icon-shape':shape}:{})} data-blink={blink} data-colored={foreground!==undefined} style={appearance} aria-label={label} aria-labelledby={labelledby} role={named?'img':undefined} aria-hidden={hidden??(!named||undefined)}/>;
+ return <span {...props} {...compoundPart('icon','root')} className={cx('xui-icon',className)} data-variant={variant} {...(shape?{'data-icon-shape':shape}:{})} data-blink={blink} data-colored={foreground!==undefined} style={appearance} aria-label={label} aria-labelledby={labelledby} role={named?'img':undefined} aria-hidden={hidden??(!named||undefined)}/>;
 }
 export type SeparatorProps=Omit<React.ComponentProps<'div'>,'children'> & {orientation?:'horizontal'|'vertical';decorative?:boolean};
-export function Separator({orientation='horizontal',decorative=false,className,...props}:SeparatorProps){return <div {...props} className={cx('xui-separator',className)} role={decorative?'none':'separator'} aria-hidden={decorative||undefined} aria-orientation={decorative?undefined:orientation} data-orientation={orientation}/>;}
+export function Separator({orientation='horizontal',decorative=false,className,...props}:SeparatorProps){return <div {...props} {...compoundPart('separator','root')} className={cx('xui-separator',className)} role={decorative?'none':'separator'} aria-hidden={decorative||undefined} aria-orientation={decorative?undefined:orientation} data-orientation={orientation}/>;}
 export type TagProps=Omit<React.ComponentProps<'span'>,'children'> & {label:string;disabled?:boolean} & ({onRemove?:never;removeLabel?:never;onRemoveFocus?:never}|{onRemove:()=>void;removeLabel:string;onRemoveFocus?:(trigger:HTMLButtonElement)=>void});
 /** Removal is an intent. The host owns collection state and chooses the next focus target. */
-export function Tag({label,disabled=false,onRemove,removeLabel,onRemoveFocus,className,...props}:TagProps){if(onRemove&&(!removeLabel||!removeLabel.trim()))throw new TypeError('Removable Tag requires removeLabel');return <span {...props} className={cx('xui-badge xui-tag',className)}><span className="xui-tag-label">{label}</span>{onRemove&&<Button variant="ghost" size="xs" disabled={disabled} aria-label={removeLabel} onClick={event=>{const trigger=event.currentTarget as HTMLButtonElement;onRemove();onRemoveFocus?.(trigger);}}>×</Button>}</span>;}
+export function Tag({label,disabled=false,onRemove,removeLabel,onRemoveFocus,className,...props}:TagProps){if(onRemove&&(!removeLabel||!removeLabel.trim()))throw new TypeError('Removable Tag requires removeLabel');return <span {...props} {...compoundPart('tag','root')} className={cx('xui-badge xui-tag',className)}><span {...compoundPart('tag','label')} className="xui-tag-label">{label}</span>{onRemove&&<Button {...compoundPart('tag','remove')} variant="ghost" size="xs" disabled={disabled} aria-label={removeLabel} onClick={event=>{const trigger=event.currentTarget as HTMLButtonElement;onRemove();onRemoveFocus?.(trigger);}}>×</Button>}</span>;}
 export {Copyable,type CopyableProps} from './copy-control.js';
 export type ImageProps=ImageOptions & Omit<React.ComponentProps<'span'>,'children'|'onLoad'|'onError'>;
 function ImageResource({src,alt,retryKey,fallback='图片无法加载',loadingLabel='图片加载中',onStatusChange}:{src:string;alt:string;retryKey?:string|number;fallback?:string;loadingLabel?:string;onStatusChange?:(status:ImageStatus)=>void}){
   const [status,setStatus]=React.useState<ImageStatus>(src?'loading':'error'),active=React.useRef(true),image=React.useRef<HTMLImageElement>(null),settled=React.useRef<ImageStatus|null>(null);
   const complete=(next:ImageStatus)=>{if(active.current&&settled.current!==next){settled.current=next;setStatus(next);onStatusChange?.(next);}};
   React.useLayoutEffect(()=>{active.current=true;const node=image.current;if(src&&node?.complete)complete(node.naturalWidth>0?'loaded':'error');return()=>{active.current=false;};},[]);
-  return <><img ref={image} className="xui-image-content" src={src||undefined} alt={alt} hidden={status!=='loaded'} onLoad={()=>complete('loaded')} onError={()=>complete('error')}/>{status!=='loaded'&&<span className={status==='loading'?'xui-image-placeholder xui-skeleton':'xui-image-placeholder'} role={alt?'img':undefined} aria-label={alt?`${alt}：${status==='loading'?loadingLabel:fallback}`:undefined} aria-hidden={!alt||undefined}>{status==='error'?fallback:loadingLabel}</span>}</>;
+  return <><img {...compoundPart('image','content')} ref={image} className="xui-image-content" src={src||undefined} alt={alt} hidden={status!=='loaded'} onLoad={()=>complete('loaded')} onError={()=>complete('error')}/>{status!=='loaded'&&<span {...compoundPart('image','placeholder')} className={status==='loading'?'xui-image-placeholder xui-skeleton':'xui-image-placeholder'} role={alt?'img':undefined} aria-label={alt?`${alt}：${status==='loading'?loadingLabel:fallback}`:undefined} aria-hidden={!alt||undefined}>{status==='error'?fallback:loadingLabel}</span>}</>;
 }
 /** Changing src or retryKey replaces only the resource, preserving the reserved frame. */
 export function Image({src,alt,width,height,aspectRatio,fit='contain',retryKey,fallback,loadingLabel,onStatusChange,className,style,...props}:ImageProps){
   validateImageOptions({src,alt,width,height,aspectRatio} as ImageOptions);
-  return <span {...props} className={cx('xui-image',className)} data-fit={fit} style={{...style,width:width===undefined?'100%':width,aspectRatio:aspectRatio??width!/height!}}><ImageResource key={JSON.stringify([src,retryKey])} {...{src,alt,retryKey,fallback,loadingLabel,onStatusChange}}/></span>;
+  return <span {...props} {...compoundPart('image','root')} className={cx('xui-image',className)} data-fit={fit} style={{...style,width:width===undefined?'100%':width,aspectRatio:aspectRatio??width!/height!}}><ImageResource key={JSON.stringify([src,retryKey])} {...{src,alt,retryKey,fallback,loadingLabel,onStatusChange}}/></span>;
 }
 
 /** A non-interactive text part. Keep headings, icons, badges and actions outside it. */
@@ -96,7 +96,7 @@ export function OverflowText({text,interactionRef,ref,className,...props}:Overfl
  React.useImperativeHandle(ref,()=>viewport.current!,[]);
  React.useLayoutEffect(()=>{binding.current=bindOverflowTextPresentation(viewport.current!,track.current!,()=>target.current?.current??null);return()=>{binding.current?.destroy();binding.current=null;};},[]);
  React.useLayoutEffect(()=>binding.current?.refresh());
- return <span {...props} ref={viewport} className={cx('xui-overflow-text',className)}><span ref={track} className="xui-overflow-text-content">{text}</span></span>;
+ return <span {...props} {...compoundPart('overflowText','root')} ref={viewport} className={cx('xui-overflow-text',className)}><span {...compoundPart('overflowText','content')} ref={track} className="xui-overflow-text-content">{text}</span></span>;
 }
 
 /** Public card composition. Slots define geometry; data, permissions and actions stay with the host. */

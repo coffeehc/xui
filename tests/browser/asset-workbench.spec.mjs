@@ -124,7 +124,7 @@ for (const width of [390, 1280]) {
   });
 }
 
-test('素材发布工作台在触屏上可完成一笔授权签名', async ({browser}) => {
+test('素材发布在窄屏完成指针签名，Chromium 另验真实触屏', async ({browser,browserName}) => {
   const context = await browser.newContext({viewport:{width:390,height:900},hasTouch:true});
   try {
     const page = await context.newPage();
@@ -133,11 +133,17 @@ test('素材发布工作台在触屏上可完成一笔授权签名', async ({bro
     await signature.scrollIntoViewIfNeeded();
     const bounds = await signature.boundingBox();
     expect(bounds).not.toBeNull();
-    const session = await context.newCDPSession(page);
     const x = bounds.x + bounds.width / 2, y = bounds.y + bounds.height / 2;
-    await session.send('Input.dispatchTouchEvent', {type:'touchStart',touchPoints:[{id:1,x,y}]});
-    await session.send('Input.dispatchTouchEvent', {type:'touchMove',touchPoints:[{id:1,x:x+18,y:y+12}]});
-    await session.send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});
+    if(browserName==='chromium'){
+      // CDP 仅用于 Chromium 的真实触屏；其他引擎使用真实指针序列。
+      const session=await context.newCDPSession(page);
+      await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,x,y}]});
+      await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:1,x:x+18,y:y+12}]});
+      await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await session.detach();
+    }else{
+      await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+18,y+12,{steps:4});await page.mouse.up();
+    }
     await expect(page.getByText('已记录签名笔画：1')).toBeVisible();
   } finally {
     await context.close();
