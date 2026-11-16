@@ -21,17 +21,19 @@ test('feedback foundations have the same root and subentry exports with native e
 });
 
 test('Alert defaults and all four tones expose readable status or error semantics without focus behavior',()=>{
- const defaults=feedback.Alert({children:'Information'});assert.equal(defaults.type,'div');assert.equal(defaults.props.role,'status');assert.equal(defaults.props['data-tone'],'info');
+ const render=props=>renderToStaticMarkup(React.createElement(feedback.Alert,props));
+ assert.match(render({children:'Information'}),/^<div role="status"/);
  for(const tone of ['info','success','warning','error']){
-  const element=feedback.Alert({tone,children:`${tone} message`,className:'host-marker',id:tone,'aria-describedby':`${tone}-details`});
-  assert.equal(element.props.role,tone==='error'?'alert':'status');assert.equal(element.props['data-tone'],tone);assert.equal(element.props.className,'xui-alert host-marker');assert.equal(element.props.children,`${tone} message`);assert.equal(element.props['aria-describedby'],`${tone}-details`);assert.equal(element.props.tabIndex,undefined);
+  const html=render({tone,children:`${tone} message`,className:'host-marker',id:tone,'aria-describedby':`${tone}-details`});
+  assert.match(html,new RegExp(`role="${tone==='error'?'alert':'status'}"`));assert.match(html,new RegExp(`data-tone="${tone}"`));assert.match(html,/class="xui-alert host-marker"/);assert.match(html,new RegExp(`${tone} message`));assert.match(html,new RegExp(`aria-describedby="${tone}-details"`));assert.doesNotMatch(html,/tabindex=/);
  }
 });
 
 test('Skeleton and Spinner are decorative native nodes with no separate live or focus owner',()=>{
  for(const [name,tag,cssClass]of [['Skeleton','div','xui-skeleton'],['Spinner','span','xui-spinner']]){
-  const element=feedback[name]({className:'host-marker',id:name});assert.equal(element.type,tag);assert.equal(element.props['aria-hidden'],'true');assert.equal(element.props.className,`${cssClass} host-marker`);assert.equal(element.props.id,name);
-  for(const attribute of ['role','aria-live','aria-busy','tabIndex'])assert.equal(element.props[attribute],undefined);
+  const html=renderToStaticMarkup(React.createElement(feedback[name],{className:'host-marker',id:name}));
+  assert.match(html,new RegExp(`^<${tag} `));assert.match(html,/aria-hidden="true"/);assert.match(html,new RegExp(`class="${cssClass} host-marker"`));assert.match(html,new RegExp(`id="${name}"`));
+  assert.doesNotMatch(html,/role=|aria-live=|aria-busy=|tabindex=/);
  }
 });
 
@@ -49,7 +51,7 @@ test('decorative geometry and animations consume the existing feedback tokens wi
 test('Progress maps real native states to the shared track/fill and preserves accessibility media fallbacks',()=>{
  mapping('.xui-progress',{'block-size':'var(--progress-height)',background:'var(--muted)',color:'var(--action-primary)','accent-color':'var(--action-primary)','border-radius':'var(--progress-radius)'});
  mapping('.xui-progress::-webkit-progress-bar',{background:'var(--muted)'});
- for(const pseudo of ['::-webkit-progress-value','::-moz-progress-bar'])mapping(`.xui-progress${pseudo}`,{background:'var(--action-primary)'});
+ for(const pseudo of ['::-webkit-progress-value','::-moz-progress-bar'])mapping(`.xui-progress${pseudo}`,{background:'currentColor'});
  mapping('.xui-progress:indeterminate',{background:'var(--interaction-selected)',animation:'xui-pulse var(--motion-duration-pulse) var(--motion-easing) infinite alternate'});
  assert.equal(rule('.xui-progress:indeterminate','(prefers-reduced-motion:reduce)').animation,'none');
  const forced=rule('.xui-progress','(forced-colors:active)');assert.equal(forced.appearance,'none');assert.equal(forced.background,'var(--progress-forced-track)');assert.equal(forced.border,'var(--line-width-surface) solid var(--progress-forced-border)');assert.equal(forced['border-radius'],undefined,'Retain the uniform-thickness strip');

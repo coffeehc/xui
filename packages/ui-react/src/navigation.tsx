@@ -1,7 +1,6 @@
 import {assertControllerProps} from './controller.js';
 import {useOverlay,type WithController,type OverlayController} from './interaction-hooks.js';
-import {useOwnedController,type ControllerProps} from './controller.js';
-import {createPaginationController,type PaginationController,type PaginationOptions} from '@coffeehc/xui-runtime/interaction';
+import {type ControllerProps} from './controller.js';
 import type {NavigationTone,NavigationVariant} from '@coffeehc/xui-runtime/navigation';
 export type {NavigationTone,NavigationVariant} from '@coffeehc/xui-runtime/navigation';
 import * as React from 'react';
@@ -33,15 +32,7 @@ export function NavItem({selected,'aria-current':ariaCurrent,disabled,collapsed,
 
 export {Breadcrumbs} from './breadcrumbs.js';
 export type {BreadcrumbsProps,BreadcrumbItem,BreadcrumbLinkProps} from './breadcrumbs.js';
-export type PaginationProps=Omit<React.ComponentProps<'nav'>,'onChange'> & ControllerProps<PaginationController,PaginationOptions> & {previousLabel?:string;nextLabel?:string};
-export function Pagination(allProps:PaginationProps){const {controller:injected,page,defaultPage=1,pageCount,onPageChange,disabled,previousLabel='Previous page',nextLabel='Next page',className,...props}=allProps;assertControllerProps(injected,allProps,['page','defaultPage','pageCount','onPageChange','disabled']);
-  const latest=React.useRef(onPageChange);latest.current=onPageChange;
-  const controller=useOwnedController(injected,()=>createPaginationController({page,defaultPage,pageCount:pageCount!,disabled,onPageChange:next=>latest.current?.(next)}));
-  const state=React.useSyncExternalStore(controller.subscribe,controller.getState,controller.getState),count=state.pageCount,current=state.page;
-  React.useLayoutEffect(()=>{if(!injected)controller.update({page,pageCount,disabled});},[controller,injected,page,pageCount,disabled]);
-  const change=controller.setPage;
-  return <nav aria-label="Pagination" {...props} className={cx('xui-pagination',className)}><button className="xui-button" type="button" disabled={state.disabled||current===1} onClick={()=>change(current-1)}>{previousLabel}</button><span aria-live="polite">{current} / {count}</span><button className="xui-button" type="button" disabled={state.disabled||current===count} onClick={()=>change(current+1)}>{nextLabel}</button></nav>;
-}
+export {Pagination,type PaginationProps,type PaginationLabels} from './pagination.js';
 export interface DisclosureIndicatorProps {open:boolean;className?:string}
 /** Decorative default indicator; the trigger owns the accessible name/state. */
 export function DisclosureIndicator({open,className}:DisclosureIndicatorProps){return <svg className={cx('xui-disclosure-indicator',className)} data-open={open} aria-hidden="true" focusable="false" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="var(--icon-stroke-width)"><path d="m5 7 5 5 5-5"/></svg>;}
@@ -61,4 +52,4 @@ export function Disclosure({title,controller,open,defaultOpen,onOpenChange,disab
   return <div {...props} className={cx('xui-disclosure',className)}><button ref={trigger} type="button" className="xui-disclosure-trigger" data-variant={variant} aria-expanded={expanded} aria-controls={id} disabled={disabled} onClick={()=>state.onOpenChange(!expanded,{reason:'trigger-press'})}><span className="xui-disclosure-label">{title}</span><DisclosureIndicator open={expanded}/></button><div ref={panel} id={id} hidden={!expanded} className="xui-disclosure-body" onFocusCapture={()=>{focusWithin.current=true;}} onBlurCapture={event=>{if(!event.currentTarget.hidden)focusWithin.current=event.currentTarget.contains(event.relatedTarget);}}>{children}</div></div>;
 }
 
-export {Stepper, type StepperProps, type StepperStep} from './stepper.js';
+export {Stepper, type StepperProps, type StepperStep,type StepperStatus} from './stepper.js';

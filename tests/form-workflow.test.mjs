@@ -11,7 +11,7 @@ test('stepper keeps identities when reordered and supports a finished process', 
   assert.equal(root.Stepper, Stepper);
   const steps = [{id:'a',label:'Pick'}, {id:'b',label:'Review'}];
   const html = render(h(Stepper, {steps:steps.toReversed(), current:'b'}));
-  assert.match(html, /<li aria-current="step">.*?Review<\/span><\/li><li>/);
+  assert.match(html, /<li\b[^>]*aria-current="step"[^>]*>.*?Review<\/span><\/div><\/li><li\b/);
   assert.doesNotMatch(render(h(Stepper,{steps,current:null})), /aria-current/);
   assert.throws(() => render(h(Stepper, {steps, current:'removed'})), /current ID/);
   assert.throws(() => render(h(Stepper, {steps:[steps[0],steps[0]], current:null})), /distinct/);

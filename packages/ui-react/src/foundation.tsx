@@ -47,6 +47,11 @@ export function spaceValue(space: Space): string {
 const overlayParts = ['popup', 'backdrop', 'header', 'title', 'description', 'body', 'footer', 'closeButton'] as const;
 const choiceParts=['root','control','body','label','description'] as const;
 const componentParts = {
+    surface:['root'],alert:['root','icon','content','heading','body','actions'],badge:['root'],statusDot:['root'],skeleton:['root'],spinner:['root'],progress:['root'],
+    loadingState:['root','icon','label'],emptyState:['root','icon','title','description','actions'],errorState:['root','icon','title','description','actions','retryButton'],
+    dataRegion:['root','feedback'],result:['root','icon','title','description','actions'],
+    stepper:['root','item','indicator','content','label','description','status','action'],
+    pagination:['root','previous','next','first','last','pages','page','ellipsis','summary','jump','jumpLabel','jumpInput','jumpButton','error'],
     checkbox:choiceParts,radio:choiceParts,switch:choiceParts,selectableCard:choiceParts,
     checkboxGroup:['root','options','unknown','selectAll'],radioGroup:['root','options','unknown'],
     slider:['root','label','value','control','track','indicator','thumb'],
@@ -76,6 +81,9 @@ export type ThemeComponent = keyof typeof componentParts;
 type Part<C extends ThemeComponent> = (typeof componentParts)[C][number];
 // Compound parts can share a DOM node with Button or another public component.
 const compoundAttributes = {
+    surface:'data-xui-surface-part',alert:'data-xui-alert-part',badge:'data-xui-badge-part',statusDot:'data-xui-status-dot-part',skeleton:'data-xui-skeleton-part',spinner:'data-xui-spinner-part',progress:'data-xui-progress-part',
+    loadingState:'data-xui-loading-part',emptyState:'data-xui-empty-part',errorState:'data-xui-error-part',dataRegion:'data-xui-region-part',result:'data-xui-result-part',
+    stepper:'data-xui-stepper-part',pagination:'data-xui-pagination-part',
     checkbox:'data-xui-checkbox-part',radio:'data-xui-radio-part',switch:'data-xui-switch-part',selectableCard:'data-xui-card-choice-part',
     checkboxGroup:'data-xui-checkbox-group-part',radioGroup:'data-xui-radio-group-part',slider:'data-xui-slider-part',numberInput:'data-xui-number-part',
     calendar:'data-xui-calendar-part',dateRange:'data-xui-range-part',treeList:'data-xui-tree-part',upload:'data-xui-upload-part',resizable:'data-xui-resize-part',
@@ -87,11 +95,15 @@ const compoundAttributes = {
 export function compoundPart<C extends keyof typeof compoundAttributes>(component: C, part: Part<C>) {
     return { [compoundAttributes[component]]: part };
 }
-const sizedComponents = ['button', 'toolbar', 'field', 'tokenizer', 'input', 'inputGroup', 'select', 'textarea','calendar','dateRange','checkbox','radio','switch','selectableCard','checkboxGroup','radioGroup','slider','numberInput'] as const;
+const sizedComponents = ['button', 'toolbar', 'field', 'tokenizer', 'input', 'inputGroup', 'select', 'textarea','calendar','dateRange','checkbox','radio','switch','selectableCard','checkboxGroup','radioGroup','slider','numberInput','surface','alert','badge','statusDot','skeleton','spinner','progress','loadingState','emptyState','errorState','dataRegion','result','stepper','pagination'] as const;
 // 纯元数据初始化：未使用主题编译器时，普通控件无需保留整个部件注册表。
 const selectedParts = /* @__PURE__ */ (()=>({calendar:['day'],treeList:['item','row','toggle','label'],list:['item'],item: componentParts.item, dataTable: ['row', 'cell'], tabs: ['tab']} as const))();
 const expandedParts={treeList:['item','row','toggle'],list:['item'],dataTable:['row']} as const;
 const checkedParts= /* @__PURE__ */ (()=>({menu:['item'],checkbox:choiceParts,radio:choiceParts,switch:choiceParts,selectableCard:choiceParts} as const))();
+const currentParts={stepper:['item','indicator','content','label','description','status','action'],pagination:['page']} as const;
+type CurrentState<C,P>=C extends keyof typeof currentParts?P extends (typeof currentParts)[C][number]?'current':never:never;
+type IndeterminateState<C>=C extends 'progress'?'indeterminate':never;
+const toneValues={menu:['default','danger'],alert:['info','success','warning','error'],badge:['neutral','info','success','warning','error'],statusDot:['neutral','info','success','warning','error'],result:['neutral','success','warning','error']} as const;
 type MixedState<C>=C extends 'checkbox'?'mixed':never;
 type ExpansionState<C,P>=C extends keyof typeof expandedParts?P extends (typeof expandedParts)[C][number]?'expanded':never:never;
 type CheckedState<C,P>=C extends keyof typeof checkedParts?P extends (typeof checkedParts)[C][number]?'checked':never:never;
@@ -102,10 +114,11 @@ type SelectionState<C, P> = C extends keyof typeof selectedParts
 type ThemeRule<C extends ThemeComponent, P extends Part<C>> = {
     component: C;
     part: P;
-    variant?: C extends 'button' ? 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'link' | 'text' : never;
-    tone?: C extends 'menu' ? P extends 'item' ? 'default' | 'danger' : never : never;
+    variant?: C extends 'button' ? 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'link' | 'text' : C extends 'badge'?'plain'|'soft':never;
+    tone?: C extends 'menu' ? P extends 'item' ? 'default' | 'danger' : never : C extends keyof typeof toneValues?(typeof toneValues)[C][number]:never;
+    status?: C extends 'stepper'?P extends 'root'?never:'pending'|'complete'|'error':never;
     size?: C extends (typeof sizedComponents)[number] ? ControlSize | 'xs' : never;
-    state?: 'hover' | 'pressed' | 'focus-visible' | 'disabled' | 'readOnly' | 'invalid' | SelectionState<C, P> | ExpansionState<C,P> | CheckedState<C,P> | CalendarDayState<C,P> | ActiveState<C,P> | MixedState<C>;
+    state?: 'hover' | 'pressed' | 'focus-visible' | 'disabled' | 'readOnly' | 'invalid' | SelectionState<C, P> | ExpansionState<C,P> | CheckedState<C,P> | CalendarDayState<C,P> | ActiveState<C,P> | MixedState<C> | CurrentState<C,P> | IndeterminateState<C>;
     /** Environment conditions are combined, preserving rule order. */
     when?: {pointer?: 'coarse' | 'fine'; minWidth?: string; maxWidth?: string};
     style: ThemeStyle;
@@ -120,7 +133,7 @@ const states = {
     disabled: ':is(:disabled,[aria-disabled="true"],[data-disabled])',
     selected: '[data-selected="true"]',
     expanded:'[data-expanded="true"]',
-    checked:'[data-checked]',mixed:':indeterminate',
+    current:'[data-current="true"]',indeterminate:':indeterminate',checked:'[data-checked]',mixed:':indeterminate',
     endpoint:'[data-endpoint="true"]',outside:'[data-outside="true"]',active:'[data-active="true"]',
     readOnly: ':is([readonly],[aria-readonly="true"],[data-readonly="true"])',
     invalid: ':is([aria-invalid="true"],[data-invalid="true"])',
@@ -136,20 +149,23 @@ export function compileComponentTheme(name: string, rules: readonly ComponentThe
         const parts = componentParts[rule.component] as readonly string[] | undefined;
         if (!parts?.includes(rule.part))
             throw new TypeError('Unknown component theme part');
-        if (rule.variant !== undefined && (rule.component !== 'button' || !['primary', 'secondary', 'outline', 'ghost', 'destructive', 'link', 'text'].includes(rule.variant)))
+        if (rule.variant !== undefined && (rule.component==='button'?!['primary','secondary','outline','ghost','destructive','link','text'].includes(rule.variant):rule.component==='badge'?!['plain','soft'].includes(rule.variant):true))
             throw new TypeError('Unknown component theme variant');
         if (rule.size !== undefined && (!(sizedComponents as readonly string[]).includes(rule.component) || !['sm', 'default', 'lg', 'xs'].includes(rule.size)))
             throw new TypeError('Unknown component theme size');
-        if (rule.tone !== undefined && (rule.component !== 'menu' || rule.part !== 'item' || !['default', 'danger'].includes(rule.tone)))
+        if(rule.tone!==undefined&&(!(toneValues[rule.component as keyof typeof toneValues] as readonly string[]|undefined)?.includes(rule.tone)||rule.component==='menu'&&rule.part!=='item'))
             throw new TypeError('Unknown component theme tone');
+        if(rule.status!==undefined&&(rule.component!=='stepper'||(rule.part as string)==='root'||!['pending','complete','error'].includes(rule.status)))throw new TypeError('Unknown component theme status');
+        const currentable=currentParts[rule.component as keyof typeof currentParts] as readonly string[]|undefined;
         const expandable=expandedParts[rule.component as keyof typeof expandedParts] as readonly string[]|undefined;
         const checkable=checkedParts[rule.component as keyof typeof checkedParts] as readonly string[]|undefined;
         const selectable = selectedParts[rule.component as keyof typeof selectedParts] as readonly string[] | undefined;
-        if (rule.state !== undefined && (!Object.hasOwn(states, rule.state) || (rule.state === 'selected' && !selectable?.includes(rule.part)) || (rule.state==='expanded'&&!expandable?.includes(rule.part)) || (rule.state==='checked'&&!checkable?.includes(rule.part)) || ((rule.state==='endpoint'||rule.state==='outside')&&(rule.component!=='calendar'||rule.part!=='day')) || (rule.state==='active'&&(rule.component!=='treeList'||rule.part!=='row')) || (rule.state==='mixed'&&rule.component!=='checkbox')))
+        if (rule.state !== undefined && (!Object.hasOwn(states, rule.state) || (rule.state === 'selected' && !selectable?.includes(rule.part)) || (rule.state==='expanded'&&!expandable?.includes(rule.part)) || (rule.state==='checked'&&!checkable?.includes(rule.part)) || ((rule.state==='endpoint'||rule.state==='outside')&&(rule.component!=='calendar'||rule.part!=='day')) || (rule.state==='active'&&(rule.component!=='treeList'||rule.part!=='row')) || (rule.state==='mixed'&&rule.component!=='checkbox') || (rule.state==='current'&&!currentable?.includes(rule.part)) || (rule.state==='indeterminate'&&rule.component!=='progress')))
             throw new TypeError('Unknown component theme state');
         const attribute = compoundAttributes[rule.component as keyof typeof compoundAttributes];
         const target = attribute ? `[${attribute}="${rule.part}"]` : `[data-xui-component="${rule.component}"][data-xui-part="${rule.part}"]`;
         let selector = target
+            + (rule.status?`[data-status="${rule.status}"]`:'')
             + (rule.tone ? `[data-tone="${rule.tone}"]` : '')
             + (rule.variant ? `[data-variant="${rule.variant}"]` : '')
             + (rule.size ? `:is([data-control-size="${rule.size}"],[data-size="${rule.size}"])` : '')

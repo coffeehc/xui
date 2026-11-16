@@ -138,3 +138,9 @@
   .xui-menu-label:has(>.xui-navigation-label)>.xui-icon {margin-block-start:var(--nav-row-icon-offset);}
 
 }
+
+@layer xui-components {
+ .xui-pagination-pages,.xui-pagination-jump {display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-control-gap);min-inline-size:0;max-inline-size:100%;}
+ .xui-pagination-jump>.xui-input {inline-size:min(100%,var(--layout-field-min));}
+ .xui-pagination-pages>[aria-current='page'] {background:var(--interaction-selected);color:var(--interaction-selected-foreground);}
+}

@@ -2,6 +2,8 @@ import * as React from 'react';
 import {Button} from './button.js';
 import {Progress,StatusDot} from './feedback.js';
 import {Typography} from './display.js';
+import {compoundPart,ControlSizeProvider,useControlSize,type ControlSize} from './foundation.js';
+import {cx,hasContent} from './shared.js';
 
 /** 水平或垂直的语义分隔线，可用标签说明相邻内容分组。 */
 export interface DividerProps {orientation?:'horizontal'|'vertical';label?:string}
@@ -30,13 +32,13 @@ export function Comment({author,avatar,time,actions,children}:CommentProps) {
 }
 
 /** 完成、失败或权限结果的持久页面区域；临时反馈仍由 Toast 负责。 */
-export interface ResultProps {title:React.ReactNode;description?:React.ReactNode;icon?:React.ReactNode;actions?:React.ReactNode;tone?:'neutral'|'success'|'warning'|'error'}
-export function Result({title,description,icon,actions,tone='neutral'}:ResultProps) {
-  const id=React.useId();
-  return <section aria-labelledby={id} className="xui-result" data-tone={tone}>{icon&&<div aria-hidden="true">{icon}</div>}
-    <h2 id={id} className="xui-heading" data-visual-role="section">{title}</h2>{description&&<div>{description}</div>}
-    {actions&&<div className="xui-inline-actions">{actions}</div>}
-  </section>;
+export interface ResultProps extends Omit<React.ComponentProps<'section'>,'title'|'children'> {title:React.ReactNode;description?:React.ReactNode;icon?:React.ReactNode;actions?:React.ReactNode;tone?:'neutral'|'success'|'warning'|'error';controlSize?:ControlSize}
+export function Result({title,description,icon,actions,tone='neutral',controlSize,className,...props}:ResultProps) {
+ const id=React.useId(),size=useControlSize(controlSize),part=(name:'root'|'icon'|'title'|'description'|'actions')=>({...compoundPart('result',name),'data-control-size':size,'data-tone':tone});
+ return <ControlSizeProvider size={size}><section aria-labelledby={id} {...props} {...part('root')} className={cx('xui-result',className)}>{hasContent(icon)&&<div {...part('icon')} aria-hidden="true">{icon}</div>}
+  <h2 {...part('title')} id={id} className="xui-heading" data-visual-role="section">{title}</h2>{hasContent(description)&&<div {...part('description')}>{description}</div>}
+  {hasContent(actions)&&<div {...part('actions')} className="xui-inline-actions">{actions}</div>}
+ </section></ControlSizeProvider>;
 }
 
 /** 按字面量、不区分大小写高亮，多个词优先匹配较长词，不解析 HTML。 */

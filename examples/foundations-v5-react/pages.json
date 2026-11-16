@@ -1,4 +1,12 @@
 {
+  "workflow": {
+    "source": "workflow-workbench.tsx",
+    "exportName": "WorkflowWorkbench",
+    "styles": [
+      "form-workflow",
+      "extended-foundations"
+    ]
+  },
   "plan": {
     "source": "plan-workbench.tsx",
     "exportName": "PlanWorkbench",

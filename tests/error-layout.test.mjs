@@ -14,12 +14,13 @@ function renderLogin(state={}){
   const snapshot={status:'anonymous',user:null,busy:null,error:null,...state};
   return renderToStaticMarkup(React.createElement(ConfigurableLoginPage,{auth:{subscribe:()=>()=>{},getState:()=>snapshot},theme:{},config:{productName:'Demo',title:'Login',labels:loginLabels}}));
 }
-function loginFeedback(markup){
-  const start=markup.indexOf('<div class="xui-login-feedback">');assert.notEqual(start,-1);
+function divRegion(markup,start){
+  assert.notEqual(start,-1);
   const tags=/<(\/?)div\b[^>]*>/g;tags.lastIndex=start;let depth=0,match;
   while((match=tags.exec(markup))){depth+=match[1]?-1:1;if(depth===0)return markup.slice(start,tags.lastIndex);}
   assert.fail('Login feedback has a closing tag');
 }
+function loginFeedback(markup){return divRegion(markup,markup.indexOf('<div class="xui-login-feedback">'));}
 const authError=(kind,endpointId,status)=>new HttpError(kind,{attempts:1,endpointId,...(status===undefined?{}:{status})});
 const noRetry=markup=>assert.doesNotMatch(markup,/>Retry connection<\/button>/);
 function declarations(css,selector){
@@ -68,7 +69,8 @@ test('only retryable session reads expose a local retry beside, not inside, thei
   for(const endpoint of ['auth.session','auth.refresh'])for(const [kind,status] of [['network'],['timeout'],['http',500],['http',502],['http',503],['http',599]]){
     const html=renderLogin({status:'unknown',error:authError(kind,endpoint,status)}),feedback=loginFeedback(html);
     assert.equal((html.match(/>Retry connection<\/button>/g)||[]).length,1);
-    assert.match(feedback,/<div\b[^>]*role="alert"[^>]*>[^<]+<\/div>\s*<button\b[^>]*>Retry connection<\/button>/);
+    const alert=divRegion(feedback,feedback.indexOf('<div role="alert"'));assert.doesNotMatch(alert,/<button/);
+    assert.match(feedback.slice(feedback.indexOf(alert)+alert.length),/^\s*<button\b[^>]*>Retry connection<\/button>/);
     noRetry(html.replace(feedback,''));assert.doesNotMatch(feedback,/>Cancel request<\/button>/);
   }
   for(const [kind,status] of [['http',401],['http',403],['http',409],['http',429],['http'],['cancel'],['parse'],['business']])noRetry(renderLogin({status:'unknown',error:authError(kind,'auth.session',status)}));

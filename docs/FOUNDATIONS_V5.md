@@ -98,6 +98,15 @@ const css = compileComponentTheme('research', [
 | radioGroup | root、options、unknown |
 | slider | root、label、value、control、track、indicator、thumb |
 | numberInput | root、input、decrement、increment、error |
+| surface、badge、statusDot、skeleton、spinner、progress | root |
+| alert | root、icon、content、heading、body、actions |
+| loadingState | root、icon、label |
+| emptyState | root、icon、title、description、actions |
+| errorState | root、icon、title、description、actions、retryButton |
+| dataRegion | root、feedback |
+| result | root、icon、title、description、actions |
+| stepper | root、item、indicator、content、label、description、status、action |
+| pagination | root、previous、next、first、last、pages、page、ellipsis、summary、jump、jumpLabel、jumpInput、jumpButton、error |
 
 ### 记录页主题
 
@@ -332,3 +341,22 @@ runtime `/data-table` 的 getDataTableSelectionState(keys,value) 与 setDataTabl
 八类主题入口见总表。Checkbox/Radio/Switch/SelectableCard 的所有部件支持 checked，Checkbox 另支持 mixed；通过原生 :checked/:indeterminate 及父 label 的 :has 匹配，支持非受控输入、外部 indeterminate 与 fieldset 禁用，不维护重复状态。disabled/readOnly/invalid/focus-visible 同样读取原生控件。hover/pressed 沿各部件实际交互区域匹配。其他组件不接受 mixed，菜单原有 checked 合同保持。
 
 基础选项与数值输入样式仍在 critical.css，卡片和滑块使用原有 form-workflow.css。布局、文案与主题变化不新增请求、依赖或包入口。[配置边界](../tests/browser/choice-configuration.spec.mjs) · [公开契约](../tests/choice-configuration.test.mjs)
+
+
+## 反馈、步骤与分页配置
+
+[批次审核工作台](../examples/foundations-v5-react/workflow-workbench.tsx)在 `?workflow` 组合反馈、步骤、页码与审核备注。请求首次失败，显式重试后由宿主确认页码和记录；分页草稿、主题与尺寸变化不发请求。所有请求与审核均为内存演示。
+
+| 能力 | 配置与契约 |
+| --- | --- |
+| 反馈尺寸与主题 | Surface、Alert、Badge、StatusDot、Skeleton、Spinner、Progress、LoadingState、EmptyState、ErrorState、DataRegion、Result 接入 controlSize 和具名部件；复合反馈内的动作继承局部尺寸。默认语义、原生属性及 ref 保持。 |
+| 内容与动作槽 | Alert.heading/icon/actions 加上 children 提供内容；原生 title 仍是 tooltip 属性。ErrorState.icon/actions 扩展所属恢复操作，onRetry/retryDisabled 仍由宿主决定。EmptyState.action 和 Result.actions 保留原接口，所有槽保留 0。LoadingState.icon 未提供时使用装饰 Spinner，null 隐藏。 |
+| 原生进度 | Progress 保留 value/max，省略 value 即不确定进度；不制造百分比。主题 root.color 通过 currentColor 改变填充，forced-colors 仍由系统颜色覆盖，reduced-motion 保持。StatusDot 的基础及 tone 样式归反馈基础层，独立消费不依赖 collections.css。 |
+| 步骤信息 | StepperStep 增加 description/icon/status/statusLabel/disabled。status 为 pending/complete/error，由宿主提供，不能按 current 的数组位置推断；statusLabels 可本地化。未提供状态时不补造状态文本。 |
+| 步骤导航 | orientation 为 horizontal/vertical，controlSize 可局部配置；只有提供 onStepChange 才生成原生按钮。Enter/Space 请求稳定 ID，current 仍由宿主确认；禁用不提出请求。OL、aria-current 和说明关联保持，默认静态用法不增加交互。 |
+| 页码窗口 | Pagination.showPages / siblingCount / boundaryCount 构造两端及当前窗口；两种 count 均为 0..10，只生成有界页码，单页缺口直接显示数字，其余显示省略。showBoundaryButtons 可增加首页和末页。默认仍为前后按钮和摘要。 |
+| 分页文案与摘要 | labels 本地化按钮、页码名称、跳页和错误，原 previousLabel/nextLabel 优先；showSummary/renderSummary 支持富摘要（包括 0）。controlSize 传给按钮及跳页输入，原 Controller 仍是唯一页码 owner。 |
+| 手动跳页 | showJumper 的无名文本草稿不进入 FormData、不约束宿主表单。按钮或 Enter 验证 1..pageCount 的安全整数，再提出页码请求；无效值就地报错，Enter 不提交外层 form，Escape 清空草稿。拒绝请求时当前页和指示不变。 |
+| 焦点与约束 | 页数或外部页码变化移除当前焦点按钮后，只在焦点退到 body 时恢复到当前页按钮/可用动作；不覆盖宿主新焦点。UI 要求规范化后的页数与页码为有限安全整数，避免无限窗口；原有 0 页数归一化合同保持。 |
+
+主题 component/part 见总表。反馈的 tone 复用既有值，Badge 的 plain/soft 复用既有 variant。Stepper 的非 root 部件可匹配 status，current 只用于具体步骤部件和 pagination.page；indeterminate 只用于 progress.root。错误状态组合在类型与运行时均拒绝。基础反馈与分页样式沿 critical.css；Stepper 用 form-workflow.css，Result 用 extended-foundations.css。[浏览器边界](../tests/browser/feedback-navigation.spec.mjs) · [公开语义与页码窗口](../tests/feedback-navigation.test.mjs)

@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import postcss from 'postcss';
+import * as React from 'react';
+import {renderToStaticMarkup as render} from 'react-dom/server';
 import * as root from '../packages/ui-react/dist/index.js';
 import {Avatar} from '../packages/ui-react/dist/avatar.js';
 import {Image,Tag} from '../packages/ui-react/dist/display.js';
@@ -13,10 +15,11 @@ function mapping(selector,expected){const matches=[];css.walkRules(selector,node
 test('media foundations preserve root/subentry identity and Badge native passive semantics',()=>{
  for(const [name,value]of Object.entries({Avatar,Image,Tag,Badge}))assert.equal(root[name],value,name);
  for(const part of ['Root','Image','Fallback'])assert.equal(typeof Avatar[part],'function');
- const badge=Badge({children:'<literal>',className:'host',id:'metadata','aria-describedby':'full'});assert.equal(badge.type,'span');assert.equal(badge.props.className,'xui-badge host');assert.equal(badge.props['data-tone'],'neutral');assert.equal(badge.props.children,'<literal>');assert.equal(badge.props['aria-describedby'],'full');for(const name of ['role','tabIndex','aria-live','disabled'])assert.equal(badge.props[name],undefined);
+ const html=render(React.createElement(Badge,{children:'<literal>',className:'host',id:'metadata','aria-describedby':'full'}));
+ assert.match(html,/^<span /);assert.match(html,/class="xui-badge host"/);assert.match(html,/data-tone="neutral"/);assert.match(html,/&lt;literal&gt;/);assert.match(html,/aria-describedby="full"/);assert.doesNotMatch(html,/role=|tabindex=|aria-live=|disabled=/);
 });
 test('Badge has a closed five-tone public vocabulary while neutral stays passive',()=>{
- for(const tone of ['neutral','info','success','warning','error']){const badge=Badge({tone,children:`${tone} message`});assert.equal(badge.type,'span');assert.equal(badge.props['data-tone'],tone);assert.equal(badge.props.children,`${tone} message`);for(const name of ['role','tabIndex','aria-live','disabled'])assert.equal(badge.props[name],undefined);}
+ for(const tone of ['neutral','info','success','warning','error']){const html=render(React.createElement(Badge,{tone,children:`${tone} message`}));assert.match(html,/^<span /);assert.match(html,new RegExp(`data-tone="${tone}"`));assert.match(html,new RegExp(`${tone} message`));assert.doesNotMatch(html,/role=|tabindex=|aria-live=|disabled=/);}
  mapping('.xui-badge:is([data-variant="soft"],[data-tone="info"],[data-tone="success"],[data-tone="warning"],[data-tone="error"])',{'padding-inline':'var(--space-text-gap)','border':'var(--line-width-surface) solid transparent','border-radius':'var(--radius-md)'});
  for(const tone of ['info','success','warning','error'])mapping(`.xui-badge[data-tone="${tone}"]`,{color:`var(--status-${tone}-foreground)`,background:`var(--status-${tone}-soft)`,'border-color':`var(--status-${tone}-line)`});
  const base=mapping('.xui-badge',{'font-size':'var(--font-size-body-xs)','line-height':'var(--line-height-body-xs)',gap:'var(--space-text-gap)'});assert.equal(base.background,undefined);assert.equal(base.border,undefined);

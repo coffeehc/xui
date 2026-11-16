@@ -14,15 +14,9 @@
   .xui-avatar-group>.xui-avatar+.xui-avatar {margin-inline-start:calc(-1 * var(--space-control-gap));}
   .xui-avatar-group>button {margin-inline-start:var(--space-text-gap);}
   .xui-avatar-members {margin:0;padding-inline-start:var(--space-content-gap);overflow-wrap:anywhere;}
-  .xui-status-dot {display:inline-block;inline-size:var(--space-control-gap);block-size:var(--space-control-gap);flex:none;border-radius:var(--radius-full);background:var(--muted-foreground);}
-  .xui-status-dot[data-tone='success'] {background:var(--status-success);}
-  .xui-status-dot[data-tone='warning'] {background:var(--status-warning);}
-  .xui-status-dot[data-tone='error'] {background:var(--status-error);}
-  .xui-status-dot[data-tone='info'] {background:var(--status-info);}
   .xui-kbd {display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-text-gap);}
   .xui-kbd>kbd {padding-inline:var(--space-text-gap);border:var(--line-width-surface) solid var(--surface-line-strong);border-radius:var(--radius-sm);background:var(--layer-support);font-family:var(--font-mono);}
   @media (forced-colors:active) {
     .xui-tree-list [aria-selected='true']>.xui-tree-row {text-decoration:underline;}
-    .xui-status-dot {border:var(--line-width-surface) solid currentColor;}
   }
 }

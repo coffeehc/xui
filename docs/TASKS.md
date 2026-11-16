@@ -582,3 +582,16 @@ import { Slider } from '@coffeehc/xui-react/slider';
 ```
 
 用 description 关联说明、用 renderLabel/renderDescription 呈现选项，以稳定 key 提交。选项组明确排列、尺寸与必填文案；NumberInput 的 prefix/suffix 呈现单位，同一宿主值可接 Slider。原生选择状态驱动部件主题，主题与尺寸变化保留输入身份。[配置合同](FOUNDATIONS_V5.md#基础选项与数值配置) · [计划执行偏好](../examples/foundations-v5-react/plan-preferences.tsx) · [BROWSER-002](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+
+## 配置反馈状态、多步骤与手动分页
+
+关键词：反馈部件、错误重试、空状态、不确定进度、步骤说明、步骤图标、步骤状态、步骤导航、页码省略、跳页、分页摘要、Stepper、Pagination
+
+```tsx
+import { Alert, LoadingState, EmptyState, ErrorState, Progress } from '@coffeehc/xui-react/feedback';
+import { Stepper, Pagination } from '@coffeehc/xui-react/navigation';
+import { Result } from '@coffeehc/xui-react/content-display';
+```
+
+反馈槽保留所属内容、动作与局部尺寸，重试由宿主控制。Stepper.status 不从 current 推断，只有 onStepChange 开放导航；Pagination.showPages 提供有界页码，showJumper 手动提交请求，草稿不影响外层表单。主题更新不触发读取。[完整配置](FOUNDATIONS_V5.md#反馈步骤与分页配置) · [批次审核工作台](../examples/foundations-v5-react/workflow-workbench.tsx) · [BROWSER-002](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)

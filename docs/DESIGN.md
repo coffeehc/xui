@@ -2489,6 +2489,10 @@ xs上下内距由button-padding-block-xs按实际body-sm行高及按钮line-widt
 
 <!-- foundation-lifecycle:end -->
 
+### 反馈、步骤与分页的配置边界
+
+反馈组件的尺寸、部件与动作不新增请求或状态 owner。Progress 保留原生 value/max 与不确定状态，填充可沿 currentColor 配置，辅助功能媒体规则继续生效。Stepper 的 current 与完成/失败事实由宿主分别确认，导航只提出稳定 ID。Pagination 只生成有界页码窗口，跳页草稿不参与宿主表单的提交与约束；页码仍归原 Controller。公开参数、分片与验收见[配置指南](FOUNDATIONS_V5.md#反馈步骤与分页配置)。
+
 ### 基础选项与数值的配置边界
 
 Checkbox/Radio/Switch/SelectableCard 的名称与说明分别关联，原生属性和 ref 属于 input，rootProps 只提供呈现。选项组的富呈现保留稳定 key；required 必须存在可提交的已知选择，只读不跳过校验，禁用整组按原生语义排除。选择主题读取原生 checked/indeterminate/disabled，不复制状态 owner。NumberInput 的单位与隐藏步进按钮不改变数值 Controller；Slider 的尺寸与部件主题不改变原有 peer 值、表单与键盘合同。参数、分片及验证见[配置指南](FOUNDATIONS_V5.md#基础选项与数值配置)。

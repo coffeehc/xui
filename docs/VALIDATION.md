@@ -3,6 +3,27 @@
 > 证据可用性：本文件保留历次执行记录；标注“历史本地路径”的报告与截图未随 Git 提供，不是可点击或可由干净检出复核的证据。历史通过结论不等于本次复验；当前验证范围与限制见对应日期章节。仍有相对链接的文件继续由文档检查严格核验。
 
 
+## 反馈、步骤与分页配置（2026-11-16）
+
+新增 `?workflow` 的[批次审核工作台](../examples/foundations-v5-react/workflow-workbench.tsx)，按一次手动读取、首次失败、显式重试、分页、空结果与完成审核验证反馈和流程组件。页码、步骤、记录与审核备注由宿主持有；组件只渲染已确认值并提出操作请求。配置见[能力表](FOUNDATIONS_V5.md#反馈步骤与分页配置)和[任务索引](TASKS.md#配置反馈状态多步骤与手动分页)。
+
+| 场景与边界 | 验收结果 |
+| --- | --- |
+| 反馈尺寸与部件 | Surface、Alert、Badge、StatusDot、Skeleton、Spinner、Progress、LoadingState、EmptyState、ErrorState、DataRegion、Result 接入局部尺寸和统一主题。Alert 的 heading/icon/actions、ErrorState 的 icon/actions 与原有槽保留 0；原生 title、属性与 ref 保持。 |
+| 语义与无障碍 | Badge 保持被动 span，Skeleton/Spinner 保持装饰语义；加载区只有一个状态播报。Progress 保持原生 value/max 和不确定状态，填充支持 currentColor；系统颜色、reduced-motion、RTL、长条几何和真实 200% 缩放回归通过。状态点的基础及 tone 样式移入基础反馈层，独立消费不依赖 collections。 |
+| 步骤与导航 | 描述、图标及显式 pending/complete/error 可配置；current 不推导完成状态。默认仍是静态 OL，开放回调才生成按钮；键盘提出 ID 请求，拒绝时指示不变，禁用不执行。方向、局部尺寸、状态文本及专属主题保持。 |
+| 有界分页与跳页 | 十亿页计数只渲染两端与当前窗口。前后、首页末页、页码名称、富摘要和跳页反馈均可配置；旧 label 属性优先。跳页草稿不进入 FormData、不约束或提交外层 form；无效值就地报错，受控拒绝不冒充翻页成功。 |
+| 分页焦点 | 原按钮存续时保持焦点；当前页按钮被移除时优先回到新当前页。用户先点空白区域让 body 持有焦点后再缩页，不抢回焦点；禁用各入口完整。 |
+| 工作台与状态衔接 | 390px、1280px 的主题、尺寸和步骤方向切换零读取。读取计数按首次失败 1、重试成功 2、翻页 3、跳页 4、应用空结果 5、恢复记录 6 更新；失败保留记录和备注，成功响应才确认页码。必填备注保护完成操作；完成后收起待审核提示、焦点移入结果区。 |
+
+最终源码、构建与独立消费者 sourceGeneration 为 `ded0ecfcfcd6d970828309a5ade8c3a14dd65768f5f0f21a224c889fe06e7ee7`。828 项单元测试、类型检查、450 个 Token、158 个公开入口与 23 组依赖/体积检查通过；主题总表精确覆盖 51 类组件，React 根入口大写运行时导出仍为 208。未新增依赖或公开包入口，十个示例页继续按清单独立加载。
+
+Button 根入口/子入口为 7,056/6,724 gzip 字节，较上一批增加 1/2 字节。critical CSS 为 24,157，增加 221 字节；图表组合 CSS 为 24,974，增加 219 字节。本批为反馈槽、局部尺寸和分页布局各给基础与图表组合增加 256 字节 CSS 额度，上限为 24,192/25,024；全部 JavaScript 预算保持。
+
+[新增反馈与分页边界](../tests/browser/feedback-navigation.spec.mjs) 8 项、同文件工作台 2 项，以及原有反馈、进度、媒体、MetricCard、错误布局、认证反馈、表格反馈和旧步骤流程 64 项，共 74 个不同 Chromium 用例零重试通过。最后的分页焦点和示例状态收敛后，定向复验了对应焦点用例与两个工作台；未重复计算。范围包含浅色、深色、system、长中文、窄屏、200% 文字、真实 Chrome 200% 缩放及 forced-colors。目视复核两种视口的完整页面及审核完成状态，截图前回到文档顶端，避免全页截图包含视口之外的固定跳转链接。
+
+批次读取、重试和审核是内存 mock，库示例不代表真实业务后端验收。临时日志、截图和 trace 复核后清理，保留正常构建与消费者收据。[静态语义、窗口及主题边界](../tests/feedback-navigation.test.mjs)
+
 ## 基础选项与数值配置（2026-11-16）
 
 沿用 `?plan`，在[同一计划页](../examples/foundations-v5-react/plan-workbench.tsx)接入[执行偏好](../examples/foundations-v5-react/plan-preferences.tsx)。通知渠道、执行策略、开关、确认卡片和并发数随同一计划保存；NumberInput 与 Slider 共用宿主并发值。配置、部件与任务检索见[能力表](FOUNDATIONS_V5.md#基础选项与数值配置)和[任务入口](TASKS.md#配置富选项通知偏好与数值范围)。

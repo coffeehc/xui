@@ -1427,3 +1427,8 @@ React `/table` 的 TableActions 支持具名动作与按容器宽度收纳；`/a
 ### 基础选项与数值呈现
 
 既有 `/forms` 的 ChoiceProps 增加 description/rootProps，SelectableCard 共用描述关联；`/choice-group` 增加 controlSize/orientation/renderLabel/renderDescription/requiredMessage/unknownSelection。`/text-inputs` 的 NumberInputProps 增加局部尺寸、部件呈现、前后内容及隐藏步进按钮；`/slider` 的 Root 增加 controlSize，原泛型值及部件属性保持。八类组件加入主题部件注册，只有 Checkbox 接受 mixed 状态。选项组 required 现在也保护只读、未知及空选项；禁用项不满足必填。NumberInput 只读无效草稿与空必填值继续阻止提交。详见[配置合同](FOUNDATIONS_V5.md#基础选项与数值配置)，公开入口数不变。
+
+
+### 反馈、步骤与分页配置
+
+既有 `/feedback` 增加 ErrorStateProps 命名类型，反馈组件统一 controlSize 与部件主题，Alert 增加 heading/icon/actions，ErrorState 增加 icon/actions，LoadingState 增加 icon。`/content-display` 的 ResultProps 增加原生 section 属性与局部尺寸。`/navigation` 增加 StepperStatus、PaginationLabels 类型，Stepper 扩展信息与可选导航，Pagination 扩展页码窗口、摘要、本地化及跳页；原分组入口和根入口保持相同身份。全部合同见[配置指南](FOUNDATIONS_V5.md#反馈步骤与分页配置)，公开入口数保持不变。

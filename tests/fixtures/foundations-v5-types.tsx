@@ -86,3 +86,20 @@ export const sliderConfig=<Slider.Root<number[]> value={[2,8]} onValueChange={ne
 compileComponentTheme('choices',[{component:'checkbox',part:'label',state:'mixed',style:{fontWeight:600}},{component:'radioGroup',part:'options',size:'sm',style:{color:'inherit'}}]);
 // @ts-expect-error 单选不表达半选。
 compileComponentTheme('choices',[{component:'radio',part:'control',state:'mixed',style:{}}]);
+
+import {Alert,LoadingState,ErrorState,Progress} from '@coffeehc/xui-react/feedback';
+import {Result} from '@coffeehc/xui-react/content-display';
+import {Stepper,Pagination,type StepperStatus,type PaginationLabels} from '@coffeehc/xui-react/navigation';
+export const feedbackConfig=<Alert heading={0} icon={0} actions={<button>操作</button>} controlSize="sm" title="原生提示">正文</Alert>;
+export const loadingConfig=<LoadingState controlSize="sm" icon={null}>加载中</LoadingState>;
+export const errorConfig=<ErrorState title="失败" icon={0} actions={0} onRetry={()=>{}} controlSize="lg"/>;
+export const progressConfig=<Progress value={2} max={8} controlSize="sm"/>;
+export const resultConfig=<Result title="结果" description={0} actions={0} controlSize="lg" className="host" ref={React.createRef<HTMLElement>()}/>;
+const stepStatus:StepperStatus='error',pageLabels:Partial<PaginationLabels>={page:page=>`第 ${page} 页`};
+export const stepperConfig=<Stepper current="first" steps={[{id:'first',label:'第一步',status:stepStatus,description:0}]} onStepChange={()=>{}} orientation="vertical"/>;
+export const pageConfig=<Pagination page={2} pageCount={8} labels={pageLabels} onPageChange={()=>{}} showPages showJumper showBoundaryButtons renderSummary={state=>state.page} controlSize="sm" ref={React.createRef<HTMLElement>()}/>;
+compileComponentTheme('workflow',[{component:'progress',part:'root',state:'indeterminate',style:{opacity:0.5}},{component:'stepper',part:'label',state:'current',status:'error',style:{fontWeight:600}}]);
+// @ts-expect-error 页码容器不表示当前页。
+compileComponentTheme('workflow',[{component:'pagination',part:'root',state:'current',style:{}}]);
+// @ts-expect-error 状态只属于具体步骤。
+compileComponentTheme('workflow',[{component:'stepper',part:'root',status:'error',style:{}}]);
