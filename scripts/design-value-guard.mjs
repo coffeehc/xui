@@ -14,6 +14,11 @@ const numeric = /(?<![\w-])[-+]?(?:\d*\.\d+|\d+)(?:e[-+]?\d+)?(?:[a-z]+|%)?/gi;
 export function checkDesignDeclaration(property, input, context = '') {
   const prop = kebab(property), value = String(input).trim();
   const fail = message => assert.fail(`${where(context)} ${prop}: ${value}: ${message}`.trim());
+  if(prop==='stroke-linecap'||prop==='stroke-linejoin'){
+    const allowed=prop==='stroke-linecap'?['butt','round','square','inherit']:['miter','miter-clip','round','bevel','arcs','inherit'];
+    if(!allowed.includes(value))fail('Use a valid SVG stroke geometry keyword');
+    return;
+  }
   // Documented composition aliases reuse central values, never introduce defaults.
   const compositionAlias = prop === '--layout-workspace-content-min-block-size' && value === 'var(--data-table-min-block-size)'
     || prop === '--motion-duration-chart' && value === 'var(--motion-duration-enter)';
@@ -156,6 +161,11 @@ export async function auditDesignSources({ root = process.cwd(), availableTokens
     const unwrap = node => ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isTypeAssertionExpression(node) ? unwrap(node.expression) : node;
     function expression(prop, original, seen = new Set()) {
       const node = unwrap(original);
+      // 归一化裁剪框和比较分界来自宿主数据，只转换到同一图片的百分比坐标。
+      const mediaCoordinates={left:"value.x*100+'%'",top:"value.y*100+'%'",width:"value.width*100+'%'",height:"value.height*100+'%'",clipPath:'`inset(0 ${100-value}% 0 0)`'};
+      if(file==='packages/ui-react/src/creative-media.tsx'&&mediaCoordinates[prop]===node.getText(ast)){
+        exceptions.add(`${file}: normalized media ${prop}`);return;
+      }
       // These values come from the public layout parameters, not theme defaults.
       if (file === 'packages/ui-react/src/forms.tsx' && prop === '--field-label-width') {
         exceptions.add('Public FormLayout labelWidth'); return;

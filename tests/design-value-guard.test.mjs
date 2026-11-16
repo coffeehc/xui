@@ -4,6 +4,14 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { checkDesignDeclaration, auditDesignSources } from '../scripts/design-value-guard.mjs';
+
+test('SVG 笔端和连接形状接受结构关键字，同时拒绝颜色和非法尺寸',()=>{
+ for(const prop of ['stroke-linecap','stroke-linejoin']){
+  assert.doesNotThrow(()=>checkDesignDeclaration(prop,'round'));
+  for(const value of ['red','13px','var(--foreground)'])assert.throws(()=>checkDesignDeclaration(prop,value));
+ }
+ assert.throws(()=>checkDesignDeclaration('stroke','red'));
+});
 test('drawing-speed comparison permits only the documented shared entry-token alias',()=>{
  assert.doesNotThrow(()=>checkDesignDeclaration('--motion-duration-chart','var(--motion-duration-enter)'));
  for(const value of ['180ms','var(--motion-duration-fast)','calc(var(--motion-duration-enter) * 5)'])assert.throws(()=>checkDesignDeclaration('--motion-duration-chart',value),/central token contract/);

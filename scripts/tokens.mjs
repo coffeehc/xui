@@ -135,7 +135,7 @@ export function checkStyles(styles, values, runtimeVariables = []) {
     assert(!/var\(--(?:palette|base)-/.test(decl.value),'Components must use semantic tokens');
     assert(!/(#[a-f\d]{3,8}\b|\b(?:rgb|hsl|oklch|oklab)\s*\()/i.test(decl.value),'Raw color outside contract');
     assert(!decl.prop.startsWith('--'),'Components cannot invent default values');
-    if (decl.prop !== 'border-collapse' && decl.prop !== 'outline-offset' && decl.prop !== 'background-clip' && /color|background|border(?!.*radius)|outline|shadow|fill|stroke/.test(decl.prop)) {
+    if (decl.prop !== 'border-collapse' && decl.prop !== 'outline-offset' && decl.prop !== 'background-clip' && /color|background|border(?!.*radius)|outline|shadow|^fill$|^stroke$/.test(decl.prop)) {
       const rest = decl.value.replace(/var\(--[\w-]+\)/g,'').replace(/color-mix\(|linear-gradient\(|\bin\s+oklab\b|\b(?:transparent|currentcolor|none|solid|inherit|initial|unset|px|rem|em)\b|[-+\d.%\s(),]/gi,'');
       assert.equal(rest,'','Raw named or uncontrolled color outside contract');
     }
@@ -150,7 +150,7 @@ function composeComponentStyles(styles) {
   }
   return layer.toString()+'\n';
 }
-export const styleParts=['base','button','forms','navigation','feedback','dialog','layout','selection','floating','table','table-resize','virtual-table','auth','sheet','widgets','search-toolbar','chart','carousel','form-workflow','collections','workspace-tools','extended-foundations'];
+export const styleParts=['base','button','forms','navigation','feedback','dialog','layout','selection','floating','table','table-resize','virtual-table','auth','sheet','widgets','search-toolbar','chart','carousel','form-workflow','collections','workspace-tools','extended-foundations','creation-tools'];
 export async function generate(check = false, outputDirectory='packages/theme/dist') {
   const audit = await auditDesignSources();
   console.log(`Design values: ${audit.files} files, ${audit.declarations} declarations and explicit structural/runtime exceptions checked.`);
@@ -168,7 +168,7 @@ export async function generate(check = false, outputDirectory='packages/theme/di
   const component=composeComponentStyles(styleParts.map(name=>parts[name]).join('\n'));
   checkStyles(await readFile('examples/shared/layout.css','utf8'),light);
   checkStyles(await readFile('examples/theme-presets-react/layout.css','utf8'),light);
-  const files = { 'tokens.css':css, 'components.css':component, 'style.css':css+'\n'+component,'critical.css':css+'\n'+composeComponentStyles(styleParts.filter(name=>!['floating','table-resize','virtual-table','chart','carousel','form-workflow','collections','workspace-tools','extended-foundations'].includes(name)).map(name=>parts[name]).join('\n')),...Object.fromEntries(styleParts.map(name=>[`${name}.css`,parts[name]])),'floating.css':composeComponentStyles(parts.selection+'\n'+parts.floating),'forms.css':composeComponentStyles(parts.forms+'\n'+parts.selection) };
+  const files = { 'tokens.css':css, 'components.css':component, 'style.css':css+'\n'+component,'critical.css':css+'\n'+composeComponentStyles(styleParts.filter(name=>!['floating','table-resize','virtual-table','chart','carousel','form-workflow','collections','workspace-tools','extended-foundations','creation-tools'].includes(name)).map(name=>parts[name]).join('\n')),...Object.fromEntries(styleParts.map(name=>[`${name}.css`,parts[name]])),'floating.css':composeComponentStyles(parts.selection+'\n'+parts.floating),'forms.css':composeComponentStyles(parts.forms+'\n'+parts.selection) };
   await mkdir(outputDirectory,{recursive:true});
   for (const [name,value] of Object.entries(files)) {
     const path = `${outputDirectory}/${name}`;

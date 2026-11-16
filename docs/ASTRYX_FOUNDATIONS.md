@@ -173,3 +173,22 @@
 | Toast | Toast | `/toast` | 基础页面任务已有公开实现。 |
 
 本轮在上述映射之外增加了级联、穿梭、验证码、颜色、评分、行内编辑、提及、长列表和内容审核等用途。配置深度与手势物理效果仍按后续需求继续扩展。
+
+
+## 素材发布与采集组件
+
+2026-11-16 补充 12 个独立组件，React 根入口大写组件导出由 188 增至 200。新增 /creation-fields、/arrange、/creative-media 三个按用途入口，Countdown 接入已有 /time-display。底层复用表单、标签、弹层、Disclosure、Slider、AspectRatio 与受控表单默认值同步。完整 style.css 已包含样式，按需使用 critical.css 与 creation-tools.css。
+
+| 页面任务 | 新增组件 | 公开约定 |
+| --- | --- | --- |
+| 创建自由标签、选择多个树形叶子 | TagInput、TreeMultiSelect | 标签按完整文本去重。树形多选父级对可编辑叶子联动，禁用与未知的已选身份保留。 |
+| 编辑跨日时长、显示发布倒计时 | DurationInput、Countdown | 时长以非负整数总秒数提交，编辑任意一段时保留其他段。截止时刻用毫秒或 Date，完成回调一次并停止计时器。 |
+| 调整发布顺序和展示素材集 | SortableList、Masonry | 稳定 itemKey 保留身份，原生拖放或上移下移更新同一数组。瀑布流使用 CSS 列，DOM 顺序保留。 |
+| 分步引导用户定位页面任务 | Tour | 宿主提供目标解析与步骤，滚动到目标并随滚动和尺寸变化更新标记。弹层管理键盘焦点，结束回到入口。 |
+| 比较图片和裁剪导出 | ImageCompare、ImageCropper | 对比值为 0 至 100。裁剪为归一化坐标，可拖动、用方向键和范围控件调整，导出真实 PNG。 |
+| 采集可撤销的签名笔画 | SignaturePad | 笔画保存归一化点，指针与 Enter、方向键采集，支持撤销和清空，按 name 提交 JSON。 |
+| 播放素材与查看文字稿 | AudioPlayer、VideoPlayer | 使用原生播放、字幕和事件，来源对应的失败反馈隔离，文字稿可展开。 |
+
+[素材发布工作台](../examples/foundations-v5-react/asset-workbench.tsx) · [流程用例](../tests/browser/asset-workbench.spec.mjs) · [边界用例](../tests/browser/creation-boundaries.spec.mjs)
+
+图片裁剪导出需要来源允许 canvas 读取，远程源按其 CORS 配置执行，失败保留裁剪值。音视频编解码取决于浏览器，签名采集返回笔画模型，由宿主决定持久化方式。SortableList 的触屏路径使用具名移动按钮，拖放使用浏览器原生 Drag and Drop。

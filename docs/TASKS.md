@@ -434,3 +434,56 @@ import { Markdown } from '@coffeehc/xui-react/markdown';
 ```
 
 将正文传入 value，支持 CommonMark 和 GFM。表格使用 TableContainer 与 Table 的滚动和皮肤，代码围栏使用 CodeBlock。默认安全 URL 处理和原始 HTML 转义由标准解析链负责。样式采用 style.css，或 critical.css 加 extended-foundations.css。Markdown 是正文呈现入口，编辑由宿主输入器负责。[内容审核示例](../examples/foundations-v5-react/content-review.tsx) · [BROWSER-002](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+
+## 创建自由标签和选择多个树形叶子
+
+关键词：自由标签、输入创建标签、逗号建标签、树形多选、部门多选、频道多选、父子联动、半选、TagInput、TreeMultiSelect
+
+```tsx
+import { TagInput, TreeMultiSelect } from '@coffeehc/xui-react/creation-fields';
+```
+
+TagInput 将草稿按 Enter、逗号或添加按钮创建为完整标签，自动去掉首尾空白并去重，空草稿 Backspace 移除最后一项，IME 组合期间保留 Enter。TreeMultiSelect 的 options 为稳定 ID 树，value 为叶子 ID 数组。父级勾选只更改可编辑叶子，完成后回焦。两个组件按 name 提交重复表单字段。[素材发布](../examples/foundations-v5-react/asset-workbench.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 编辑跨日时长和显示截止倒计时
+
+关键词：时长输入、持续时间、小时分钟秒、跨日时长、发布倒计时、截止时间、到期回调、DurationInput、Countdown
+
+```tsx
+import { DurationInput } from '@coffeehc/xui-react/creation-fields';
+import { Countdown } from '@coffeehc/xui-react/time-display';
+```
+
+DurationInput 的 value 为非负整数总秒数或 null，小时可超过 24，分钟与秒在 0 至 59。三段完整填写时才提交总秒数，部分草稿保留供修正并阻止原生提交。Countdown 的 until 是 Date 或毫秒，now 可固定时钟，到期归零、回调一次并停止计时器。真实发布时间与服务端期限由宿主决定。[素材发布](../examples/foundations-v5-react/asset-workbench.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 排序列表展示瀑布流并引导用户
+
+关键词：列表排序、拖放排序、上移下移、瀑布流、分步引导、新手引导、目标高亮、SortableList、Masonry、Tour
+
+```tsx
+import { SortableList, Masonry, Tour } from '@coffeehc/xui-react/arrange';
+```
+
+SortableList 用 itemKey 区分记录，onValueChange 接收新顺序，拖放与具名移动按钮共用同一更新。Masonry 根据 minItemWidth 分列，DOM 顺序保留。Tour 使用受控 open、index 和稳定步骤 ID，target 函数解析宿主实际节点，finalFocus 指定关闭回焦入口。目标缺失时可继续下一步。[素材发布](../examples/foundations-v5-react/asset-workbench.tsx) · [BROWSER-002](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 对比裁剪图片和采集签名
+
+关键词：图片对比、前后对比、裁剪、导出PNG、裁剪区域、手写签名、键盘签名、撤销笔画、ImageCompare、ImageCropper、SignaturePad
+
+```tsx
+import { ImageCompare, ImageCropper, SignaturePad } from '@coffeehc/xui-react/creative-media';
+import type { CropRect, SignatureStroke } from '@coffeehc/xui-react/creative-media';
+```
+
+ImageCompare 通过 0 至 100 的 value 控制 before 图片的显示比例。ImageCropper 的 x、y、width、height 使用原图归一化坐标，onExport 接收真实 PNG Blob，跨域来源需允许 canvas 读取。SignaturePad 的 value 为归一化笔画数组，Enter 开始或完成键盘笔画，方向键移动，Escape 取消当前笔画，指针支持鼠标与触屏。宿主保存模型或转换为所需图像。[素材发布](../examples/foundations-v5-react/asset-workbench.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 播放音视频素材和展开文字稿
+
+关键词：音频播放、视频播放、字幕、文字稿、素材预览、媒体错误、AudioPlayer、VideoPlayer
+
+```tsx
+import { AudioPlayer, VideoPlayer } from '@coffeehc/xui-react/creative-media';
+```
+
+传入必需的 src、label，按原生媒体 props 接入播放事件、poster、字幕 track 和 ref。transcript 提供可展开文字稿。组件按当前来源展示失败，src 切换后隔离旧反馈。播放与解码交给浏览器，上传、转码和权限归宿主。[素材发布](../examples/foundations-v5-react/asset-workbench.tsx) · [BROWSER-002](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)

@@ -6,14 +6,15 @@ function millis(value: Instant) {
   if (!Number.isFinite(ms)) throw new RangeError('Expected a valid instant in milliseconds');
   return ms;
 }
-function useClock(live: boolean, fixed: number | undefined, interval: number) {
+function useClock(live: boolean, fixed: number | undefined, interval: number,stopAt?:number) {
   const [clock, setClock] = React.useState<number | null>(null);
   React.useEffect(() => {
     if (!live || fixed !== undefined) return;
-    setClock(Date.now());
-    const timer = setInterval(() => setClock(Date.now()), interval);
+    const initial=Date.now();setClock(initial);
+    if(stopAt!==undefined&&initial>=stopAt)return;
+    const timer = setInterval(() => {const next=Date.now();setClock(next);if(stopAt!==undefined&&next>=stopAt)clearInterval(timer);}, interval);
     return () => clearInterval(timer);
-  }, [live, fixed, interval]);
+  }, [live, fixed, interval,stopAt]);
   return fixed === undefined ? clock : millis(fixed);
 }
 export interface TimestampProps extends Omit<React.ComponentProps<'time'>, 'children'|'dateTime'> {
@@ -45,4 +46,19 @@ export function Timer({start, end, now, ...props}: TimerProps) {
   return <time {...props} role="timer" dateTime={seconds === null ? undefined : 'PT'+seconds+'S'}>
     {seconds === null ? '—' : parts.map(n => String(n).padStart(2,'0')).join(':')}
   </time>;
+}
+
+/** 截止时刻以毫秒或 Date 表示，每个截止时刻只触发一次完成回调，now 可固定时钟。 */
+export interface CountdownProps extends Omit<React.ComponentProps<'time'>,'children'|'dateTime'> {
+  until:Instant;now?:number;onComplete?:()=>void;
+}
+export function Countdown({until,now,onComplete,...props}:CountdownProps) {
+  const end=millis(until),clock=useClock(true,now,1000,end),completed=React.useRef<number|null>(null);
+  const latest=React.useRef(onComplete);latest.current=onComplete;
+  const seconds=clock===null?null:Math.max(0,Math.ceil((end-clock)/1000));
+  React.useEffect(()=>{
+    if(seconds===0&&completed.current!==end){completed.current=end;latest.current?.();}
+  },[seconds,end]);
+  const parts=seconds===null?[]:[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60];
+  return <time {...props} role="timer" dateTime={new Date(end).toISOString()}>{seconds===null?'—':parts.map(part=>String(part).padStart(2,'0')).join(':')}</time>;
 }

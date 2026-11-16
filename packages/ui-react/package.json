@@ -286,6 +286,18 @@
     "./markdown": {
       "types": "./dist/markdown.d.ts",
       "import": "./dist/markdown.js"
+    },
+    "./creation-fields": {
+      "types": "./dist/creation-fields.d.ts",
+      "import": "./dist/creation-fields.js"
+    },
+    "./arrange": {
+      "types": "./dist/arrange.d.ts",
+      "import": "./dist/arrange.js"
+    },
+    "./creative-media": {
+      "types": "./dist/creative-media.d.ts",
+      "import": "./dist/creative-media.js"
     }
   },
   "types": "./dist/index.d.ts",

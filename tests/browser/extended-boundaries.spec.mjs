@@ -1,22 +1,8 @@
 import {test,expect} from '@playwright/test';
-import {buildSync} from 'esbuild';
-import {readFileSync} from 'node:fs';
+import {createFixture} from './in-memory-fixture.mjs';
 
 // 使用正式 dist 入口在内存中构造边界夹具，页面数据与请求均为 mock。
-async function fixture(page,body) {
-  const script=buildSync({stdin:{contents:`import * as React from 'react';
-    import {createRoot} from 'react-dom/client';
-    import {InfiniteScroll,VirtualList} from '@coffeehc/xui-react/collection-tools';
-    import {Cascader,OTPInput,Rating,MentionsInput} from '@coffeehc/xui-react/advanced-fields';
-    import {SnapPaging,SwipeActions} from '@coffeehc/xui-react/mobile-navigation';
-    ${body}
-    createRoot(document.getElementById('root')).render(<App/>);`,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,format:'esm'}).outputFiles[0].text;
-  const css=readFileSync('packages/theme/dist/style.css','utf8');
-  await page.route('**/extended-boundary.html',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/extended-boundary.css"></head><body class="xui"><div id="root"></div><script type="module" src="/extended-boundary.js"></script></body></html>'}));
-  await page.route('**/extended-boundary.css',route=>route.fulfill({contentType:'text/css',body:css}));
-  await page.route('**/extended-boundary.js',route=>route.fulfill({contentType:'text/javascript',body:script}));
-  await page.goto('/extended-boundary.html');
-}
+const fixture=createFixture("    import {InfiniteScroll,VirtualList} from '@coffeehc/xui-react/collection-tools';\n    import {Cascader,OTPInput,Rating,MentionsInput} from '@coffeehc/xui-react/advanced-fields';\n    import {SnapPaging,SwipeActions} from '@coffeehc/xui-react/mobile-navigation';\n");
 
 test('滚动加载失败后停止自动重试，显式重试期间合并重复触发',async({page})=>{
   await fixture(page,`function App(){
