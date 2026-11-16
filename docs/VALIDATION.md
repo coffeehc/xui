@@ -3,6 +3,25 @@
 > 证据可用性：本文件保留历次执行记录；标注“历史本地路径”的报告与截图未随 Git 提供，不是可点击或可由干净检出复核的证据。历史通过结论不等于本次复验；当前验证范围与限制见对应日期章节。仍有相对链接的文件继续由文档检查严格核验。
 
 
+## 基础选项与数值配置（2026-11-16）
+
+沿用 `?plan`，在[同一计划页](../examples/foundations-v5-react/plan-workbench.tsx)接入[执行偏好](../examples/foundations-v5-react/plan-preferences.tsx)。通知渠道、执行策略、开关、确认卡片和并发数随同一计划保存；NumberInput 与 Slider 共用宿主并发值。配置、部件与任务检索见[能力表](FOUNDATIONS_V5.md#基础选项与数值配置)和[任务入口](TASKS.md#配置富选项通知偏好与数值范围)。
+
+| 场景与边界 | 验收结果 |
+| --- | --- |
+| 基础选择与富呈现 | Checkbox、Radio、Switch、SelectableCard 的 label 单独作为名称，description 关联为说明，rootProps 不进入原生 input。选项组的富标签、说明、横纵排列和局部尺寸不改变 key、name 或宿主值。 |
+| 选择状态与主题 | 四类选择的 checked、Checkbox 的 mixed 直接读取原生状态，覆盖公开部件；宿主拒绝全选后保留半选。禁用、只读及 focus-visible 沿原生事实匹配；菜单原有 checked 合同保持。八类组件接入部件主题，总表精确覆盖 37 类注册组件。 |
+| 必填、未知与只读 | required 只接受可提交的已知身份，未知、禁用项和空选项不满足。只读已知值保留 FormData，空只读及无选项仍阻止提交并显示组内文案；整组 disabled 排除。外部 form 关联、同步 reset、宿主确认值及焦点保持通过。 |
+| 数值与滑块 | NumberInput 的前后内容、部件呈现、尺寸和隐藏按钮保留原 Controller、输入 ref、FormData 与键盘步进；只读空值仍校验并关联可见错误。Slider 单值、区间、受控拒绝及确认沿用 peer；尺寸和主题覆盖所有具名部件。 |
+| 同一计划保存 | 390px、1280px 选择 Webhook、保守策略、人工确认并将并发改为 7；切换尺寸和主题后值保持，保存原文与原生数值字段一致。原日期、分栏、附件确认和两面板内部滚动流程保持。 |
+| 隐藏控件与页面几何 | 目视发现隐藏校验代理及文件输入的静态位置把 840px 视口撑至 1075px。显式定位并将外边距归零后，首次打开、主题切换与保存后的文档高度均不超过视口；同时通过原有控件矩形及真实浏览器 200% 缩放约束。圆形 Thumb 保持，长轨道改用小圆角，避免 50% 圆角形成椭圆。 |
+
+最终源码、构建与独立消费者 sourceGeneration 均为 `0c80e80824a48b5cdcd1a804717bf6f5e4965a4655e3ee78beb25165ce8c5874`。822 项单元测试、类型检查、450 个 Token、158 个公开入口与 23 组组件依赖/体积检查通过。React 根入口大写运行时导出保持 208，未新增依赖或包入口。Button 根入口/子入口为 7,055/6,722 gzip 字节，较上一批仅增加 2/1 字节；critical CSS 为 23,936，增加 53 字节；图表组合 CSS 为 24,755。全部预算保持不变。
+
+[选择与数值边界及计划保存](../tests/browser/choice-configuration.spec.mjs) 11 项、[原计划流程](../tests/browser/plan-workbench.spec.mjs) 10 项，以及原有选择组、数值输入、滑块、主题、日期分栏、上传和配置表单 72 项，共 93 个不同 Chromium 用例零重试通过。范围包含浅色、深色、system、长中文、320/390/1280px、200% 文字与真实 Chrome 200% 缩放。目视复核两种视口的执行偏好、确认卡片、数值入口、轨道和整页高度；adopt-xui 查询“只读必填 半选主题 数值单位”命中本轮配置任务。
+
+计划保存与附件确认仍使用内存 mock；上传与文件选择回归使用浏览器路由 mock，不代表真实业务后端验收。临时日志、trace 与截图在复核后清理，保留正式构建与消费者收据。[公开契约与静态语义](../tests/choice-configuration.test.mjs)
+
 ## 日期范围、分栏与常用组件主题（2026-11-16）
 
 [计划配置工作台](../examples/foundations-v5-react/plan-workbench.tsx)在 `?plan` 组合 Calendar、DateRangeInput、TreeList、Upload 和 Resizable；九个示例页继续按清单独立加载。日期、区域、分栏比例和上传 Controller 仍由宿主拥有，主题切换保留同一份值与 DOM。配置合同见[能力表](FOUNDATIONS_V5.md#日期范围分栏与常用组件主题)与[任务入口](TASKS.md#配置工作日范围纵向分栏与组件部件主题)。

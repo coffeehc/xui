@@ -71,3 +71,18 @@ export const resizeConfig=<Resizable {...resizeProps}/>;
 compileComponentTheme('plan',[{component:'calendar',part:'day',state:'endpoint',size:'sm',style:{fontWeight:600}},{component:'dateRange',part:'error',style:{color:'inherit'}},{component:'treeList',part:'row',state:'active',style:{color:'inherit'}},{component:'upload',part:'file',state:'invalid',style:{color:'inherit'}},{component:'resizable',part:'handle',state:'disabled',style:{color:'inherit'}}]);
 // @ts-expect-error 月标题不承载日期端点状态。
 compileComponentTheme('plan',[{component:'calendar',part:'month',state:'endpoint',style:{}}]);
+
+
+import {Checkbox,SelectableCard} from '@coffeehc/xui-react/forms';
+import {CheckboxGroup,RadioGroup} from '@coffeehc/xui-react/choice-group';
+import {NumberInput} from '@coffeehc/xui-react/text-inputs';
+import {Slider} from '@coffeehc/xui-react/slider';
+export const choiceConfig=<Checkbox label="邮件" description={0} rootProps={{className:'host'}} controlSize="sm"/>;
+export const cardConfig=<SelectableCard type="radio" label="策略" description="说明"/>;
+export const groupConfig=<CheckboxGroup legend="渠道" options={[{key:'email',label:'邮件'}]} value={[]} onValueChange={()=>{}} requiredMessage="请选择" unknownSelection={keys=>keys.join(',')} orientation="vertical" controlSize="sm" renderLabel={option=><b>{option.label}</b>} renderDescription={()=>0}/>;
+export const radioConfig=<RadioGroup legend="策略" options={[]} value={null} onValueChange={()=>{}}/>;
+export const numberConfig=<NumberInput value={4} onValueChange={()=>{}} controlSize="sm" prefix={<span>最多</span>} suffix="个" hideSteppers rootProps={{className:'root'}} controlProps={{className:'input'}}/>;
+export const sliderConfig=<Slider.Root<number[]> value={[2,8]} onValueChange={next=>next.map(Number)} controlSize="sm"><Slider.Control><Slider.Thumb index={0}/><Slider.Thumb index={1}/></Slider.Control></Slider.Root>;
+compileComponentTheme('choices',[{component:'checkbox',part:'label',state:'mixed',style:{fontWeight:600}},{component:'radioGroup',part:'options',size:'sm',style:{color:'inherit'}}]);
+// @ts-expect-error 单选不表达半选。
+compileComponentTheme('choices',[{component:'radio',part:'control',state:'mixed',style:{}}]);

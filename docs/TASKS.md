@@ -568,3 +568,17 @@ import { ThemeScope, compileComponentTheme } from '@coffeehc/xui-react/layout';
 ```
 
 DateRangeInput 的 isDateDisabled 与 min/max 合并，同时保护原生输入和 Calendar 端点；labels、fieldProps 与 renderDay 只改变呈现。Resizable 按排列方向处理键盘与指针，受控比例由宿主确认，禁用或离场释放手势。Calendar、DateRangeInput、TreeList、Upload、Resizable 的具名部件使用同一主题配方，状态读取真实节点事实。[完整配置](FOUNDATIONS_V5.md#日期范围分栏与常用组件主题) · [计划工作台](../examples/foundations-v5-react/plan-workbench.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+
+## 配置富选项、通知偏好与数值范围
+
+关键词：复选框、单选框、开关、选项说明、富标签、只读必填、选项排列、半选主题、数值单位、滑块尺寸、CheckboxGroup、NumberInput、Slider
+
+```tsx
+import { Checkbox, Radio, Switch, SelectableCard } from '@coffeehc/xui-react/forms';
+import { CheckboxGroup, RadioGroup } from '@coffeehc/xui-react/choice-group';
+import { NumberInput } from '@coffeehc/xui-react/text-inputs';
+import { Slider } from '@coffeehc/xui-react/slider';
+```
+
+用 description 关联说明、用 renderLabel/renderDescription 呈现选项，以稳定 key 提交。选项组明确排列、尺寸与必填文案；NumberInput 的 prefix/suffix 呈现单位，同一宿主值可接 Slider。原生选择状态驱动部件主题，主题与尺寸变化保留输入身份。[配置合同](FOUNDATIONS_V5.md#基础选项与数值配置) · [计划执行偏好](../examples/foundations-v5-react/plan-preferences.tsx) · [BROWSER-002](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)

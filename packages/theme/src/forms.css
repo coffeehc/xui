@@ -3,7 +3,7 @@
   .xui-upload { display:grid; gap:var(--space-content-gap); min-inline-size:0; font:inherit; container-type:inline-size; container-name:xui-upload; }
   .xui-upload-picker { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-control-gap); padding:var(--space-content-gap); border:var(--line-width-surface) solid var(--input-border-color); border-radius:var(--input-radius); background:var(--input-background); transition:background-color var(--motion-duration-fast) var(--motion-easing),border-color var(--motion-duration-fast) var(--motion-easing); }
   .xui-upload-picker[data-dragging] { background:var(--interaction-selected); border-color:var(--action-primary); }
-  .xui-upload-input { position:absolute; inline-size:var(--a11y-hidden-size); block-size:var(--a11y-hidden-size); min-block-size:0; padding:0; margin:var(--a11y-hidden-offset); overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .xui-upload-input { position:absolute; inline-size:var(--a11y-hidden-size); block-size:var(--a11y-hidden-size); min-block-size:0; padding:0; margin:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .xui-upload-list { display:grid; margin:0; padding:0; list-style:none; min-inline-size:0; }
   .xui-upload-list:empty { display:none; }
   .xui-upload-file { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:start; gap:var(--space-control-gap); min-inline-size:0; padding-block:var(--space-control-gap); border-block-end:var(--line-width-surface) solid var(--separator-line); }
@@ -171,8 +171,8 @@
   .xui-input[type="file"]:disabled::file-selector-button { background: var(--button-disabled-background); color: var(--button-disabled-foreground); cursor: not-allowed; }
   /* Native range retains min/max/step, pointer and keyboard semantics. */
   .xui-input[type="range"] { appearance: none; margin: 0; cursor: pointer; }
-  .xui-input[type="range"]::-webkit-slider-runnable-track { block-size: var(--space-control-gap); border-radius: var(--radius-full); background: var(--muted); border: var(--line-width-surface) solid var(--input-border-color); }
-  .xui-input[type="range"]::-moz-range-track { block-size: var(--space-control-gap); border-radius: var(--radius-full); background: var(--muted); border: var(--line-width-surface) solid var(--input-border-color); }
+  .xui-input[type="range"]::-webkit-slider-runnable-track { block-size: var(--space-control-gap); border-radius: var(--radius-sm); background: var(--muted); border: var(--line-width-surface) solid var(--input-border-color); }
+  .xui-input[type="range"]::-moz-range-track { block-size: var(--space-control-gap); border-radius: var(--radius-sm); background: var(--muted); border: var(--line-width-surface) solid var(--input-border-color); }
   .xui-input[type="range"]::-webkit-slider-thumb { appearance: none; inline-size: var(--control-icon-size); block-size: var(--control-icon-size); margin-block-start: var(--range-thumb-offset); border: var(--line-width-surface) solid var(--action-primary); border-radius: var(--radius-full); background: var(--action-primary); }
   .xui-input[type="range"]::-moz-range-thumb { inline-size: var(--control-icon-size); block-size: var(--control-icon-size); border: var(--line-width-surface) solid var(--action-primary); border-radius: var(--radius-full); background: var(--action-primary); }
   .xui-input[type="range"]:disabled { cursor: not-allowed; }
@@ -234,4 +234,10 @@
   .xui-choice-label[data-control-size='lg'] {min-height:var(--control-height-lg);}
   .xui-input-group[data-control-size='sm'] :is(.xui-input,.xui-select,.xui-input-action) {min-block-size:var(--control-height-sm);}
   .xui-input-group[data-control-size='lg'] :is(.xui-input,.xui-select,.xui-input-action) {min-block-size:var(--control-height-lg);}
+}
+
+@layer xui-components {
+ .xui-choice-body {display:grid;min-inline-size:0;gap:var(--space-text-gap);}
+ .xui-choice-label:has(.xui-choice-body>.xui-help) {align-items:flex-start;}
+ .xui-choice-group[data-orientation='vertical']>.xui-choice-group-options {flex-direction:column;align-items:flex-start;}
 }

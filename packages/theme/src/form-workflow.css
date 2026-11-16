@@ -5,7 +5,7 @@
   .xui-selectable-card:has(>input:focus-visible),.xui-slider-thumb:has(input:focus-visible) {outline:var(--focus-width) solid var(--interaction-focus);outline-offset:var(--focus-offset);}
   .xui-selectable-card:has(>input:disabled),.xui-slider-control[data-disabled] {cursor:not-allowed;color:var(--muted-foreground);}
   .xui-slider-control {display:flex;position:relative;align-items:center;min-inline-size:0;block-size:var(--control-height);margin-inline:var(--space-control-gap);touch-action:none;user-select:none;}
-  .xui-slider-track {position:relative;inline-size:100%;block-size:var(--space-control-gap);background:var(--muted);border-radius:var(--radius-full);}
+  .xui-slider-track {position:relative;inline-size:100%;block-size:var(--space-control-gap);background:var(--muted);border-radius:var(--radius-sm);}
   .xui-slider-indicator {background:var(--action-primary);border-radius:inherit;}
   .xui-slider-thumb {inline-size:var(--control-icon-size);block-size:var(--control-icon-size);border:var(--line-width-surface) solid var(--input-border-color);border-radius:var(--radius-full);background:var(--action-primary);}
   .xui-slider-control[data-disabled] :is(.xui-slider-thumb,.xui-slider-indicator) {background:var(--muted-foreground);}
@@ -16,4 +16,11 @@
   .xui-step-number {display:inline-grid;place-items:center;flex:none;min-inline-size:var(--control-height-xs);min-block-size:var(--control-height-xs);padding-inline:var(--space-text-gap);border:var(--line-width-surface) solid var(--input-border-color);border-radius:var(--radius-full);font-variant-numeric:tabular-nums;}
   .xui-stepper>[aria-current='step'] {font-weight:var(--font-weight-heading);}
   .xui-stepper>[aria-current='step']>.xui-step-number {background:var(--action-primary);color:var(--action-primary-foreground);}
+}
+
+@layer xui-components {
+ .xui-slider-control[data-control-size='sm'] {block-size:var(--control-height-sm);}
+ .xui-slider-control[data-control-size='lg'] {block-size:var(--control-height-lg);}
+ .xui-slider-control[data-orientation='vertical'][data-control-size='sm'] {inline-size:var(--control-height-sm);block-size:var(--layout-field-min);}
+ .xui-slider-control[data-orientation='vertical'][data-control-size='lg'] {inline-size:var(--control-height-lg);block-size:var(--layout-field-min);}
 }

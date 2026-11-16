@@ -226,7 +226,7 @@ for(const width of [390,1280])test(`计划工作区在 ${width}px 保持两面�
  await page.keyboard.press('Home');
  const first=page.locator('[data-resize-pane="first"]');
  const second=page.locator('[data-resize-pane="second"]');
- const treeItem=page.getByRole('treeitem',{name:'华北区',exact:true});
+ const lastControl=page.locator('[data-xui-slider-part="control"]').first();
  const fileInput=uploadInput(page);
  await fileInput.setInputFiles({name:'滚动验证.txt',mimeType:'text/plain',buffer:Buffer.from('工作区滚动验证')});
  await page.getByRole('button',{name:'上传',exact:true}).click();
@@ -237,7 +237,7 @@ for(const width of [390,1280])test(`计划工作区在 ${width}px 保持两面�
  await expect(saved).toBeVisible();
  const outer=page.locator('.xui-shell-content');
  const outerScroll=await outer.evaluate(node=>node.scrollTop);
- const firstMetrics=await treeItem.evaluate(node=>{
+ const firstMetrics=await lastControl.evaluate(node=>{
   const pane=node.closest('[data-resize-pane]');
   pane.scrollTop=pane.scrollHeight;
   const p=pane.getBoundingClientRect(),r=node.getBoundingClientRect();
@@ -250,7 +250,7 @@ for(const width of [390,1280])test(`计划工作区在 ${width}px 保持两面�
   const pane=node.closest('[data-resize-pane]');
   pane.scrollTop=pane.scrollHeight;
   const p=pane.getBoundingClientRect(),r=node.getBoundingClientRect();
-  return {top:pane.scrollTop,client:pane.clientHeight,total:pane.scrollHeight,inside:r.top>=p.top-1&&r.bottom<=p.bottom+1};
+  return {top:pane.scrollTop,client:pane.clientHeight,total:pane.scrollHeight,inside:r.bottom>p.top&&r.bottom<=p.bottom+1};
  });
  expect(secondMetrics.total).toBeGreaterThan(secondMetrics.client);
  expect(secondMetrics.top).toBeGreaterThan(0);

@@ -93,6 +93,11 @@ const css = compileComponentTheme('research', [
 | treeList | root、item、row、toggle、label、group |
 | upload | root、label、picker、selectButton、hint、list、file、info、filename、metadata、status、progress、fileActions、feedback、result、actions、uploadButton |
 | resizable | root、firstPane、handle、secondPane |
+| checkbox、radio、switch、selectableCard | root、control、body、label、description |
+| checkboxGroup | root、options、unknown、selectAll |
+| radioGroup | root、options、unknown |
+| slider | root、label、value、control、track、indicator、thumb |
+| numberInput | root、input、decrement、increment、error |
 
 ### 记录页主题
 
@@ -310,3 +315,20 @@ runtime `/data-table` 的 getDataTableSelectionState(keys,value) 与 setDataTabl
 主题部件总表与源码声明由文档守卫逐项比对，缺失、陈旧及重复部件均拒绝。部件状态元数据使用纯初始化，未使用主题编译器的普通 Button 消费不会保留整份注册表，正式独立消费者同时检查此边界。Calendar 的 day 另支持 endpoint/outside；TreeList 的 row 支持 active，item/row/toggle 支持 expanded，item/row/toggle/label 支持 selected。Upload 的 file 携带 invalid，root 携带 readOnly/disabled；Resizable.handle 携带 disabled/pressed。其余通用状态仅匹配实际携带相应事实的 DOM。
 
 按需加载沿现有分片：Calendar 默认样式在 critical.css；浮层用 floating.css；日期范围与分栏用 workspace-tools.css，树用 collections.css，Upload 沿基础表单样式。未新增包入口、业务 Controller 或依赖。[关键边界](../tests/browser/remaining-foundations.spec.mjs) · [部件及文档守卫](../tests/remaining-foundations.test.mjs)
+
+
+## 基础选项与数值配置
+
+计划页的[执行偏好](../examples/foundations-v5-react/plan-preferences.tsx)组合下列配置，仍保存同一份计划。通知渠道、执行策略与并发数由宿主持有，NumberInput 和 Slider 共用并发值；切换尺寸或主题不重建值或输入节点。
+
+| 入口 | 配置与边界 |
+| --- | --- |
+| forms 的 Checkbox / Radio / Switch / SelectableCard | label 是名称，description 独立关联为说明（包括 0）；rootProps 仅传外层 label 的 className/style，原生属性、className、ref 仍属于 input。卡片共用同一接线；标签与说明仅放非交互内容。 |
+| choice-group 的 CheckboxGroup / RadioGroup | controlSize 继承或局部覆盖；orientation 默认为 horizontal，可改 vertical；纵排默认也将全选与选项列表上下放置，显式 layout 可覆盖组内布局。renderLabel/renderDescription 按纯数据 option 渲染，不改 key、name 或选择规则；requiredMessage 与 unknownSelection 可本地化。未知选择保留在宿主值中，但不伪造可提交项。 |
+| 选项组必填 | 已知、未禁用的选中项才满足 required，只读已选项仍可提交；未知、禁用项及空选项不满足。只读和无可用原生项时仍校验，禁用整组则排除。提交错误显示在组内并定位首错；空错误文案回落到默认值。原生 reset 保留宿主确认值与同步 FormData。 |
+| text-inputs 的 NumberInput | controlSize/rootProps/controlProps 分别配置尺寸、外层和原生输入；prefix/suffix 供非交互单位或内容，hideSteppers 仅隐藏按钮，方向键仍由原数值 Controller 处理。readonly 无效草稿和必填空值仍阻止提交并关联可见错误，requiredMessage 配置只读空值文案。 |
+| slider 的 Slider.Root 与部件 | Root.controlSize 继承或局部覆盖；Label/Value/Control/Track/Indicator/Thumb 携带同一尺寸和主题部件。单值、区间、碰撞、方向、原生表单、ref 及受控变更沿用 Base UI，不增设值 owner。 |
+
+八类主题入口见总表。Checkbox/Radio/Switch/SelectableCard 的所有部件支持 checked，Checkbox 另支持 mixed；通过原生 :checked/:indeterminate 及父 label 的 :has 匹配，支持非受控输入、外部 indeterminate 与 fieldset 禁用，不维护重复状态。disabled/readOnly/invalid/focus-visible 同样读取原生控件。hover/pressed 沿各部件实际交互区域匹配。其他组件不接受 mixed，菜单原有 checked 合同保持。
+
+基础选项与数值输入样式仍在 critical.css，卡片和滑块使用原有 form-workflow.css。布局、文案与主题变化不新增请求、依赖或包入口。[配置边界](../tests/browser/choice-configuration.spec.mjs) · [公开契约](../tests/choice-configuration.test.mjs)

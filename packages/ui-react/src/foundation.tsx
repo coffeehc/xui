@@ -45,7 +45,12 @@ export function spaceValue(space: Space): string {
     return space === 'none' ? '0' : `var(--space-${space}-gap)`;
 }
 const overlayParts = ['popup', 'backdrop', 'header', 'title', 'description', 'body', 'footer', 'closeButton'] as const;
+const choiceParts=['root','control','body','label','description'] as const;
 const componentParts = {
+    checkbox:choiceParts,radio:choiceParts,switch:choiceParts,selectableCard:choiceParts,
+    checkboxGroup:['root','options','unknown','selectAll'],radioGroup:['root','options','unknown'],
+    slider:['root','label','value','control','track','indicator','thumb'],
+    numberInput:['root','input','decrement','increment','error'],
     calendar:['root','header','month','previousButton','nextButton','grid','weekday','day','clearButton'],
     dateRange:['root','fields','error','actions','calendarTrigger','clearButton'],
     treeList:['root','item','row','toggle','label','group'],
@@ -71,6 +76,8 @@ export type ThemeComponent = keyof typeof componentParts;
 type Part<C extends ThemeComponent> = (typeof componentParts)[C][number];
 // Compound parts can share a DOM node with Button or another public component.
 const compoundAttributes = {
+    checkbox:'data-xui-checkbox-part',radio:'data-xui-radio-part',switch:'data-xui-switch-part',selectableCard:'data-xui-card-choice-part',
+    checkboxGroup:'data-xui-checkbox-group-part',radioGroup:'data-xui-radio-group-part',slider:'data-xui-slider-part',numberInput:'data-xui-number-part',
     calendar:'data-xui-calendar-part',dateRange:'data-xui-range-part',treeList:'data-xui-tree-part',upload:'data-xui-upload-part',resizable:'data-xui-resize-part',
     filterBuilder:'data-xui-filter-part', tableSelection:'data-xui-selection-part', chatMessage:'data-xui-message-part',
     chatToolCalls:'data-xui-tool-calls-part', chatComposer:'data-xui-composer-part',
@@ -80,11 +87,12 @@ const compoundAttributes = {
 export function compoundPart<C extends keyof typeof compoundAttributes>(component: C, part: Part<C>) {
     return { [compoundAttributes[component]]: part };
 }
-const sizedComponents = ['button', 'toolbar', 'field', 'tokenizer', 'input', 'inputGroup', 'select', 'textarea','calendar','dateRange'] as const;
+const sizedComponents = ['button', 'toolbar', 'field', 'tokenizer', 'input', 'inputGroup', 'select', 'textarea','calendar','dateRange','checkbox','radio','switch','selectableCard','checkboxGroup','radioGroup','slider','numberInput'] as const;
 // 纯元数据初始化：未使用主题编译器时，普通控件无需保留整个部件注册表。
 const selectedParts = /* @__PURE__ */ (()=>({calendar:['day'],treeList:['item','row','toggle','label'],list:['item'],item: componentParts.item, dataTable: ['row', 'cell'], tabs: ['tab']} as const))();
 const expandedParts={treeList:['item','row','toggle'],list:['item'],dataTable:['row']} as const;
-const checkedParts={menu:['item']} as const;
+const checkedParts= /* @__PURE__ */ (()=>({menu:['item'],checkbox:choiceParts,radio:choiceParts,switch:choiceParts,selectableCard:choiceParts} as const))();
+type MixedState<C>=C extends 'checkbox'?'mixed':never;
 type ExpansionState<C,P>=C extends keyof typeof expandedParts?P extends (typeof expandedParts)[C][number]?'expanded':never:never;
 type CheckedState<C,P>=C extends keyof typeof checkedParts?P extends (typeof checkedParts)[C][number]?'checked':never:never;
 type CalendarDayState<C,P>=C extends 'calendar'?P extends 'day'?'endpoint'|'outside':never:never;
@@ -97,7 +105,7 @@ type ThemeRule<C extends ThemeComponent, P extends Part<C>> = {
     variant?: C extends 'button' ? 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'link' | 'text' : never;
     tone?: C extends 'menu' ? P extends 'item' ? 'default' | 'danger' : never : never;
     size?: C extends (typeof sizedComponents)[number] ? ControlSize | 'xs' : never;
-    state?: 'hover' | 'pressed' | 'focus-visible' | 'disabled' | 'readOnly' | 'invalid' | SelectionState<C, P> | ExpansionState<C,P> | CheckedState<C,P> | CalendarDayState<C,P> | ActiveState<C,P>;
+    state?: 'hover' | 'pressed' | 'focus-visible' | 'disabled' | 'readOnly' | 'invalid' | SelectionState<C, P> | ExpansionState<C,P> | CheckedState<C,P> | CalendarDayState<C,P> | ActiveState<C,P> | MixedState<C>;
     /** Environment conditions are combined, preserving rule order. */
     when?: {pointer?: 'coarse' | 'fine'; minWidth?: string; maxWidth?: string};
     style: ThemeStyle;
@@ -112,7 +120,7 @@ const states = {
     disabled: ':is(:disabled,[aria-disabled="true"],[data-disabled])',
     selected: '[data-selected="true"]',
     expanded:'[data-expanded="true"]',
-    checked:'[data-checked]',
+    checked:'[data-checked]',mixed:':indeterminate',
     endpoint:'[data-endpoint="true"]',outside:'[data-outside="true"]',active:'[data-active="true"]',
     readOnly: ':is([readonly],[aria-readonly="true"],[data-readonly="true"])',
     invalid: ':is([aria-invalid="true"],[data-invalid="true"])',
@@ -137,15 +145,26 @@ export function compileComponentTheme(name: string, rules: readonly ComponentThe
         const expandable=expandedParts[rule.component as keyof typeof expandedParts] as readonly string[]|undefined;
         const checkable=checkedParts[rule.component as keyof typeof checkedParts] as readonly string[]|undefined;
         const selectable = selectedParts[rule.component as keyof typeof selectedParts] as readonly string[] | undefined;
-        if (rule.state !== undefined && (!Object.hasOwn(states, rule.state) || (rule.state === 'selected' && !selectable?.includes(rule.part)) || (rule.state==='expanded'&&!expandable?.includes(rule.part)) || (rule.state==='checked'&&!checkable?.includes(rule.part)) || ((rule.state==='endpoint'||rule.state==='outside')&&(rule.component!=='calendar'||rule.part!=='day')) || (rule.state==='active'&&(rule.component!=='treeList'||rule.part!=='row'))))
+        if (rule.state !== undefined && (!Object.hasOwn(states, rule.state) || (rule.state === 'selected' && !selectable?.includes(rule.part)) || (rule.state==='expanded'&&!expandable?.includes(rule.part)) || (rule.state==='checked'&&!checkable?.includes(rule.part)) || ((rule.state==='endpoint'||rule.state==='outside')&&(rule.component!=='calendar'||rule.part!=='day')) || (rule.state==='active'&&(rule.component!=='treeList'||rule.part!=='row')) || (rule.state==='mixed'&&rule.component!=='checkbox')))
             throw new TypeError('Unknown component theme state');
         const attribute = compoundAttributes[rule.component as keyof typeof compoundAttributes];
         const target = attribute ? `[${attribute}="${rule.part}"]` : `[data-xui-component="${rule.component}"][data-xui-part="${rule.part}"]`;
-        const selector = target
+        let selector = target
             + (rule.tone ? `[data-tone="${rule.tone}"]` : '')
             + (rule.variant ? `[data-variant="${rule.variant}"]` : '')
             + (rule.size ? `:is([data-control-size="${rule.size}"],[data-size="${rule.size}"])` : '')
             + (rule.state === 'selected' && rule.component === 'tabs' ? '[aria-selected="true"]' : rule.state ? states[rule.state] : '');
+        // 原生选择状态涵盖非受控值、fieldset 禁用和 indeterminate，不维护第二套布尔状态。
+        const nativeChoice=['checkbox','radio','switch','selectableCard'].includes(rule.component);
+        if(nativeChoice&&rule.state&&['checked','mixed','disabled','readOnly','invalid','focus-visible'].includes(rule.state)){
+            const nativeStates={checked:':checked',mixed:':indeterminate',disabled:':disabled',readOnly:'[readonly]',invalid:':is(:invalid,[aria-invalid="true"])','focus-visible':':focus-visible'};
+            const nativeState=nativeStates[rule.state as keyof typeof nativeStates];
+            const base=target+(rule.size?`[data-control-size="${rule.size}"]`:'');
+            selector=rule.part==='control'?base+nativeState:rule.part==='root'?base+`:has(>input${nativeState})`:`[${attribute}="root"]:has(>input${nativeState}) ${base}`;
+        }
+        if(nativeChoice&&rule.part!=='control'&&(rule.state==='hover'||rule.state==='pressed')){
+            selector=rule.part==='root'?selector+':not(:has(>input:disabled))':`[${attribute}="root"]:not(:has(>input:disabled)) ${selector}`;
+        }
         const declarations = Object.entries(rule.style).filter(([, value]) => value !== undefined).map(([key, value]) => {
             const property = key.startsWith('--') ? key : key.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase());
             if (!/^(--)?[a-z][a-z0-9-]*$/.test(property) || /[{};<>]/.test(String(value)))

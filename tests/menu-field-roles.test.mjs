@@ -103,10 +103,11 @@ test('Field retains label/control/help/error ordering and input accessibility as
 test('choice controls keep their native label wrapper and input semantics',()=>{
   for(const Choice of [Checkbox,Radio,Switch]){
     const markup=renderToStaticMarkup(React.createElement(Choice,{id:'choice',label:'Choice label',readOnly:true,checked:true}));
-    assert.match(markup,/^<label class="xui-choice-label"[^>]*><input/);
+    assert.match(markup,/^<label\b[^>]*class="xui-choice-label"[^>]*><input/);
     assert.match(markup,/id="choice"/);
     assert.match(markup,/aria-readonly="true"/);
     assert.match(markup,/checked=""/);
-    assert.match(markup,/>Choice label<\/label>$/);
+    assert.match(markup,/Choice label/);
+    assert.match(markup,/<\/label>$/);
   }
 });

@@ -1422,3 +1422,8 @@ React `/table` 的 TableActions 支持具名动作与按容器宽度收纳；`/a
 ### 日期范围、分栏与五类组件部件
 
 既有 `/date-fields` 新增 DateRangeLabels，DateFieldProps 增加 fieldProps，DateRangeInputProps 增加周起始、日历基准、自定义禁用端点、文案、字段与日历呈现配置；原生属性、ISO 日期和宿主值所有权保留。`/calendar` 导出 CalendarPresentationProps 及 renderDay/局部尺寸/原生根属性，`/panels` 的 ResizableProps 增加 orientation/disabled/step，原有百分比比例与回调保留。Calendar、DateRangeInput、TreeList、Upload、Resizable 的主题部件和状态见[统一部件总表](FOUNDATIONS_V5.md#组件配方)与[行为合同](FOUNDATIONS_V5.md#日期范围分栏与常用组件主题)。入口数保持不变。
+
+
+### 基础选项与数值呈现
+
+既有 `/forms` 的 ChoiceProps 增加 description/rootProps，SelectableCard 共用描述关联；`/choice-group` 增加 controlSize/orientation/renderLabel/renderDescription/requiredMessage/unknownSelection。`/text-inputs` 的 NumberInputProps 增加局部尺寸、部件呈现、前后内容及隐藏步进按钮；`/slider` 的 Root 增加 controlSize，原泛型值及部件属性保持。八类组件加入主题部件注册，只有 Checkbox 接受 mixed 状态。选项组 required 现在也保护只读、未知及空选项；禁用项不满足必填。NumberInput 只读无效草稿与空必填值继续阻止提交。详见[配置合同](FOUNDATIONS_V5.md#基础选项与数值配置)，公开入口数不变。

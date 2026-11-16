@@ -2489,6 +2489,10 @@ xs上下内距由button-padding-block-xs按实际body-sm行高及按钮line-widt
 
 <!-- foundation-lifecycle:end -->
 
+### 基础选项与数值的配置边界
+
+Checkbox/Radio/Switch/SelectableCard 的名称与说明分别关联，原生属性和 ref 属于 input，rootProps 只提供呈现。选项组的富呈现保留稳定 key；required 必须存在可提交的已知选择，只读不跳过校验，禁用整组按原生语义排除。选择主题读取原生 checked/indeterminate/disabled，不复制状态 owner。NumberInput 的单位与隐藏步进按钮不改变数值 Controller；Slider 的尺寸与部件主题不改变原有 peer 值、表单与键盘合同。参数、分片及验证见[配置指南](FOUNDATIONS_V5.md#基础选项与数值配置)。
+
 ### 日期范围与分栏的配置边界
 
 DateRangeInput 的手动输入与 Calendar 端点共用 min/max 和 isDateDisabled，禁用规则不删除范围内部的日期。范围保留单端与倒置草稿，文案独立于 locale；只读无效值仍参与提交校验。renderDay 只渲染非交互内容，不替换日期名称、键盘或选择 owner。Resizable 按宿主声明方向分配同一比例，步长使用百分比点；禁用或退出释放指针操作，受控比例及恢复由宿主确认。五类主题部件与状态、分片和验收见[配置指南](FOUNDATIONS_V5.md#日期范围分栏与常用组件主题)。
