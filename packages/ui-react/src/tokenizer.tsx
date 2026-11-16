@@ -1,9 +1,9 @@
 import * as React from 'react';
 import {Button} from './button.js';
 import {Combobox} from './combobox.js';
-import {useField} from './field-context.js';
+import {useField,markFieldControl} from './field-context.js';
 import {useControlSize, type ControlSize} from './foundation.js';
-import {cx} from './shared.js';
+import {cx,hasContent} from './shared.js';
 
 export interface TokenizerOption<V extends string = string> {
   value: V;
@@ -37,7 +37,16 @@ export interface TokenizerProps<V extends string = string> {
   controlSize?: ControlSize;
   className?: string;
   style?: React.CSSProperties;
-  filterOption?: (option: TokenizerOption<V>, search: string) => boolean;
+  /** null 表示候选已由宿主过滤，组件只保留选择与展示。 */
+  filterOption?: ((option: TokenizerOption<V>, search: string) => boolean)|null;
+  searchValue?:string;
+  onSearchValueChange?:(value:string)=>void;
+  open?:boolean;
+  onOpenChange?:(open:boolean)=>void;
+  loading?:boolean;
+  loadingLabel?:React.ReactNode;
+  feedback?:React.ReactNode;
+  footer?:React.ReactNode;
   renderOption?: (option: TokenizerOption<V>) => React.ReactNode;
   renderToken?: (option: TokenizerOption<V>) => React.ReactNode;
 }
@@ -53,21 +62,26 @@ const readNarrow = () => window.matchMedia(narrowPicker).matches;
 const wide = () => false;
 
 /** One input for a controlled set of IDs. The host owns confirmed values and query submission. */
-export function Tokenizer<V extends string>(props: TokenizerProps<V>) {
+export const Tokenizer = /* @__PURE__ */ markFieldControl(function Tokenizer<V extends string>(props: TokenizerProps<V>) {
   const {options, value, onValueChange, label, emptyLabel, removeLabel, disabled, readOnly,
     filterOption, renderToken, renderOption} = props;
   const {id, required, ...description} = useField(props);
   const size = useControlSize(props.controlSize);
   const anchor = React.useRef<HTMLDivElement>(null);
   const trigger = React.useRef<HTMLButtonElement>(null);
-  const [expanded, setExpanded] = React.useState(false);
-  const [search, setSearch] = React.useState('');
+  const [localExpanded, setLocalExpanded] = React.useState(false);
+  const [localSearch, setLocalSearch] = React.useState('');
+  const expanded=props.open??localExpanded,search=props.searchValue??localSearch;
+  const setExpanded=(next:boolean)=>{if(props.open===undefined)setLocalExpanded(next);props.onOpenChange?.(next);};
+  const setSearch=(next:string)=>{if(props.searchValue===undefined)setLocalSearch(next);props.onSearchValueChange?.(next);};
   const editable = !disabled && !readOnly;
   const open = expanded && editable;
   const responsive = props.presentation === 'responsive';
   const narrow = React.useSyncExternalStore(responsive ? subscribeNarrow : noSubscription, responsive ? readNarrow : wide, wide);
   const preferBottom = props.presentation === 'bottom' || (responsive && narrow);
-  const [openedAtBottom, setOpenedAtBottom] = React.useState(false);
+  const [openedAtBottom, setOpenedAtBottom] = React.useState(preferBottom);
+  // 展开时固定本次弹层位置，打开期间调整视口不搬移焦点。
+  React.useLayoutEffect(()=>{if(open)setOpenedAtBottom(preferBottom);},[open]);
   const bottom = open ? openedAtBottom : preferBottom;
   const pickerId = React.useId();
   const selected = React.useMemo(() => [...value], [value]);
@@ -75,7 +89,7 @@ export function Tokenizer<V extends string>(props: TokenizerProps<V>) {
   const ids = React.useMemo(() => Array.from(byValue.keys()), [byValue]);
   const {contains} = Combobox.useFilter();
   const query = search.trim();
-  const matches = React.useMemo(() => query ? options.filter(option =>
+  const matches = React.useMemo(() => query&&filterOption!==null ? options.filter(option =>
     filterOption ? filterOption(option, query) : contains(option.label, query)).map(option => option.value) : ids,
     [options, ids, query, filterOption, contains]);
   React.useEffect(() => {
@@ -128,13 +142,16 @@ export function Tokenizer<V extends string>(props: TokenizerProps<V>) {
       {bottom && <div className="xui-tokenizer-picker-header">{searchInput}
         <Button variant="text" onClick={()=>{setExpanded(false);setSearch('');}}>{props.closeLabel ?? '完成'}</Button>
       </div>}
-      <Combobox.Empty>{emptyLabel}</Combobox.Empty>
-      <Combobox.List>{(id: V) => {
+      {props.loading&&<div role="status" {...presentation('feedback')}>{props.loadingLabel??'正在加载…'}</div>}
+      {hasContent(props.feedback)&&<div {...presentation('feedback')}>{props.feedback}</div>}
+      {!props.loading&&!hasContent(props.feedback)&&<Combobox.Empty>{emptyLabel}</Combobox.Empty>}
+      <Combobox.List aria-busy={props.loading||undefined}>{(id: V) => {
         const option = byValue.get(id)!;
         return <Combobox.Item key={id} value={id} disabled={option.disabled} aria-label={option.ariaLabel} {...presentation('option')}>
           {renderOption ? renderOption(option) : option.label}<Combobox.ItemIndicator aria-hidden="true"> ✓</Combobox.ItemIndicator>
         </Combobox.Item>;
       }}</Combobox.List>
+      {hasContent(props.footer)&&<div {...presentation('footer')}>{props.footer}</div>}
     </Combobox.Content>
   </Combobox.Root>;
-}
+});

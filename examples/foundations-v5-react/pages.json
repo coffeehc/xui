@@ -1,4 +1,12 @@
 {
+  "forms": {
+    "source": "form-workbench.tsx",
+    "exportName": "FormWorkbench",
+    "styles": [
+      "floating",
+      "configuration-tools"
+    ]
+  },
   "config": {
     "source": "config-workbench.tsx",
     "exportName": "ConfigWorkbench",

@@ -1410,3 +1410,7 @@ React 的 `/display` 与根入口公开 Item、MetadataList、ItemProps、Metada
 业务日志的 `runtime/business-log.getBusinessLogFactEntries(event, labels)` 提供有序的 id、label、value，字段 id 跨语言稳定。原 getBusinessLogFacts 仍返回同序的名称/值数组。
 
 React `/table` 的 TableActions 支持具名动作与按容器宽度收纳；`/api-key` 的 ApiKeyRowActionOverflow 配置沿用组件原有权限和确认流程。类型和用法见[行操作与溢出菜单](FOUNDATIONS_V5.md#行操作与溢出菜单)。
+
+### 表单与选择器配置深度
+
+既有 `/forms` 与根入口新增类型 FieldLayoutOptions、SimpleSelectProps、SimpleSelectOption；Field 增加 Header/Actions 部件与 labelActions。既有组件的布局、只读、富内容、受控候选和编辑配置均为兼容扩展，无新增包入口或业务状态 owner。接口与示例见[配置表](FOUNDATIONS_V5.md#表单与选择器配置深度)，行为规则见 [DESIGN 表单](DESIGN.md#表单和响应式)。

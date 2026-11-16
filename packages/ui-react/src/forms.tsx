@@ -2,30 +2,32 @@ import {FieldContext, useField, markFieldControl, isFieldControl} from './field-
 import type {IconShape} from './icon-shape.js';
 import * as React from 'react';
 import {bindTextareaAutoResize,type TextareaAutoResizeOptions} from './textarea.js';
-import {SimpleSelectControl} from './simple-select.js';
+import {SimpleSelectControl,type SimpleSelectControlProps} from './simple-select.js';
 export type {TextareaAutoResizeOptions} from './textarea.js';
 import { cx, branded, hasContent } from './shared.js';
 import {ControlSizeProvider,useControlSize,spaceValue,type Space,type ControlSize} from './foundation.js';
 export type {ControlSize} from './foundation.js';
 /** Presentation-only props target a public painted part. */
 export type ControlPartProps = Pick<React.ComponentProps<'div'>, 'className' | 'style'>;
-const FormLayoutContext = React.createContext<'vertical' | 'horizontal'>('vertical');
+export interface FieldLayoutOptions {
+  orientation?:'vertical'|'horizontal';
+  labelWidth?:React.CSSProperties['width'];
+  labelAlign?:'start'|'end';
+}
+const FormLayoutContext = React.createContext<FieldLayoutOptions>({orientation:'vertical'});
 /** Field placement follows its own container width. */
-export function FormLayout({ orientation = 'vertical', labelWidth, gap = 'section', className, style, children, ...props }: React.ComponentProps<'div'> & {
-    orientation?: 'vertical' | 'horizontal';
-    labelWidth?: React.CSSProperties['width'];
-    gap?: Space;
-}) {
-    return <FormLayoutContext.Provider value={orientation}><div {...props} className={cx('xui-form-layout', className)} style={{ '--field-label-width': typeof labelWidth === 'number' ? labelWidth + 'px' : labelWidth, gap: spaceValue(gap), ...style } as React.CSSProperties}>{children}</div></FormLayoutContext.Provider>;
+export function FormLayout({ orientation, labelWidth, labelAlign, gap = 'section', className, style, children, ...props }: React.ComponentProps<'div'> & FieldLayoutOptions & {gap?:Space}) {
+    const parent=React.useContext(FormLayoutContext);
+    const layout={orientation:orientation??parent.orientation,labelWidth:labelWidth??parent.labelWidth,labelAlign:labelAlign??parent.labelAlign};
+    return <FormLayoutContext.Provider value={layout}><div {...props} className={cx('xui-form-layout', className)} style={{ '--field-label-width': typeof labelWidth === 'number' ? labelWidth + 'px' : labelWidth, gap: spaceValue(gap), ...style } as React.CSSProperties}>{children}</div></FormLayoutContext.Provider>;
 }
 /** One Field owns one primary control's identity and supplied validation facts. */
-export type FieldRootProps = React.ComponentProps<'div'> & {
+export type FieldRootProps = React.ComponentProps<'div'> & FieldLayoutOptions & {
     controlId?: string;
     required?: boolean;
     invalid?: boolean;
-    orientation?: 'vertical' | 'horizontal';
 };
-function FieldRoot({ controlId, required = false, invalid = false, orientation, children, className, ...props }: FieldRootProps) {
+function FieldRoot({ controlId, required = false, invalid = false, orientation, labelWidth, labelAlign, style, children, className, ...props }: FieldRootProps) {
     const generated = React.useId(), layout = React.useContext(FormLayoutContext), [ids, setIds] = React.useState<readonly string[]>([]);
     const register = React.useCallback((id: string, present: boolean) => setIds(current => present ? (current.includes(id) ? current : [...current, id]) : current.filter(value => value !== id)), []);
     const id = controlId ?? generated, initial: string[] = [];
@@ -47,7 +49,7 @@ function FieldRoot({ controlId, required = false, invalid = false, orientation, 
     describe(children);
     const size = useControlSize();
     const field = { id, required, invalid, describedBy: [...new Set([...initial, ...ids])].join(' ') || undefined, register };
-    return <FieldContext.Provider value={field}><div {...props} data-control-size={size} data-xui-component="field" data-xui-part="root" data-invalid={invalid || undefined} data-orientation={orientation ?? layout} className={cx('xui-field', className)}>{children}</div></FieldContext.Provider>;
+    return <FieldContext.Provider value={field}><div {...props} data-control-size={size} data-xui-component="field" data-xui-part="root" data-invalid={invalid || undefined} data-orientation={orientation ?? layout.orientation} data-label-align={labelAlign??layout.labelAlign} style={{'--field-label-width':typeof labelWidth==='number'?labelWidth+'px':labelWidth,...style} as React.CSSProperties} className={cx('xui-field', className)}>{children}</div></FieldContext.Provider>;
 }
 function FieldLabel({ className, children, ...props }: React.ComponentProps<'label'>) {
     const field = React.useContext(FieldContext), size = useControlSize();
@@ -71,7 +73,8 @@ function FieldDescription({ tone = 'neutral', status = false, className, id: pro
 }
 function FieldHelp(props: React.ComponentProps<'p'>) { return <FieldDescription {...props}/>; }
 function FieldStatus(props: FieldStatusProps) { return <FieldDescription {...props} status/>; }
-export type FieldProps = Omit<React.ComponentProps<'div'>, 'children'> & {
+export type FieldProps = Omit<React.ComponentProps<'div'>, 'children'> & FieldLayoutOptions & {
+    labelActions?:React.ReactNode;
     label: React.ReactNode;
     children: React.ReactNode;
     help?: React.ReactNode;
@@ -80,8 +83,8 @@ export type FieldProps = Omit<React.ComponentProps<'div'>, 'children'> & {
     controlId?: string;
 };
 /** Convenience Field retains its existing DOM, IDs and server-rendered descriptions. */
-function FieldFrame({ label, children, help, error, required = false, controlId, className, ...props }: FieldProps) {
-    const autoId = React.useId(), orientation = React.useContext(FormLayoutContext);
+function FieldFrame({ label, labelActions, children, help, error, required = false, controlId, orientation, labelWidth, labelAlign, style, className, ...props }: FieldProps) {
+    const autoId = React.useId(), layout = React.useContext(FormLayoutContext);
     const childId = (nodes: React.ReactNode): string | undefined => { for (const child of React.Children.toArray(nodes)) {
         if (!React.isValidElement<{
             id?: string;
@@ -98,13 +101,19 @@ function FieldFrame({ label, children, help, error, required = false, controlId,
     } };
     const size = useControlSize();
     const id = controlId ?? childId(children) ?? autoId;
-    const describedBy = [help ? `${id}-help` : '', error ? `${id}-error` : ''].filter(Boolean).join(' ') || undefined;
-    return <FieldContext.Provider value={{ id, describedBy, invalid: Boolean(error), required }}><div {...props} data-control-size={size} data-xui-component="field" data-xui-part="root" data-invalid={!!error || undefined} data-orientation={orientation} className={cx('xui-field', className)}>
-    <FieldLabel>{label}</FieldLabel>{children}
-    {help && <FieldHelp id={`${id}-help`}>{help}</FieldHelp>}{error && <FieldStatus tone="error" id={`${id}-error`}>{error}</FieldStatus>}
+    const describedBy = [hasContent(help) ? `${id}-help` : '', hasContent(error) ? `${id}-error` : ''].filter(Boolean).join(' ') || undefined;
+    return <FieldContext.Provider value={{ id, describedBy, invalid: hasContent(error), required }}><div {...props} data-control-size={size} data-xui-component="field" data-xui-part="root" data-invalid={hasContent(error) || undefined} data-orientation={orientation??layout.orientation} data-label-align={labelAlign??layout.labelAlign} style={{'--field-label-width':typeof labelWidth==='number'?labelWidth+'px':labelWidth,...style} as React.CSSProperties} className={cx('xui-field', className)}>
+    {hasContent(labelActions)?<FieldHeader><FieldLabel>{label}</FieldLabel><FieldActions>{labelActions}</FieldActions></FieldHeader>:<FieldLabel>{label}</FieldLabel>}{children}
+    {hasContent(help) && <FieldHelp id={`${id}-help`}>{help}</FieldHelp>}{hasContent(error) && <FieldStatus tone="error" id={`${id}-error`}>{error}</FieldStatus>}
   </div></FieldContext.Provider>;
 }
-export const Field = /* @__PURE__ */ Object.assign(FieldFrame, { Root: FieldRoot, Label: FieldLabel, Control: FieldControl, Help: FieldHelp, Status: FieldStatus });
+function FieldRegion({part,className,...props}:React.ComponentProps<'div'>&{part:'header'|'actions'}){
+  const field=React.useContext(FieldContext),size=useControlSize();
+  return <div {...props} data-xui-component="field" data-xui-part={part} data-control-size={size} data-invalid={field?.invalid||undefined} className={cx('xui-field-'+part,className)}/>;
+}
+function FieldHeader(props:React.ComponentProps<'div'>){return <FieldRegion {...props} part="header"/>;}
+function FieldActions(props:React.ComponentProps<'div'>){return <FieldRegion {...props} part="actions"/>;}
+export const Field = /* @__PURE__ */ Object.assign(FieldFrame, { Root: FieldRoot, Header:FieldHeader, Actions:FieldActions, Label: FieldLabel, Control: FieldControl, Help: FieldHelp, Status: FieldStatus });
 export type InputProps=React.ComponentProps<'input'>&{controlSize?:ControlSize;controlProps?:ControlPartProps};
 export const Input = /* @__PURE__ */ markFieldControl(function Input({className,controlSize,controlProps,style,...props}:InputProps) { const size=useControlSize(controlSize);return <input {...props} {...useField(props)} data-control-size={size} data-xui-component="input" data-xui-part="control" className={cx('xui-input',className,controlProps?.className)} style={{...style,...controlProps?.style}} />; });
 export type TextareaProps=React.ComponentProps<'textarea'>&{
@@ -122,7 +131,9 @@ export const Textarea = /* @__PURE__ */ markFieldControl(function Textarea({clas
 });
 export const NativeSelect = /* @__PURE__ */ markFieldControl(function NativeSelect({className,controlSize,controlProps,style,...props}: React.ComponentProps<'select'>&{controlSize?:ControlSize;controlProps?:ControlPartProps}) { const size=useControlSize(controlSize);return <select {...props} {...useField(props)} data-xui-component="select" data-xui-part="control" data-control-size={size} className={cx('xui-select',className,controlProps?.className)} style={{...style,...controlProps?.style}} />; });
 /** Themed popup selection with the same form values/events as NativeSelect. */
-export const SimpleSelect = /* @__PURE__ */ markFieldControl(function SimpleSelect(props:React.ComponentProps<'select'>&{controlSize?:ControlSize;/** Display only when no option is selected; does not add a form value. */placeholder?:string;controlProps?:ControlPartProps}){
+export type {SimpleSelectOption} from './simple-select.js';
+export type SimpleSelectProps=Omit<SimpleSelectControlProps,'controller'>;
+export const SimpleSelect = /* @__PURE__ */ markFieldControl(function SimpleSelect(props:SimpleSelectProps){
  return <SimpleSelectControl {...props} {...useField(props)}/>;
 });
 export type ChoiceProps = Omit<React.ComponentProps<'input'>,'type' | 'children'> & { label: React.ReactNode;controlSize?:ControlSize };

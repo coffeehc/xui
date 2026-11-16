@@ -243,3 +243,23 @@ CodeBlock 支持一基行号 highlightLines、JSON 词法着色和可选复制�
 Astryx 的启发包括参数化布局、局部尺寸、可独立使用的字段部件和按组件状态配置样式。本批以这些公共能力承接后续组件。参考固定到 Astryx 提交 3ef7c410f206db889bcccb3badbad13eff6c0eca，具体见 [Stack](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Stack/Stack.tsx)、[Toolbar](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Toolbar/Toolbar.tsx)、[字段部件](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/Field/fieldParts.ts) 和[主题契约](https://github.com/meta/astryx/blob/3ef7c410f206db889bcccb3badbad13eff6c0eca/packages/core/src/theme/defineTheme.ts)。
 
 资源目录、报表工作台的两批基础组件及任务入口见 [Astryx 基础组件对照](ASTRYX_FOUNDATIONS.md)。
+
+## 表单与选择器配置深度
+
+同一[记录工作台](../examples/foundations-v5-react/form-workbench.tsx)在 `?forms` 组合紧凑查询、详情编辑和高级配置。值、已应用条件、候选请求与保存结果均由宿主持有；编辑失败保留草稿，取消不写入，保存后回到原行。演示请求在内存中执行，首次候选读取及保存有可重试失败。
+
+| 能力 | 公开配置 | 行为与边界 |
+| --- | --- | --- |
+| 字段布局 | FormLayout、Field、Field.Root 的 orientation / labelWidth / labelAlign | 字段局部覆盖、嵌套继承、容器收窄自动纵排；controlSize 继续复用 ControlSizeProvider。 |
+| 标签操作 | Field.labelActions、Field.Header、Field.Actions | 原生 label 与动作是兄弟节点，尺寸及 invalid 状态参与公共主题；默认 Field DOM 保持。 |
+| 富内容枚举 | SimpleSelect.renderValue / renderOption | 回调使用 value、label、disabled、hidden、group；原生 option 继续定义真实值、分组与可访问名称。 |
+| 只读枚举 | SimpleSelect.readOnly | 禁止展开与更改，保留具名表单值；原有 aria-readonly 浏览行为兼容，disabled 不提交。 |
+| 异步候选 | Tokenizer.searchValue / onSearchValueChange / open / onOpenChange | 独立受控或沿用组件局部状态；请求与候选归宿主，拒绝变更时保留宿主事实。 |
+| 候选反馈 | Tokenizer.loading / loadingLabel / feedback / footer | 保留已选身份，等待和失败时不显示假空结果；filterOption=null 采用宿主已过滤结果。 |
+| 动态行 | FormRepeater.readOnly / addLabel / removeLabel | renderItem 第三个参数给当前 disabled/readOnly，宿主传给行内控件；removeLabel 定义具名删除入口。 |
+| 键值参数 | KeyValueEditor.readOnly / min / max / labels | labels 定义键、值、新增及删除入口、空键和重复键文案；完整有序行数组仍参与 FormData，只读时仍阻止空键或重复键提交。 |
+| JSON 编辑 | JsonEditor.readOnly / rows / indent / formatLabel / applyLabel / fieldProps | rows 为正整数，indent 为 0 至 10 整数；fieldProps 复用字段布局与帮助，不能覆盖组件自身校验事实，只读格式错误仍阻止提交。 |
+
+公开主题的 field 增加 header/actions 部件，tokenizer 增加 feedback/footer 部件。[核心边界](../tests/browser/form-configuration.spec.mjs) · [工作台流程](../tests/browser/form-workbench.spec.mjs) · [类型与静态语义](../tests/form-configuration.test.mjs)
+
+候选反馈中的交互动作由宿主接线。重试会移除当前错误按钮时，先用 Tokenizer.ref 回焦搜索输入，再更新 Resource 状态，保持后续键盘搜索连续；组件不推断反馈槽中的操作含义。

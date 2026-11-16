@@ -24,12 +24,17 @@
   .xui-field { display: grid; gap: var(--space-text-gap); min-width: 0; align-content: start; }
   .xui-form-layout {display:grid;container-type:inline-size;min-inline-size:0;}
   .xui-field-control {min-inline-size:0;}
+  .xui-field-header,.xui-field-actions {display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-control-gap);min-inline-size:0;}
+  .xui-field-header>.xui-label {flex:1;}
+  .xui-field-actions {margin-inline-start:auto;}
   .xui-field[data-orientation='horizontal'] {grid-template-columns:minmax(0,var(--field-label-width)) minmax(0,1fr);align-items:start;}
-  .xui-field[data-orientation='horizontal']>.xui-label {grid-column:1;grid-row:1;}
-  .xui-field[data-orientation='horizontal']>:not(.xui-label) {grid-column:2;}
+  .xui-field[data-label-align='end']>:is(.xui-label,.xui-field-header) {text-align:end;}
+  .xui-field[data-orientation='horizontal']>:is(.xui-label,.xui-field-header) {grid-column:1;grid-row:1;}
+  .xui-field[data-orientation='horizontal']>:not(.xui-label,.xui-field-header) {grid-column:2;}
   @container (max-width:40rem) {
     .xui-field[data-orientation='horizontal'] {grid-template-columns:minmax(0,1fr);}
-    .xui-field[data-orientation='horizontal']>:not(.xui-label) {grid-column:1;}
+    .xui-field[data-orientation='horizontal']>:not(.xui-label,.xui-field-header) {grid-column:1;}
+    .xui-field[data-orientation='horizontal']>:is(.xui-label,.xui-field-header) {text-align:start;}
   }
   .xui-help[data-tone='warning'] {color:var(--status-warning-foreground);}
   .xui-help[data-tone='success'] {color:var(--status-success-foreground);}
@@ -123,6 +128,7 @@
  .xui-input-group>.xui-textarea {min-block-size:var(--input-group-textarea-min-height);}
  .xui-tokenizer {flex-wrap:wrap;gap:var(--space-text-gap);padding-inline:var(--space-text-gap);}
  [data-xui-component="tokenizer"][data-xui-part="popup"] .xui-state:empty {padding:0;}
+ [data-xui-component="tokenizer"]:is([data-xui-part="feedback"],[data-xui-part="footer"]) {padding:var(--space-control-gap);overflow-wrap:anywhere;}
  .xui-tokenizer>.xui-input {flex:1 1 var(--control-height);max-inline-size:100%;}
  .xui-input-group[data-layout='stacked'] {flex-direction:column;align-items:stretch;}
  .xui-input-group[data-layout='stacked']>.xui-textarea[data-xui-auto-resize] {flex:none;}

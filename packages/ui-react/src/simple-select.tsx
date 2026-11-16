@@ -7,15 +7,18 @@ import {cx} from './shared.js';
 import {useControlSize,type ControlSize} from './foundation.js';
 import type {ControlPartProps} from './forms.js';
 
-type Item={value:string;label:string;disabled:boolean;hidden:boolean;group?:string;groupId?:number};
-export type SimpleSelectControlProps=React.ComponentProps<'select'>&{controlSize?:'sm'|'default'|'lg';controller?:OverlayController;placeholder?:string;controlProps?:ControlPartProps};
+export interface SimpleSelectOption {value:string;label:string;disabled:boolean;hidden:boolean;group?:string}
+type Item=SimpleSelectOption&{groupId?:number};
+export type SimpleSelectControlProps=React.ComponentProps<'select'>&{controlSize?:ControlSize;controller?:OverlayController;placeholder?:string;controlProps?:ControlPartProps;readOnly?:boolean;renderValue?:(options:readonly SimpleSelectOption[])=>React.ReactNode;renderOption?:(option:SimpleSelectOption)=>React.ReactNode};
 /** React owns the popup; the original HTML select retains form and change semantics. */
-export function SimpleSelectControl({controller:injected,ref,className,controlSize:explicitSize,controlProps,placeholder,id,onInvalid,...props}:SimpleSelectControlProps){
+export function SimpleSelectControl({controller:injected,ref,className,controlSize:explicitSize,controlProps,placeholder,id,onInvalid,readOnly,renderValue,renderOption,...props}:SimpleSelectControlProps){
  const controlSize=useControlSize(explicitSize);
  const select=React.useRef<HTMLSelectElement>(null),trigger=React.useRef<HTMLButtonElement>(null);
  const [items,setItems]=React.useState<Item[]>([]),[selected,setSelected]=React.useState<string[]>([]),[label,setLabel]=React.useState(''),[labelId,setLabelId]=React.useState<string>();
  const [effectiveDisabled,setEffectiveDisabled]=React.useState(!!props.disabled);
  const model=useOverlay({controller:injected}),open=model.open,setOpen=(open:boolean)=>model.controller.setOpen(open);
+ const readonly=readOnly||props['aria-readonly']===true||props['aria-readonly']==='true';
+ React.useEffect(()=>{if(readOnly)setOpen(false);},[readOnly,model.controller]);
  const [invalid,setInvalid]=React.useState(false),[enhanced,setEnhanced]=React.useState(false);
  React.useImperativeHandle(ref,()=>select.current!);
  const sync=React.useCallback(()=>{
@@ -34,7 +37,7 @@ export function SimpleSelectControl({controller:injected,ref,className,controlSi
  // Native reset's default action runs after listeners; a task also covers trusted button activation.
  React.useEffect(()=>{const node=select.current,form=node?.form;let alive=true;const reset=(event:Event)=>setTimeout(()=>{if(alive&&!event.defaultPrevented){setInvalid(false);sync();}},0);form?.addEventListener('reset',reset);return()=>{alive=false;form?.removeEventListener('reset',reset);};},[props.form,sync]);
  const change=(next:string|string[]|null)=>{
-  const node=select.current;if(!node||node.matches(':disabled')||props['aria-readonly']===true||props['aria-readonly']==='true')return;
+  const node=select.current;if(!node||node.matches(':disabled')||readonly)return;
   const values=Array.isArray(next)?next:next===null?[]:[next];for(const option of Array.from(node.options))option.selected=values.includes(option.value);
   const EventClass=node.ownerDocument.defaultView!.Event;node.dispatchEvent(new EventClass('input',{bubbles:true}));node.dispatchEvent(new EventClass('change',{bubbles:true}));
   setInvalid(false);sync();if(!props.multiple)setOpen(false);
@@ -42,11 +45,11 @@ export function SimpleSelectControl({controller:injected,ref,className,controlSi
  const labelledBy=props['aria-labelledby']??(props['aria-label']?undefined:labelId);
  const name=props['aria-label']??(labelledBy?undefined:label||undefined);
  const visible=items.filter(item=>!item.hidden);
- const option=(item:Item)=><Select.Item key={item.value} value={item.value} data-value={item.value} disabled={item.disabled}><Select.ItemText>{item.label}</Select.ItemText></Select.Item>;
+ const option=(item:Item)=><Select.Item key={item.value} value={item.value} data-value={item.value} disabled={item.disabled} aria-label={item.label}><Select.ItemText>{renderOption?renderOption(item):item.label}</Select.ItemText></Select.Item>;
  return <span className="xui-select-control">
-  {enhanced&&<Select.Root value={props.multiple?selected:selected[0]??null} multiple={props.multiple} onValueChange={change} open={open} onOpenChange={model.onOpenChange} disabled={props.disabled||effectiveDisabled}>
-   <Select.Trigger {...controlProps} ref={trigger} id={id} className={cx('xui-select',className,controlProps?.className)} data-control-size={controlSize} aria-label={name} aria-labelledby={labelledBy} aria-describedby={props['aria-describedby']} aria-invalid={props['aria-invalid']??(invalid||undefined)} aria-required={props.required||undefined} aria-readonly={props['aria-readonly']} title={props.title} tabIndex={props.tabIndex} autoFocus={props.autoFocus}>
-    <span>{selected.length?selected.map(value=>items.find(item=>item.value===value)?.label??'').join(', '):placeholder}</span><svg className="xui-select-control-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><path d="m1 6 9 8 9-8"/></svg>
+  {enhanced&&<Select.Root value={props.multiple?selected:selected[0]??null} multiple={props.multiple} onValueChange={change} open={open&&!readOnly} onOpenChange={(next,details)=>{if(!readOnly)model.onOpenChange(next,details);}} disabled={props.disabled||effectiveDisabled}>
+   <Select.Trigger {...controlProps} ref={trigger} id={id} className={cx('xui-select',className,controlProps?.className)} data-control-size={controlSize} aria-label={name} aria-labelledby={labelledBy} aria-describedby={props['aria-describedby']} aria-invalid={props['aria-invalid']??(invalid||undefined)} aria-required={props.required||undefined} aria-readonly={readonly||undefined} title={props.title} tabIndex={props.tabIndex} autoFocus={props.autoFocus}>
+    <span>{selected.length?(renderValue?renderValue(selected.map(value=>items.find(item=>item.value===value)??{value,label:value,disabled:false,hidden:false})):selected.map(value=>items.find(item=>item.value===value)?.label??'').join(', ')):placeholder}</span><svg className="xui-select-control-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><path d="m1 6 9 8 9-8"/></svg>
    </Select.Trigger>
    <Select.Content className="xui-select-control-popup"><Select.List aria-label={name} aria-labelledby={labelledBy}>{visible.map((item,index)=>{
     if(item.groupId===undefined)return option(item);
@@ -54,6 +57,6 @@ export function SimpleSelectControl({controller:injected,ref,className,controlSi
     return <Select.Group key={'group-'+item.groupId}><Select.GroupLabel>{item.group}</Select.GroupLabel>{visible.filter(other=>other.groupId===item.groupId).map(option)}</Select.Group>;
    })}</Select.List></Select.Content>
   </Select.Root>}
-  <select {...props} ref={select} id={enhanced?undefined:id} hidden={enhanced} aria-hidden={enhanced||undefined} className={cx('xui-select',className)} data-control-size={controlSize} onInvalid={event=>{onInvalid?.(event);if(enhanced){event.preventDefault();setInvalid(true);trigger.current?.focus();}}}/>
+  <select {...props} onChange={event=>{if(!readonly)props.onChange?.(event);}} aria-readonly={readonly||undefined} ref={select} id={enhanced?undefined:id} hidden={enhanced} aria-hidden={enhanced||undefined} className={cx('xui-select',className)} data-control-size={controlSize} onInvalid={event=>{onInvalid?.(event);if(enhanced){event.preventDefault();setInvalid(true);trigger.current?.focus();}}}/>
  </span>;
 }

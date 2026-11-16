@@ -53,11 +53,11 @@ const componentParts = {
     menu: ['trigger', 'popup', 'item', 'separator', 'heading', 'icon'],
     dialog: overlayParts, sheet: overlayParts,
     tabs: ['root', 'list', 'tab', 'panel'],
-    button: ['root'], toolbar: ['root', 'group'], field: ['root', 'label', 'control', 'help', 'status'],
+    button: ['root'], toolbar: ['root', 'group'], field: ['root', 'header', 'actions', 'label', 'control', 'help', 'status'],
     item: ['root', 'content', 'leading', 'body', 'title', 'description', 'metadata', 'actions'],
     metadataList: ['root', 'entry', 'label', 'value'],
     contentWorkspace: ['root', 'panes', 'main', 'inspector'], codeBlock: ['root', 'code','line','token','actions'],
-    tokenizer: ['root', 'input', 'token', 'remove', 'popup', 'option'],
+    tokenizer: ['root', 'input', 'token', 'remove', 'popup', 'option', 'feedback', 'footer'],
     input: ['control'], inputGroup: ['root', 'addon', 'action'], select: ['control'], textarea: ['control'],
 } as const;
 /** Public component names and parts accepted by the theme compiler. */

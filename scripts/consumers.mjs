@@ -137,7 +137,8 @@ await writeFile(`${archives}/public-api.json`, JSON.stringify({ entries: publicA
 // 4.2.47 adds the shared language tools and two JSON preference options.
 // Installed probes: CSS 23,265 -> 23,322 gzip; theme service 4,581 -> 4,655.
 // Allow only +64 bytes in each affected cap; retain Button, initial JS and chart caps.
-const performance = { budgets: { buttonMinified: 65536, buttonGzip: 16384, criticalCssGzip: 23744, reactInitialJsGzip: 161792, narrowServiceGzip: 4672,chartCssGzip:24576,chartJsGzip:172032 }, button: [], services: [], consumers: [] };
+// 字段标签操作区和候选反馈使用原预算余量，并仅为基础及图表组合各增加 64 字节 CSS 额度；JavaScript 预算保持。
+const performance = { budgets: { buttonMinified: 65536, buttonGzip: 16384, criticalCssGzip: 23808, reactInitialJsGzip: 161792, narrowServiceGzip: 4672,chartCssGzip:24640,chartJsGzip:172032 }, button: [], services: [], consumers: [] };
 await mkdir('.consumers', { recursive: true });
 // Recreate one generated cache so npm cannot reuse a stale same-version tarball.
 const runDirectory = resolve('.consumers/current');

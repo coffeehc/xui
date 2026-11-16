@@ -532,3 +532,14 @@ import { NotificationCenter } from '@coffeehc/xui-react/notification-center';
 ```
 
 Kanban 的 columns、items 与 getColumnId 定义视图，onMove 交给宿主更新；未知列记录保留，原生选择器提供键盘与触屏操作路径。NotificationCenter 的 items 保留消息身份与 read 事实，onRead、onMarkAllRead 由宿主处理，feedback 呈现所属消息区的失败状态，关闭后回到消息入口。[配置发布](../examples/foundations-v5-react/config-workbench.tsx) · [BROWSER-002](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 配置紧凑查询、记录编辑与异步候选
+
+关键词：标签操作、标签宽度、字段对齐、局部布局、富内容下拉、只读枚举、异步候选、服务端筛选、候选反馈、配置深度、FormLayout、Field、SimpleSelect、Tokenizer
+
+```tsx
+import { Field, FormLayout, SimpleSelect } from '@coffeehc/xui-react/forms';
+import { Tokenizer } from '@coffeehc/xui-react/tokenizer';
+```
+
+用 FormLayout 设默认标签布局，Field 局部覆盖，labelActions 放独立操作。SimpleSelect 的 renderOption/renderValue 保留原生值，readOnly 保留表单值。Tokenizer 的 searchValue/open 与反馈由宿主按请求事实更新，filterOption=null 接受已过滤候选。高级键值与 JSON 编辑复用只读、文案、数量和格式配置。[记录工作台](../examples/foundations-v5-react/form-workbench.tsx) · [完整配置](FOUNDATIONS_V5.md#表单与选择器配置深度) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)

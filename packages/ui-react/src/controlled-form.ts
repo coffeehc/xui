@@ -1,6 +1,15 @@
 import type * as React from 'react';
 import {useLayoutEffect} from 'react';
 
+/** 多个代理同时校验时只由首个无效控件回焦，包含通过 form 属性关联的控件。 */
+export function isFirstInvalid(control:HTMLInputElement):boolean {
+  if(!control.form)return true;
+  return Array.from(control.form.elements).find(element=>{
+    const candidate=element as HTMLInputElement;
+    return candidate.willValidate&&!candidate.validity.valid;
+  })===control;
+}
+
 /** 原生 reset 保留宿主当前受控值，并使同步读取 FormData 与显示值一致。 */
 export function useControlledFormDefaults(root:React.RefObject<HTMLElement|null>) {
   useLayoutEffect(()=>{
