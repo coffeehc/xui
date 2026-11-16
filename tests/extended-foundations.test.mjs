@@ -36,7 +36,7 @@ test('验证码、颜色与评分入口拒绝无法呈现的值，必填验证�
   assert.throws(()=>render(h(fields.OTPInput,{label:'校验',value:'',length:0,onValueChange(){}})),/length/);
   const html=render(h(fields.OTPInput,{label:'校验',value:'123',name:'otp',required:true,onValueChange(){}}));
   assert.match(html,/pattern="\[0-9\]\{6\}"/);
-  assert.equal((html.match(/<input /g)||[]).length,1);
+  assert.equal((html.match(/<input(?![^>]*aria-hidden="true") /g)||[]).length,1);
   assert.throws(()=>render(h(fields.ColorPicker,{label:'颜色',value:'red',onValueChange(){}})),/hex/);
   assert.throws(()=>render(h(fields.Rating,{label:'评分',value:6,onValueChange(){}})),/integer/);
 });

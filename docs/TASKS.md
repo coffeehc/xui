@@ -595,3 +595,20 @@ import { Result } from '@coffeehc/xui-react/content-display';
 ```
 
 反馈槽保留所属内容、动作与局部尺寸，重试由宿主控制。Stepper.status 不从 current 推断，只有 onStepChange 开放导航；Pagination.showPages 提供有界页码，showJumper 手动提交请求，草稿不影响外层表单。主题更新不触发读取。[完整配置](FOUNDATIONS_V5.md#反馈步骤与分页配置) · [批次审核工作台](../examples/foundations-v5-react/workflow-workbench.tsx) · [BROWSER-002](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 配置记录导航浮层与高级字段
+
+关键词：导航主题、面包屑尺寸、折叠部件、目录当前位置、顶栏弹层、浮层主题、只读验证码、必填评分、标签确认、时长确认、只读树多选
+
+~~~tsx
+import {Disclosure, Breadcrumbs} from '@coffeehc/xui-react/navigation';
+import {Outline, TopNav} from '@coffeehc/xui-react/document-nav';
+import {Popover} from '@coffeehc/xui-react/popover';
+import {Tooltip} from '@coffeehc/xui-react/tooltip';
+import {HoverCard, InfoTip} from '@coffeehc/xui-react/preview';
+import {Cascader, Transfer, ColorPicker, Rating, OTPInput, EditableText, MentionsInput} from '@coffeehc/xui-react/advanced-fields';
+import {TagInput, DurationInput, TreeMultiSelect} from '@coffeehc/xui-react/creation-fields';
+import {DateTimePicker} from '@coffeehc/xui-react/date-time';
+~~~
+
+统一传 controlSize 或最近 ControlSizeProvider。浮层的 Content 接 positionerProps/portalProps，沿声明位置继承 ThemeScope。高级字段以 readOnly 保留提交，disabled 排除提交；required 检查有效确认值。TagInput 不因宿主拒绝而清空草稿；DurationInput 的未确认值阻止表单提交。[配置契约](FOUNDATIONS_V5.md#导航浮层与高级字段配置) · [同一记录](../examples/foundations-v5-react/advanced-record-settings.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)

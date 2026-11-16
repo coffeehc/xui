@@ -3,7 +3,7 @@
   .xui-tag-input>.xui-input {flex:1;min-inline-size:var(--query-field-min);}
   .xui-duration-fields,.xui-crop-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--query-field-min)),1fr));gap:var(--space-control-gap);}
   .xui-duration-fields>label,.xui-crop-field {display:grid;gap:var(--space-text-gap);min-inline-size:0;}
-  .xui-tree-multiselect {display:grid;gap:var(--space-control-gap);}
+  .xui-tree-multiselect {display:grid;align-content:start;gap:var(--space-control-gap);}
   .xui-tree-choices {list-style:none;padding-inline-start:var(--space-content-gap);margin-block:0;}
   .xui-tree-choices>li {display:grid;gap:var(--space-control-gap);padding-block:var(--space-text-gap);}
   .xui-sortable-list {list-style:none;margin:0;padding:0;}

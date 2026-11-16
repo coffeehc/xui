@@ -47,6 +47,25 @@ export function spaceValue(space: Space): string {
 const overlayParts = ['popup', 'backdrop', 'header', 'title', 'description', 'body', 'footer', 'closeButton'] as const;
 const choiceParts=['root','control','body','label','description'] as const;
 const componentParts = {
+    disclosure:['root','trigger','label','indicator','content'],
+    breadcrumbs:['root','list','item','link','current','separator','label','icon','overflowTrigger'],
+    outline:['root','list','item','link'],
+    topNav:['root','list','item','trigger','content','columns','column','heading','links','link','popup','viewport'],
+    popover:['trigger','popup','title','description','arrow'],
+    tooltip:['trigger','popup','arrow'],
+    hoverCard:['trigger','popup','arrow'],
+    infoTip:['trigger','content','icon'],
+    cascader:['root','levels','select'],
+    transfer:['root','columns','panel','heading','search','options','option','actions','add','remove','empty'],
+    colorPicker:['root','controls','input','value','swatch'],
+    rating:['root','item','control','icon'],
+    otpInput:['root','input','slots','slot'],
+    editableText:['root','editor','input','trigger','save','cancel'],
+    mentionsInput:['root','input','suggestions','option'],
+    tagInput:['root','tags','tag','input','add'],
+    durationInput:['root','fields','unit','label','input'],
+    treeMultiSelect:['root','trigger','value','popup','tree','item','option','done'],
+    dateTimePicker:['root','fields','input','trigger','clear','error','popup','title','calendar','time','actions','apply','cancel'],
     surface:['root'],alert:['root','icon','content','heading','body','actions'],badge:['root'],statusDot:['root'],skeleton:['root'],spinner:['root'],progress:['root'],
     loadingState:['root','icon','label'],emptyState:['root','icon','title','description','actions'],errorState:['root','icon','title','description','actions','retryButton'],
     dataRegion:['root','feedback'],result:['root','icon','title','description','actions'],
@@ -80,27 +99,39 @@ const componentParts = {
 export type ThemeComponent = keyof typeof componentParts;
 type Part<C extends ThemeComponent> = (typeof componentParts)[C][number];
 // Compound parts can share a DOM node with Button or another public component.
+// 常规复合部件从组件名生成属性，仅保留历史缩写；普通组件不携带整份主题注册表。
+const directComponents = ['button','toolbar','field','item','metadataList','contentWorkspace','codeBlock','tokenizer','input','inputGroup','select','textarea'] as const;
+type CompoundComponent=Exclude<ThemeComponent,(typeof directComponents)[number]>;
 const compoundAttributes = {
-    surface:'data-xui-surface-part',alert:'data-xui-alert-part',badge:'data-xui-badge-part',statusDot:'data-xui-status-dot-part',skeleton:'data-xui-skeleton-part',spinner:'data-xui-spinner-part',progress:'data-xui-progress-part',
-    loadingState:'data-xui-loading-part',emptyState:'data-xui-empty-part',errorState:'data-xui-error-part',dataRegion:'data-xui-region-part',result:'data-xui-result-part',
-    stepper:'data-xui-stepper-part',pagination:'data-xui-pagination-part',
-    checkbox:'data-xui-checkbox-part',radio:'data-xui-radio-part',switch:'data-xui-switch-part',selectableCard:'data-xui-card-choice-part',
-    checkboxGroup:'data-xui-checkbox-group-part',radioGroup:'data-xui-radio-group-part',slider:'data-xui-slider-part',numberInput:'data-xui-number-part',
-    calendar:'data-xui-calendar-part',dateRange:'data-xui-range-part',treeList:'data-xui-tree-part',upload:'data-xui-upload-part',resizable:'data-xui-resize-part',
-    filterBuilder:'data-xui-filter-part', tableSelection:'data-xui-selection-part', chatMessage:'data-xui-message-part',
-    chatToolCalls:'data-xui-tool-calls-part', chatComposer:'data-xui-composer-part',
-    list:'data-xui-list-part', dataTable: 'data-xui-table-part', tableActions: 'data-xui-actions-part', menu: 'data-xui-menu-part',
-    dialog: 'data-xui-dialog-part', sheet: 'data-xui-sheet-part', tabs: 'data-xui-tabs-part',
+    loadingState:'data-xui-loading-part',
+    emptyState:'data-xui-empty-part',
+    errorState:'data-xui-error-part',
+    dataRegion:'data-xui-region-part',
+    selectableCard:'data-xui-card-choice-part',
+    numberInput:'data-xui-number-part',
+    dateRange:'data-xui-range-part',
+    treeList:'data-xui-tree-part',
+    resizable:'data-xui-resize-part',
+    filterBuilder:'data-xui-filter-part',
+    tableSelection:'data-xui-selection-part',
+    chatMessage:'data-xui-message-part',
+    chatToolCalls:'data-xui-tool-calls-part',
+    chatComposer:'data-xui-composer-part',
+    dataTable:'data-xui-table-part',
+    tableActions:'data-xui-actions-part',
 } as const;
-export function compoundPart<C extends keyof typeof compoundAttributes>(component: C, part: Part<C>) {
-    return { [compoundAttributes[component]]: part };
+function compoundAttribute(component:CompoundComponent){
+    return compoundAttributes[component as keyof typeof compoundAttributes]??`data-xui-${component.replace(/[A-Z]/g,letter=>'-'+letter.toLowerCase())}-part`;
 }
-const sizedComponents = ['button', 'toolbar', 'field', 'tokenizer', 'input', 'inputGroup', 'select', 'textarea','calendar','dateRange','checkbox','radio','switch','selectableCard','checkboxGroup','radioGroup','slider','numberInput','surface','alert','badge','statusDot','skeleton','spinner','progress','loadingState','emptyState','errorState','dataRegion','result','stepper','pagination'] as const;
+export function compoundPart<C extends CompoundComponent>(component: C, part: Part<C>) {
+    return { [compoundAttribute(component)]: part };
+}
+const sizedComponents = ['disclosure','breadcrumbs','outline','topNav','popover','tooltip','hoverCard','infoTip','cascader','transfer','colorPicker','rating','otpInput','editableText','mentionsInput','tagInput','durationInput','treeMultiSelect','dateTimePicker','button', 'toolbar', 'field', 'tokenizer', 'input', 'inputGroup', 'select', 'textarea','calendar','dateRange','checkbox','radio','switch','selectableCard','checkboxGroup','radioGroup','slider','numberInput','surface','alert','badge','statusDot','skeleton','spinner','progress','loadingState','emptyState','errorState','dataRegion','result','stepper','pagination'] as const;
 // 纯元数据初始化：未使用主题编译器时，普通控件无需保留整个部件注册表。
 const selectedParts = /* @__PURE__ */ (()=>({calendar:['day'],treeList:['item','row','toggle','label'],list:['item'],item: componentParts.item, dataTable: ['row', 'cell'], tabs: ['tab']} as const))();
-const expandedParts={treeList:['item','row','toggle'],list:['item'],dataTable:['row']} as const;
+const expandedParts={disclosure:['root','trigger','label','indicator','content'],topNav:['trigger'],treeList:['item','row','toggle'],list:['item'],dataTable:['row']} as const;
 const checkedParts= /* @__PURE__ */ (()=>({menu:['item'],checkbox:choiceParts,radio:choiceParts,switch:choiceParts,selectableCard:choiceParts} as const))();
-const currentParts={stepper:['item','indicator','content','label','description','status','action'],pagination:['page']} as const;
+const currentParts={stepper:['item','indicator','content','label','description','status','action'],pagination:['page'],outline:['item','link'],breadcrumbs:['current'],otpInput:['slot']} as const;
 type CurrentState<C,P>=C extends keyof typeof currentParts?P extends (typeof currentParts)[C][number]?'current':never:never;
 type IndeterminateState<C>=C extends 'progress'?'indeterminate':never;
 const toneValues={menu:['default','danger'],alert:['info','success','warning','error'],badge:['neutral','info','success','warning','error'],statusDot:['neutral','info','success','warning','error'],result:['neutral','success','warning','error']} as const;
@@ -162,14 +193,14 @@ export function compileComponentTheme(name: string, rules: readonly ComponentThe
         const selectable = selectedParts[rule.component as keyof typeof selectedParts] as readonly string[] | undefined;
         if (rule.state !== undefined && (!Object.hasOwn(states, rule.state) || (rule.state === 'selected' && !selectable?.includes(rule.part)) || (rule.state==='expanded'&&!expandable?.includes(rule.part)) || (rule.state==='checked'&&!checkable?.includes(rule.part)) || ((rule.state==='endpoint'||rule.state==='outside')&&(rule.component!=='calendar'||rule.part!=='day')) || (rule.state==='active'&&(rule.component!=='treeList'||rule.part!=='row')) || (rule.state==='mixed'&&rule.component!=='checkbox') || (rule.state==='current'&&!currentable?.includes(rule.part)) || (rule.state==='indeterminate'&&rule.component!=='progress')))
             throw new TypeError('Unknown component theme state');
-        const attribute = compoundAttributes[rule.component as keyof typeof compoundAttributes];
+        const attribute = (directComponents as readonly string[]).includes(rule.component)?undefined:compoundAttribute(rule.component as CompoundComponent);
         const target = attribute ? `[${attribute}="${rule.part}"]` : `[data-xui-component="${rule.component}"][data-xui-part="${rule.part}"]`;
         let selector = target
             + (rule.status?`[data-status="${rule.status}"]`:'')
             + (rule.tone ? `[data-tone="${rule.tone}"]` : '')
             + (rule.variant ? `[data-variant="${rule.variant}"]` : '')
             + (rule.size ? `:is([data-control-size="${rule.size}"],[data-size="${rule.size}"])` : '')
-            + (rule.state === 'selected' && rule.component === 'tabs' ? '[aria-selected="true"]' : rule.state ? states[rule.state] : '');
+            + (rule.state === 'selected' && rule.component === 'tabs' ? '[aria-selected="true"]' : rule.state==='expanded'&&rule.component==='topNav'?':is([data-expanded="true"],[data-popup-open])':rule.state ? states[rule.state] : '');
         // 原生选择状态涵盖非受控值、fieldset 禁用和 indeterminate，不维护第二套布尔状态。
         const nativeChoice=['checkbox','radio','switch','selectableCard'].includes(rule.component);
         if(nativeChoice&&rule.state&&['checked','mixed','disabled','readOnly','invalid','focus-visible'].includes(rule.state)){

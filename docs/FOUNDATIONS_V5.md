@@ -67,6 +67,25 @@ const css = compileComponentTheme('research', [
 
 | 组件 | 公开 part |
 | --- | --- |
+| disclosure | root、trigger、label、indicator、content |
+| breadcrumbs | root、list、item、link、current、separator、label、icon、overflowTrigger |
+| outline | root、list、item、link |
+| topNav | root、list、item、trigger、content、columns、column、heading、links、link、popup、viewport |
+| popover | trigger、popup、title、description、arrow |
+| tooltip | trigger、popup、arrow |
+| hoverCard | trigger、popup、arrow |
+| infoTip | trigger、content、icon |
+| cascader | root、levels、select |
+| transfer | root、columns、panel、heading、search、options、option、actions、add、remove、empty |
+| colorPicker | root、controls、input、value、swatch |
+| rating | root、item、control、icon |
+| otpInput | root、input、slots、slot |
+| editableText | root、editor、input、trigger、save、cancel |
+| mentionsInput | root、input、suggestions、option |
+| tagInput | root、tags、tag、input、add |
+| durationInput | root、fields、unit、label、input |
+| treeMultiSelect | root、trigger、value、popup、tree、item、option、done |
+| dateTimePicker | root、fields、input、trigger、clear、error、popup、title、calendar、time、actions、apply、cancel |
 | button | root |
 | toolbar | root、group |
 | field | root、header、actions、label、control、help、status |
@@ -360,3 +379,25 @@ runtime `/data-table` 的 getDataTableSelectionState(keys,value) 与 setDataTabl
 | 焦点与约束 | 页数或外部页码变化移除当前焦点按钮后，只在焦点退到 body 时恢复到当前页按钮/可用动作；不覆盖宿主新焦点。UI 要求规范化后的页数与页码为有限安全整数，避免无限窗口；原有 0 页数归一化合同保持。 |
 
 主题 component/part 见总表。反馈的 tone 复用既有值，Badge 的 plain/soft 复用既有 variant。Stepper 的非 root 部件可匹配 status，current 只用于具体步骤部件和 pagination.page；indeterminate 只用于 progress.root。错误状态组合在类型与运行时均拒绝。基础反馈与分页样式沿 critical.css；Stepper 用 form-workflow.css，Result 用 extended-foundations.css。[浏览器边界](../tests/browser/feedback-navigation.spec.mjs) · [公开语义与页码窗口](../tests/feedback-navigation.test.mjs)
+
+## 导航、浮层与高级字段配置
+
+[同一记录配置](../examples/foundations-v5-react/advanced-record-settings.tsx)在默认 Foundations 页组合本批十九类能力，并沿用已有局部尺寸选择器。主题与只读切换保留宿主记录，不重建字段或触发请求。
+
+| 能力 | 公开配置与约束 |
+| --- | --- |
+| Disclosure | controlSize、triggerProps、contentProps；呈现配置不接管 Controller、面板 ID、隐藏与回焦。展开状态出现在 root/trigger/label/indicator/content。 |
+| Breadcrumbs | controlSize 贯穿组合部件、折叠菜单和图标。items 的稳定 ID、URI、路由 render、修饰键、禁用保护及 current 语义保持。 |
+| Outline、TopNav | Outline 接收原生 nav 属性、ref、controlSize 和 renderLabel；current 来自实际滚动。TopNav 的 rootProps、positionerProps、portalProps、renderSection/renderLink 配置公共 peer 与内容，href 仍由 links 提供。 |
+| Popover、Tooltip、HoverCard | Root.controlSize 提供局部默认；低层 Popup 和组合 Content 都投影声明位置的 ThemeScope。Content.portalProps 与 positionerProps 各控制一个内部节点；尺寸和主题不新增开关或焦点 owner。Tooltip 的稳定说明 ID 与 aria-describedby 保持。 |
+| InfoTip | controlSize、openOnHover、icon、triggerProps、contentProps；默认图标只装饰，可访问名称由 label 提供，内容沿 Popover 支持交互。 |
+| Cascader、Transfer | readOnly、required、form、controlSize、fieldsetProps。级联 placeholder/levelLabel/requiredMessage 可配置；只提交有效完整路径的叶子 ID。穿梭框支持搜索、动作、空文案及 renderLabel/renderDescription；过滤保留勾选，禁用及未知已选值保留。未知或禁用值不能满足必填。 |
+| ColorPicker、Rating、OTPInput | 颜色支持只读、form、fieldProps、自定义色板名称和内容；value 始终为六位 hex。评分支持 required、clearLabel、scoreLabel、renderIcon 与 fieldsetProps；0 不满足必填。验证码支持只读、占位、空格内容与错误文案；一个原生输入管理数字，分格只展示宿主值。 |
+| EditableText、MentionsInput | 内联编辑支持只读、保存/取消/编辑文案及 rootProps，显式保存才请求值，不加入表单草稿提交。提及输入支持只读、required、form、renderOption、suggestionsLabel 和 fieldProps；候选呈现不改变插入的 label。 |
+| TagInput、DurationInput | 都支持只读、required、form、controlSize、呈现和校验文案。标签请求经宿主确认才清空草稿，重复标签不新增身份。时长按总秒数提交，units 只改名称；未完成、溢出及宿主尚未确认的草稿阻止提交。 |
+| TreeMultiSelect | 支持只读、required、form、controlSize、根与弹层呈现、节点和已选内容、入口/完成/展开文案。父节点仅修改可编辑叶子，禁用和未知值保留；仅有效叶子满足必填。 |
+| DateTimePicker | 增加 fieldProps 和具名主题部件，原有 Controller、日期格式、必填、草稿、嵌套 Escape 及 ref 继续由原实现管理。 |
+
+所有高级字段接入局部尺寸与主题总表。fieldProps/fieldsetProps 只提供呈现，值、标识、禁用、必填与 form 保留在主参数；原生只读字段继续提交，禁用字段排除提交。聚合约束使用无名代理，不新增表单数据或业务状态；首个无效控件负责回焦，后续代理不抢焦点。空级联的只读错误回到分组，树多选的只读错误回到具名根区域。
+
+专属主题状态仅接受实际事实：disclosure 的展开部件、topNav.trigger 的 peer 展开状态、outline.item/link 与 breadcrumbs.current 的当前位置、otpInput.slot 的当前输入位置。其余部件使用实际原生或 DOM 上的通用状态；主题不推断业务完成度。按需样式保持既有 critical、floating、workspace-tools、extended-foundations 和 creation-tools 分片，未新增依赖与包入口。

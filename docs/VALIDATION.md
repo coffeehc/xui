@@ -3,6 +3,27 @@
 > 证据可用性：本文件保留历次执行记录；标注“历史本地路径”的报告与截图未随 Git 提供，不是可点击或可由干净检出复核的证据。历史通过结论不等于本次复验；当前验证范围与限制见对应日期章节。仍有相对链接的文件继续由文档检查严格核验。
 
 
+## 导航、浮层与高级字段配置（2026-11-16）
+
+在既有默认 Foundations 页接入[同一记录配置](../examples/foundations-v5-react/advanced-record-settings.tsx)，覆盖记录导航、地区与负责人、标签、时长、评分、验证码、提及备注、树多选及日期时间。主题和局部尺寸切换保留宿主状态与字段节点；数据和提交均为内存示例。公开参数见[能力表](FOUNDATIONS_V5.md#导航浮层与高级字段配置)，任务索引可直接检索只读树多选、标签确认和浮层主题。
+
+| 范围与边界 | 验收结果 |
+| --- | --- |
+| 导航四类 | Disclosure、Breadcrumbs、Outline、TopNav 接入 controlSize 与具名部件。键盘开合、外部折叠焦点、路径修饰键、溢出菜单、滚动 current 和 TopNav Escape 回焦保持；内容回调不替换稳定 ID 与 href。 |
+| 浮层四类 | Popover、Tooltip、HoverCard、InfoTip 的主题与尺寸沿声明位置进入 Portal；显式容器使用 DOM ref，嵌套 ThemeScope 不串色。低层 Popup 与组合 Content 都有主题部件，说明关联、焦点与生命周期仍归原 peer。 |
+| 高级字段十一类 | Cascader、Transfer、ColorPicker、Rating、OTPInput、EditableText、MentionsInput、TagInput、DurationInput、TreeMultiSelect、DateTimePicker 接入主题、尺寸、呈现及适用文案。只读保留确认值与提交，禁用排除提交，外部 form 关联与 reset 保持。 |
+| 聚合必填与焦点 | 空级联、无有效已选项、0 评分、不完整验证码、空标签、空时长和只读空日期时间均阻止提交；未知及禁用身份保留但不满足必填。代理不提交数据，首个无效字段处理回焦时，后续原生错误不抢焦点。 |
+| 宿主确认与草稿 | 标签请求被拒绝时保留新增草稿，确认后才清空；已有标签可直接满足必填，空新增草稿不拦截保存。时长只提交确认的总秒数，未完成、溢出或未确认草稿不能提交旧值。内联编辑的 IME、取消和锁定不产生误保存。 |
+| 记录页与实际布局 | 390px 深色、RTL、200% 文字和 1280px 浅色均完成树多选、说明浮层与表单保存，页面无横向溢出；系统主题在断言中核对实际生效值。截图复核后补载原 workspace-tools 分片，并修正级联和树多选在等高网格中的内部拉伸。 |
+
+最终构建和独立消费者 sourceGeneration 同为 `efd81ce0248afb01760b825c4825fceaa57a5b1b0d3064897cc0e651a45f6c5f`。833/833 单元、类型检查、450 个 Token、158 个公开入口与全部消费者检查通过。主题总表由 51 类扩大到 70 类；React 根入口大写运行时导出仍为 208，没有新增依赖或包入口。Button 根入口/子入口为 7,053/6,723 gzip 字节；critical CSS 为 24,176，图表组合 JS/CSS 为 171,820/24,993。所有体积上限保持原值，十个示例页仍按清单加载，公共引导 JS 为 80,714 gzip 字节。
+
+首次消费者检查发现图表 JavaScript 超出原预算 222 字节；复合部件属性改为规则生成，只保留 16 个历史缩写，全部 58 类复合部件的既有属性名保持。缩写与普通控件选择器有专项回归；修正后全部预算通过。评分的原生单选覆盖样式只作用于 radio，避免校验代理继承该几何。
+
+本轮共 62 个不同 Chromium 用例通过；最终产物复验[高级字段与记录页](../tests/browser/advanced-form-configuration.spec.mjs)、[导航浮层](../tests/browser/navigation-overlay-configuration.spec.mjs)及[创建字段](../tests/browser/creation-boundaries.spec.mjs)的 26 项零重试通过。其余覆盖日期时间、原基础页、级联/提及边界、导航 Chevron、rich navigation 和页面组合。旧页面组合的三项宽度断言与既有显式列宽合同冲突，现对固定轨道验证表头与数据列对齐，非配置列继续验证主列最小宽度；保留完整内容、动作及窄屏滚动检查，修正后四项通过。未改动表格生产实现。[静态语义与属性边界](../tests/advanced-form-configuration.test.mjs)
+
+这些结果证明库的本地构建、正式包消费和浏览器示例流程；没有执行真实后端、消费产品、CI 或发布验收。临时日志、trace 和截图复核后清理，保留正常 dist、正式构建及消费者收据。
+
 ## 反馈、步骤与分页配置（2026-11-16）
 
 新增 `?workflow` 的[批次审核工作台](../examples/foundations-v5-react/workflow-workbench.tsx)，按一次手动读取、首次失败、显式重试、分页、空结果与完成审核验证反馈和流程组件。页码、步骤、记录与审核备注由宿主持有；组件只渲染已确认值并提出操作请求。配置见[能力表](FOUNDATIONS_V5.md#反馈步骤与分页配置)和[任务索引](TASKS.md#配置反馈状态多步骤与手动分页)。

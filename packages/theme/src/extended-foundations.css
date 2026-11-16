@@ -1,4 +1,5 @@
 @layer xui-components {
+  .xui-cascader {align-content:start;}
   .xui-inline-actions {display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-control-gap);min-inline-size:0;}
   .xui-cascade-levels,.xui-transfer-columns {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--layout-field-min)),1fr));gap:var(--space-content-gap);min-inline-size:0;}
   .xui-transfer-panel {min-inline-size:0;display:grid;gap:var(--space-control-gap);align-content:start;}
@@ -8,9 +9,14 @@
   .xui-rating label {position:relative;display:inline-flex;align-items:center;justify-content:center;min-inline-size:var(--control-height);min-block-size:var(--control-height);border-radius:var(--radius-sm);color:var(--muted-foreground);}
   .xui-rating label[data-active] {color:var(--action-primary);}
   .xui-rating label:has(input:focus-visible) {outline:var(--focus-width) solid var(--interaction-focus);}
-  .xui-rating label:has(input:not(:disabled)):hover {background:var(--interaction-hover);}
+  .xui-rating:not([aria-readonly="true"]) label:has(input:not(:disabled)):hover {background:var(--interaction-hover);}
   .xui-rating label:has(input:disabled) {color:var(--muted-foreground);}
-  .xui-rating input {position:absolute;inset:0;inline-size:100%;block-size:100%;opacity:0;cursor:pointer;}
+  .xui-rating[aria-readonly="true"] input[type="radio"] {cursor:default;}
+  .xui-rating label[data-control-size="sm"],.xui-otp-slots>span[data-control-size="sm"] {min-inline-size:var(--control-height-sm);min-block-size:var(--control-height-sm);}
+  .xui-rating label[data-control-size="lg"],.xui-otp-slots>span[data-control-size="lg"] {min-inline-size:var(--control-height-lg);min-block-size:var(--control-height-lg);}
+  .xui-otp-slots>span[data-control-size="sm"] {inline-size:var(--control-height-sm);block-size:var(--control-height-sm);}
+  .xui-otp-slots>span[data-control-size="lg"] {inline-size:var(--control-height-lg);block-size:var(--control-height-lg);}
+  .xui-rating input[type="radio"] {position:absolute;inset:0;inline-size:100%;block-size:100%;opacity:0;cursor:pointer;}
   .xui-otp {position:relative;display:inline-grid;max-inline-size:100%;}
   .xui-otp>.xui-input {position:absolute;inset:0;inline-size:100%;block-size:100%;opacity:0;cursor:text;}
   .xui-otp:has(input:focus-visible) {outline:var(--focus-width) solid var(--interaction-focus);border-radius:var(--radius-sm);}

@@ -144,3 +144,8 @@
  .xui-pagination-jump>.xui-input {inline-size:min(100%,var(--layout-field-min));}
  .xui-pagination-pages>[aria-current='page'] {background:var(--interaction-selected);color:var(--interaction-selected-foreground);}
 }
+
+@layer xui-components {
+  :is(.xui-disclosure-trigger,.xui-breadcrumb-link,.xui-breadcrumb-current)[data-control-size="sm"] {min-block-size:var(--control-height-sm);}
+  :is(.xui-disclosure-trigger,.xui-breadcrumb-link,.xui-breadcrumb-current)[data-control-size="lg"] {min-block-size:var(--control-height-lg);}
+}

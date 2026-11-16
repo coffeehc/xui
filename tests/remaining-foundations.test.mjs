@@ -46,6 +46,6 @@ test('五类组件的具名部件与专属状态可编译，错误状态不能�
 });
 test('部件总表守卫同时拒绝缺失、陈旧和重复的公开部件',async()=>{
  const implementation=await readFile('packages/ui-react/src/foundation.tsx','utf8'),documentation=await readFile('docs/FOUNDATIONS_V5.md','utf8');
- assert.equal(checkThemeParts(implementation,documentation),51);
+ assert.equal(checkThemeParts(implementation,documentation),70);
  for(const altered of [documentation.replace('root、header、actions、label、control、help、status','root、label、control、help、status'),documentation.replace('| calendar |','| missing |'),documentation.replace('| button | root |','| button、button | root |')])assert.throws(()=>checkThemeParts(implementation,altered));
 });

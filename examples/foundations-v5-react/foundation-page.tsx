@@ -1,3 +1,4 @@
+import {AdvancedRecordSettings} from './advanced-record-settings';
 import * as React from 'react';
 import { ControlSizeProvider, ThemeScope, compileComponentTheme, Stack, Grid, Toolbar, FormLayout, FormGrid, PageHeader, type ControlSize } from '@coffeehc/xui-react/layout';
 import { Checkbox, Field, Input, SimpleSelect } from '@coffeehc/xui-react/forms';
@@ -54,6 +55,7 @@ export function FoundationPage() {
             <Sheet.Footer><Button onClick={() => setError('Save failed. Your draft is retained.')}>Save</Button></Sheet.Footer>
           </Sheet.Content>
         </Sheet.Root>
+        <AdvancedRecordSettings/>
       </ControlSizeProvider>
     </Stack>
   </ThemeScope></>;

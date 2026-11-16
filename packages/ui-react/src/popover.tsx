@@ -1,31 +1,29 @@
-import {usePortalTheme} from './foundation.js';
+import {compoundPart,ControlSizeProvider,useControlSize,usePortalTheme,type ControlSize} from './foundation.js';
 import {useOverlay,type WithController,type OverlayController} from './interaction-hooks.js';
 import * as React from 'react';
-import { Popover as Base } from '@base-ui/react/popover';
+import {Popover as Base} from '@base-ui/react/popover';
 import {branded} from './shared.js';
-/** Styled popup composition; open state, focus and positioning retain the public peer owners. */
-export type PopoverContentProps = React.ComponentProps<typeof Base.Popup> & {
- /** Options for the single internal positioner; defaults to bottom/center. */
+/** 一个公共浮层：内容、定位和 Portal 参数保持各自职责，尺寸仅影响呈现。 */
+export type PopoverContentProps=React.ComponentProps<typeof Base.Popup>&{
  positionerProps?:React.ComponentProps<typeof Base.Positioner>;
- /** Options for the single internal Portal. An explicit container defaults keepMounted to true; omitted uses the original portal target/unmount behavior. Content owns the children. */
+ /** 显式容器默认保持挂载，避免嵌套模态层移除节点与回焦竞争。 */
  portalProps?:Omit<React.ComponentProps<typeof Base.Portal>,'children'>;
 };
-export const Popover = {
- ...Base,Root,
- Title: function Title({className,...props}:React.ComponentProps<typeof Base.Title>){return <Base.Title {...props} className={branded('xui-dialog-title',className)}/>;},
- Description: function Description({className,...props}:React.ComponentProps<typeof Base.Description>){return <Base.Description {...props} className={branded('xui-dialog-description',className)}/>;},
- Content: function Content({className,positionerProps,portalProps,...props}:PopoverContentProps){
-  // Removing a focused nested portal races the modal peer's restore-focus frame.
-  // Let the peer hide a stable subtree instead; no additional focus/state owner.
-  const theme=usePortalTheme();
+function Popup({className,...props}:React.ComponentProps<typeof Base.Popup>){const theme=usePortalTheme();return <Base.Popup {...theme} {...props} {...compoundPart('popover','popup')} style={{...theme.style,...props.style}} className={branded('xui-layer xui-floating xui-popover-popup',className)}/>;}
+export const Popover={
+ ...Base,Root,Popup,
+ Trigger:function Trigger<Payload>(props:React.ComponentProps<typeof Base.Trigger<Payload>>){const size=useControlSize();return <Base.Trigger<Payload> {...props} {...compoundPart('popover','trigger')} data-control-size={size}/>;},
+ Title:function Title({className,...props}:React.ComponentProps<typeof Base.Title>){const size=useControlSize();return <Base.Title {...props} {...compoundPart('popover','title')} data-control-size={size} className={branded('xui-dialog-title',className)}/>;},
+ Description:function Description({className,...props}:React.ComponentProps<typeof Base.Description>){const size=useControlSize();return <Base.Description {...props} {...compoundPart('popover','description')} data-control-size={size} className={branded('xui-dialog-description',className)}/>;},
+ Arrow:function Arrow(props:React.ComponentProps<typeof Base.Arrow>){const size=useControlSize();return <Base.Arrow {...props} {...compoundPart('popover','arrow')} data-control-size={size}/>;},
+ Content:function Content({positionerProps,portalProps,...props}:PopoverContentProps){
   const {keepMounted=portalProps?.container!=null,...portalOptions}=portalProps??{};
-  return <Base.Portal {...portalOptions} keepMounted={keepMounted}><Base.Positioner side="bottom" align="center" {...positionerProps} className={branded('xui-positioner',positionerProps?.className)}><Base.Popup {...theme} {...props} style={{...theme.style,...props.style}} className={branded('xui-layer xui-floating xui-popover-popup',className)}/></Base.Positioner></Base.Portal>;
+  return <Base.Portal {...portalOptions} keepMounted={keepMounted}><Base.Positioner side="bottom" align="center" {...positionerProps} className={branded('xui-positioner',positionerProps?.className)}><Popup {...props}/></Base.Positioner></Base.Portal>;
  },
 };
-
-export type PopoverRootProps<Payload=unknown>=WithController<React.ComponentProps<typeof Base.Root<Payload>>,'open'|'defaultOpen'|'onOpenChange',OverlayController>;
-function Root<Payload>(props:PopoverRootProps<Payload>){
- const {controller,open,defaultOpen,onOpenChange,...rest}=props;
- const state=useOverlay({controller,open,defaultOpen,onOpenChange});
- return <Base.Root<Payload> {...rest} open={state.open} onOpenChange={state.onOpenChange}/>;
+/** 开关继续归现有 Controller 或 peer，controlSize 为局部子树默认值。 */
+export type PopoverRootProps<Payload=unknown>=WithController<React.ComponentProps<typeof Base.Root<Payload>>,'open'|'defaultOpen'|'onOpenChange',OverlayController>&{controlSize?:ControlSize};
+function Root<Payload>({controlSize,controller,open,defaultOpen,onOpenChange,...rest}:PopoverRootProps<Payload>){
+ const state=useOverlay({controller,open,defaultOpen,onOpenChange}),size=useControlSize(controlSize);
+ return <ControlSizeProvider size={size}><Base.Root<Payload> {...rest} open={state.open} onOpenChange={state.onOpenChange}/></ControlSizeProvider>;
 }

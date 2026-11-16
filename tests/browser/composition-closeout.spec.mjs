@@ -26,7 +26,12 @@ for(const kind of ['react'])for(const theme of ['light','dark','system'])test(`$
    const bounds=await heading.boundingBox(),first=await table.locator('tbody tr').first().boundingBox();
    expect(bounds.y).toBeGreaterThanOrEqual(0);expect(bounds.y+bounds.height).toBeLessThanOrEqual(844);expect(first.y+first.height).toBeLessThanOrEqual(844);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
-   const primary=table.locator('tbody .xui-table-primary').first();expect((await primary.boundingBox()).width).toBeGreaterThanOrEqual(await primary.evaluate(node=>parseFloat(getComputedStyle(node).minInlineSize))-1);
+   const primary=table.locator('tbody .xui-table-primary').first();
+   if(await table.getAttribute('data-column-sizing')){
+    // 显式列宽优先于主列角色最小值；表头和记录必须仍落在同一列轨道。
+    const column=await primary.evaluate(node=>node.closest('td').cellIndex),header=table.locator('thead th').nth(column);
+    expect(Math.abs((await primary.boundingBox()).width-(await header.boundingBox()).width)).toBeLessThanOrEqual(1);
+   }else expect((await primary.boundingBox()).width).toBeGreaterThanOrEqual(await primary.evaluate(node=>parseFloat(getComputedStyle(node).minInlineSize))-1);
    // Resizable business columns may wrap values; their row must still contain the complete content.
    for(const value of await table.locator('tbody :is(.xui-table-value,.xui-table-label)').all())expect(await value.evaluate(node=>{const range=document.createRange();range.selectNodeContents(node);return range.getBoundingClientRect().height<=node.closest('td').getBoundingClientRect().height+1;})).toBe(true);
    await page.screenshot({path:info.outputPath(`${sample.path}-${kind}-${theme}-${width}.png`)});

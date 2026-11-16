@@ -82,7 +82,10 @@
     "source": "foundation-page.tsx",
     "exportName": "FoundationPage",
     "styles": [
-      "floating"
+      "floating",
+      "workspace-tools",
+      "extended-foundations",
+      "creation-tools"
     ]
   }
 }
