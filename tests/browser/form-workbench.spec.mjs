@@ -132,16 +132,16 @@ test('窄屏成员选择器保留历史成员，重试候选查询后继续远�
 
   await expect(retry).toBeVisible();
   await retry.click();
-  await expect(page.getByRole('option',{name:/林澄/})).toBeVisible();
+  await expect(panel.getByRole('option',{name:/林澄/})).toBeVisible();
   await expect(page.getByRole('button',{name:'重试成员查询'})).toHaveCount(0);
   await expect(search).toBeFocused();
   await search.fill('lin');
-  await expect(page.getByRole('option',{name:/林澄/})).toBeVisible();
-  await expect(page.getByRole('option',{name:/孙杉/})).toHaveCount(0);
+  await expect(panel.getByRole('option',{name:/林澄/})).toBeVisible();
+  await expect(panel.getByRole('option',{name:/孙杉/})).toHaveCount(0);
   await search.fill('sun');
-  await page.getByRole('option',{name:/孙杉/}).click();
+  await panel.getByRole('option',{name:/孙杉/}).click();
   await search.fill('chen');
-  await page.getByRole('option',{name:/陈可/}).click();
+  await panel.getByRole('option',{name:/陈可/}).click();
   await close.click();
   await expect(trigger).toBeFocused();
 

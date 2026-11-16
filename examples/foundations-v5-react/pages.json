@@ -24,6 +24,7 @@
       "floating",
       "configuration-tools",
       "workspace-tools",
+      "collections",
       "table-resize"
     ]
   },

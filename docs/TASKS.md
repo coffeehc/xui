@@ -612,3 +612,24 @@ import {DateTimePicker} from '@coffeehc/xui-react/date-time';
 ~~~
 
 统一传 controlSize 或最近 ControlSizeProvider。浮层的 Content 接 positionerProps/portalProps，沿声明位置继承 ThemeScope。高级字段以 readOnly 保留提交，disabled 排除提交；required 检查有效确认值。TagInput 不因宿主拒绝而清空草稿；DurationInput 的未确认值阻止表单提交。[配置契约](FOUNDATIONS_V5.md#导航浮层与高级字段配置) · [同一记录](../examples/foundations-v5-react/advanced-record-settings.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 配置复核分配选择器和常用组合
+
+关键词：Select弹层主题、联想候选高亮、分组候选内容、命令只读、组合选择器必填、头像尺寸、卡片标题、卡片集合主题、折叠面板尺寸、切换组、Toast局部主题
+
+~~~tsx
+import {Select} from '@coffeehc/xui-react/select';
+import {Combobox} from '@coffeehc/xui-react/combobox';
+import {GroupedCombobox} from '@coffeehc/xui-react/grouped-combobox';
+import {CommandPicker} from '@coffeehc/xui-react/command';
+import {ComplexSelector} from '@coffeehc/xui-react/selector';
+import {Accordion} from '@coffeehc/xui-react/accordion';
+import {ToggleGroup} from '@coffeehc/xui-react/toggle-group';
+import {Avatar,AvatarGroup} from '@coffeehc/xui-react/avatar';
+import {Card} from '@coffeehc/xui-react/display';
+import {CardGroup} from '@coffeehc/xui-react/card-group';
+import {ScrollArea} from '@coffeehc/xui-react/scroll-area';
+import {Toast} from '@coffeehc/xui-react/toast';
+~~~
+
+Root/controlSize 接到局部作用域，浮层沿声明位置投影主题。候选内容回调保留原 ID 与可访问名称，控件只提出选择请求。Avatar 的 size 显式优先；Card 的 title 保留规范名称，renderTitle 只改内容。Toast 继续使用已有队列 Provider 和 View，主题切换不重建通知或占用页面布局。[配置契约](FOUNDATIONS_V5.md#选择器与常用组合配置) · [同一记录分配](../examples/foundations-v5-react/record-assignment.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)

@@ -1,3 +1,4 @@
+import {RecordAssignment} from './record-assignment.js';
 import * as React from 'react';
 import {Button} from '@coffeehc/xui-react/button';
 import {Field,Fieldset,FormLayout,Input,InputGroup,SimpleSelect,Checkbox} from '@coffeehc/xui-react/forms';
@@ -105,6 +106,7 @@ export function FormWorkbench(){
           renderToken={option=>memberName(option.value)} renderOption={option=><Stack gap="text"><strong>{option.label}</strong><Typography.Text tone="muted">成员编号 {option.value}</Typography.Text></Stack>}
           feedback={currentCandidates&&options.status==='error'?<ErrorState title="成员候选暂不可用" retryLabel="重试成员查询" onRetry={()=>{reviewerInput.current?.focus();void candidates.retry();}}/>:undefined}
           footer={<Typography.Text tone="muted">已选 {draft.reviewers.length} 人</Typography.Text>}/></Field>
+        <RecordAssignment name={draft.name} reviewers={draft.reviewers} onReviewersChange={reviewers=>edit({reviewers})} disabled={saving.busy}/>
         <Disclosure title="高级配置" open={advanced} onOpenChange={setAdvanced}><Stack ref={advancedRoot}><FormLayout orientation="vertical" labelAlign="start"><Stack>
           <Checkbox label="锁定高级配置" checked={locked} onChange={event=>setLocked(event.target.checked)}/>
           <KeyValueEditor label="环境参数" name="parameters" value={draft.parameters} onValueChange={parameters=>edit({parameters})} createId={()=>crypto.randomUUID()} min={1} max={4} readOnly={locked}

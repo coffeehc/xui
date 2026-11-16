@@ -16,3 +16,8 @@
   .xui-menu-item:active:not(:disabled,[data-disabled],[aria-disabled='true']) {background:var(--interaction-pressed);}
   .xui-select-popup,.xui-combobox-popup {inline-size:max(var(--anchor-width),var(--popover-width));padding:var(--popover-padding);border-radius:var(--menu-radius);}
 }
+
+@layer xui-components {
+  .xui-option-list .xui-menu-item[data-control-size='sm'] {min-block-size:var(--control-height-sm);}
+  .xui-option-list .xui-menu-item[data-control-size='lg'] {min-block-size:var(--control-height-lg);}
+}

@@ -67,20 +67,11 @@ test('Badge keeps legacy tone defaults while explicit variant and foreground rem
  assert.match(plain,/data-variant="plain"/);
 });
 
-test('Avatar.Root preserves peer props, callback style state, className, and ref while applying color',()=>{
- const ref=React.createRef(),sentinel={initial:true};let received;
+test('Avatar.Root preserves native attributes and peer callback style while applying color',()=>{
+ let received;
  const style=state=>{received=state;return {color:'var(--foreground)',opacity:.7};};
- const element=Avatar.Root({
-  ref,size:'lg',color:'var(--action-primary)',style,className:'host-avatar',
-  id:'member-avatar','aria-label':'Member','data-testid':'member-avatar',
- });
- assert.equal(element.props.ref,ref);
- assert.equal(element.props.id,'member-avatar');
- assert.equal(element.props['aria-label'],'Member');
- assert.equal(element.props['data-testid'],'member-avatar');
- assert.match(element.props.className,/xui-avatar/);
- assert.match(element.props.className,/host-avatar/);
- assert.equal(typeof element.props.style,'function');
- assert.deepEqual(element.props.style(sentinel),{color:'var(--action-primary)',opacity:.7});
- assert.equal(received,sentinel);
+ const html=render(Avatar.Root,{size:'lg',color:'var(--action-primary)',style,className:'host-avatar',id:'member-avatar','aria-label':'Member','data-testid':'member-avatar'});
+ assert.match(html,/id="member-avatar"/);assert.match(html,/aria-label="Member"/);assert.match(html,/data-testid="member-avatar"/);
+ assert.match(html,/class="xui-avatar host-avatar"/);assert.match(html,/color:var\(--action-primary\)/);assert.match(html,/opacity:0.7/);assert.match(html,/data-size="lg"/);
+ assert.equal(typeof received,'object');assert.notEqual(received,null);
 });

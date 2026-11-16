@@ -19,17 +19,17 @@ export function useCollectionView(options:CollectionViewOptions,rowCount:number)
 
 /** One footer implementation for table/card collections. Prefix preserves each
  * component's existing public skin; pagination never mutates confirmed facts. */
-export function CollectionFooter({prefix,view,pagination,rowCount,error,feedback,footer}:{
+export function CollectionFooter({prefix,view,pagination,rowCount,error,feedback,footer,footerProps}:{
   prefix:'xui-data-table'|'xui-card-group';view:ReturnType<typeof useCollectionView>;
   pagination:CollectionViewOptions['pagination'];rowCount:number;
-  error:React.ReactNode;feedback?:React.ReactNode;footer?:React.ReactNode;
+  error:React.ReactNode;feedback?:React.ReactNode;footer?:React.ReactNode;footerProps?:React.ComponentProps<'footer'>&{'data-control-size'?:string};
 }){
   const {state,request}=view,{labels}=state,hasValue=rowCount>0||state.hasValue;
   const countLabel=hasValue?labels.count({rowCount,total:state.total}):'';
   const hasSummary=!!countLabel||hasValue&&state.status==='error'||hasContent(feedback);
   const hasFooter=hasSummary||!!pagination||hasContent(footer);
   const part=(name:string)=>`${prefix}-${name}`;
-  return <footer className={part('footer')} hidden={!hasFooter}>
+  return <footer {...footerProps} className={[part('footer'),footerProps?.className].filter(Boolean).join(' ')} hidden={!hasFooter}>
     <div className={part('summary')} hidden={!hasSummary}>
       <span className={part('count')} aria-live="polite">{countLabel}</span>
       <div className={part('feedback')}>{hasValue&&state.status==='error'?error:null}{feedback}</div>

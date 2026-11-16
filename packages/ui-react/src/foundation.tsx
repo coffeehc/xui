@@ -47,6 +47,18 @@ export function spaceValue(space: Space): string {
 const overlayParts = ['popup', 'backdrop', 'header', 'title', 'description', 'body', 'footer', 'closeButton'] as const;
 const choiceParts=['root','control','body','label','description'] as const;
 const componentParts = {
+    combobox:['input','trigger','clear','inputGroup','popup','list','item','itemIndicator','group','groupLabel','empty','chips','chip','chipRemove','arrow'],
+    groupedCombobox:['root','input','controls','groupTrigger','groupLabel','list','group','item','feedback','pages'],
+    commandPicker:['root','input','empty','list','group','item','indicator','selected','token'],
+    complexSelector:['root','trigger','value','popup','title','body'],
+    accordion:['root','item','header','trigger','panel'],
+    toggleGroup:['root','item'],
+    avatar:['root','image','fallback'],
+    avatarGroup:['root','member','overflowTrigger','popup','list','memberName'],
+    card:['root','header','heading','icon','title','trailing','badge','actions','content','description','body','footer','meta','footerActions'],
+    cardGroup:['root','tools','body','items','item','placeholder','footer'],
+    scrollArea:['root','viewport','content'],
+    toast:['viewport','root','icon','content','title','description','actions','action','close','positioner','arrow'],
     disclosure:['root','trigger','label','indicator','content'],
     breadcrumbs:['root','list','item','link','current','separator','label','icon','overflowTrigger'],
     outline:['root','list','item','link'],
@@ -93,7 +105,7 @@ const componentParts = {
     metadataList: ['root', 'entry', 'label', 'value'],
     contentWorkspace: ['root', 'panes', 'main', 'inspector'], codeBlock: ['root', 'code','line','token','actions'],
     tokenizer: ['root', 'input', 'token', 'remove', 'popup', 'option', 'feedback', 'footer'],
-    input: ['control'], inputGroup: ['root', 'addon', 'action'], select: ['control'], textarea: ['control'],
+    input: ['control'], inputGroup: ['root', 'addon', 'action'], select: ['control','value','icon','popup','list','item','itemText','itemIndicator','group','groupLabel','separator','arrow','scrollUpArrow','scrollDownArrow'], textarea: ['control'],
 } as const;
 /** Public component names and parts accepted by the theme compiler. */
 export type ThemeComponent = keyof typeof componentParts;
@@ -126,11 +138,11 @@ function compoundAttribute(component:CompoundComponent){
 export function compoundPart<C extends CompoundComponent>(component: C, part: Part<C>) {
     return { [compoundAttribute(component)]: part };
 }
-const sizedComponents = ['disclosure','breadcrumbs','outline','topNav','popover','tooltip','hoverCard','infoTip','cascader','transfer','colorPicker','rating','otpInput','editableText','mentionsInput','tagInput','durationInput','treeMultiSelect','dateTimePicker','button', 'toolbar', 'field', 'tokenizer', 'input', 'inputGroup', 'select', 'textarea','calendar','dateRange','checkbox','radio','switch','selectableCard','checkboxGroup','radioGroup','slider','numberInput','surface','alert','badge','statusDot','skeleton','spinner','progress','loadingState','emptyState','errorState','dataRegion','result','stepper','pagination'] as const;
+const sizedComponents = ['combobox','groupedCombobox','commandPicker','complexSelector','accordion','toggleGroup','avatar','avatarGroup','card','cardGroup','scrollArea','toast','disclosure','breadcrumbs','outline','topNav','popover','tooltip','hoverCard','infoTip','cascader','transfer','colorPicker','rating','otpInput','editableText','mentionsInput','tagInput','durationInput','treeMultiSelect','dateTimePicker','button', 'toolbar', 'field', 'tokenizer', 'input', 'inputGroup', 'select', 'textarea','calendar','dateRange','checkbox','radio','switch','selectableCard','checkboxGroup','radioGroup','slider','numberInput','surface','alert','badge','statusDot','skeleton','spinner','progress','loadingState','emptyState','errorState','dataRegion','result','stepper','pagination'] as const;
 // 纯元数据初始化：未使用主题编译器时，普通控件无需保留整个部件注册表。
-const selectedParts = /* @__PURE__ */ (()=>({calendar:['day'],treeList:['item','row','toggle','label'],list:['item'],item: componentParts.item, dataTable: ['row', 'cell'], tabs: ['tab']} as const))();
-const expandedParts={disclosure:['root','trigger','label','indicator','content'],topNav:['trigger'],treeList:['item','row','toggle'],list:['item'],dataTable:['row']} as const;
-const checkedParts= /* @__PURE__ */ (()=>({menu:['item'],checkbox:choiceParts,radio:choiceParts,switch:choiceParts,selectableCard:choiceParts} as const))();
+const selectedParts = /* @__PURE__ */ (()=>({select:['item'],combobox:['item'],groupedCombobox:['item'],commandPicker:['item'],calendar:['day'],treeList:['item','row','toggle','label'],list:['item'],item: componentParts.item, dataTable: ['row', 'cell'], tabs: ['tab']} as const))();
+const expandedParts={accordion:['item','trigger','panel'],toast:['viewport','root'],select:['control'],combobox:['trigger'],groupedCombobox:['groupTrigger'],disclosure:['root','trigger','label','indicator','content'],topNav:['trigger'],treeList:['item','row','toggle'],list:['item'],dataTable:['row']} as const;
+const checkedParts= /* @__PURE__ */ (()=>({toggleGroup:['item'],menu:['item'],checkbox:choiceParts,radio:choiceParts,switch:choiceParts,selectableCard:choiceParts} as const))();
 const currentParts={stepper:['item','indicator','content','label','description','status','action'],pagination:['page'],outline:['item','link'],breadcrumbs:['current'],otpInput:['slot']} as const;
 type CurrentState<C,P>=C extends keyof typeof currentParts?P extends (typeof currentParts)[C][number]?'current':never:never;
 type IndeterminateState<C>=C extends 'progress'?'indeterminate':never;
@@ -139,7 +151,8 @@ type MixedState<C>=C extends 'checkbox'?'mixed':never;
 type ExpansionState<C,P>=C extends keyof typeof expandedParts?P extends (typeof expandedParts)[C][number]?'expanded':never:never;
 type CheckedState<C,P>=C extends keyof typeof checkedParts?P extends (typeof checkedParts)[C][number]?'checked':never:never;
 type CalendarDayState<C,P>=C extends 'calendar'?P extends 'day'?'endpoint'|'outside':never:never;
-type ActiveState<C,P>=C extends 'treeList'?P extends 'row'?'active':never:never;
+const activeParts={treeList:['row'],select:['item'],combobox:['item'],groupedCombobox:['item'],commandPicker:['item']} as const;
+type ActiveState<C,P>=C extends keyof typeof activeParts?P extends (typeof activeParts)[C][number]?'active':never:never;
 type SelectionState<C, P> = C extends keyof typeof selectedParts
     ? P extends (typeof selectedParts)[C][number] ? 'selected' : never : never;
 type ThemeRule<C extends ThemeComponent, P extends Part<C>> = {
@@ -191,7 +204,7 @@ export function compileComponentTheme(name: string, rules: readonly ComponentThe
         const expandable=expandedParts[rule.component as keyof typeof expandedParts] as readonly string[]|undefined;
         const checkable=checkedParts[rule.component as keyof typeof checkedParts] as readonly string[]|undefined;
         const selectable = selectedParts[rule.component as keyof typeof selectedParts] as readonly string[] | undefined;
-        if (rule.state !== undefined && (!Object.hasOwn(states, rule.state) || (rule.state === 'selected' && !selectable?.includes(rule.part)) || (rule.state==='expanded'&&!expandable?.includes(rule.part)) || (rule.state==='checked'&&!checkable?.includes(rule.part)) || ((rule.state==='endpoint'||rule.state==='outside')&&(rule.component!=='calendar'||rule.part!=='day')) || (rule.state==='active'&&(rule.component!=='treeList'||rule.part!=='row')) || (rule.state==='mixed'&&rule.component!=='checkbox') || (rule.state==='current'&&!currentable?.includes(rule.part)) || (rule.state==='indeterminate'&&rule.component!=='progress')))
+        if (rule.state !== undefined && (!Object.hasOwn(states, rule.state) || (rule.state === 'selected' && !selectable?.includes(rule.part)) || (rule.state==='expanded'&&!expandable?.includes(rule.part)) || (rule.state==='checked'&&!checkable?.includes(rule.part)) || ((rule.state==='endpoint'||rule.state==='outside')&&(rule.component!=='calendar'||rule.part!=='day')) || (rule.state==='active'&&!(activeParts[rule.component as keyof typeof activeParts] as readonly string[]|undefined)?.includes(rule.part)) || (rule.state==='mixed'&&rule.component!=='checkbox') || (rule.state==='current'&&!currentable?.includes(rule.part)) || (rule.state==='indeterminate'&&rule.component!=='progress')))
             throw new TypeError('Unknown component theme state');
         const attribute = (directComponents as readonly string[]).includes(rule.component)?undefined:compoundAttribute(rule.component as CompoundComponent);
         const target = attribute ? `[${attribute}="${rule.part}"]` : `[data-xui-component="${rule.component}"][data-xui-part="${rule.part}"]`;
@@ -201,6 +214,10 @@ export function compileComponentTheme(name: string, rules: readonly ComponentThe
             + (rule.variant ? `[data-variant="${rule.variant}"]` : '')
             + (rule.size ? `:is([data-control-size="${rule.size}"],[data-size="${rule.size}"])` : '')
             + (rule.state === 'selected' && rule.component === 'tabs' ? '[aria-selected="true"]' : rule.state==='expanded'&&rule.component==='topNav'?':is([data-expanded="true"],[data-popup-open])':rule.state ? states[rule.state] : '');
+        // 复合控件沿用 peer 的原生状态属性，不在 React 中镜像选中或展开状态。
+        const peerChoices=['select','combobox','groupedCombobox','commandPicker'];
+        const peerState=rule.state==='selected'&&peerChoices.includes(rule.component)?':is([data-selected],[aria-selected="true"])':rule.state==='active'&&peerChoices.includes(rule.component)?'[data-highlighted]':rule.state==='checked'&&rule.component==='toggleGroup'?'[data-pressed]':rule.state==='expanded'&&rule.component==='accordion'?(rule.part==='trigger'?'[data-panel-open]':'[data-open]'):rule.state==='expanded'&&rule.component==='toast'?'[data-expanded]':rule.state==='expanded'&&(rule.component==='select'||rule.component==='combobox')?'[aria-expanded="true"]':undefined;
+        if(peerState)selector=target+(rule.size?`:is([data-control-size="${rule.size}"],[data-size="${rule.size}"])`:'')+peerState;
         // 原生选择状态涵盖非受控值、fieldset 禁用和 indeterminate，不维护第二套布尔状态。
         const nativeChoice=['checkbox','radio','switch','selectableCard'].includes(rule.component);
         if(nativeChoice&&rule.state&&['checked','mixed','disabled','readOnly','invalid','focus-visible'].includes(rule.state)){

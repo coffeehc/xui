@@ -3,6 +3,28 @@
 > 证据可用性：本文件保留历次执行记录；标注“历史本地路径”的报告与截图未随 Git 提供，不是可点击或可由干净检出复核的证据。历史通过结论不等于本次复验；当前验证范围与限制见对应日期章节。仍有相对链接的文件继续由文档检查严格核验。
 
 
+## 选择器与常用组合配置（2026-11-16）
+
+沿用 `?forms` 的记录编辑流程，在[复核分配](../examples/foundations-v5-react/record-assignment.tsx)用五种公开选择入口修改同一份 reviewers 草稿。Select、Combobox、GroupedCombobox、CommandPicker、ComplexSelector，以及 Accordion、ToggleGroup、Avatar、AvatarGroup、Card、CardGroup、ScrollArea、Toast 共十三类接入适用配置。详细合同见[配置说明](FOUNDATIONS_V5.md#选择器与常用组合配置)和[任务索引](TASKS.md#配置复核分配选择器和常用组合)。
+
+| 范围与边界 | 验证结果 |
+| --- | --- |
+| 选择器部件 | Select 原 control 之外的 popup/list/item、分组、文本/标记和箭头可独立配置；Combobox 的输入、动作、候选、标签和空状态共用原 peer。选中、高亮与展开主题读取实际属性，错误状态组合在类型及运行时被拒绝。 |
+| 尺寸与 Portal | 根尺寸继承或局部覆盖；单独输入尺寸不擅自改变整个弹层。Content 的实际 DOM ref 容器、主题投影、表单 name/ref、受控拒绝及关闭回焦通过。Select 与 Combobox 各保留其 peer 的 Portal 挂载合同。 |
+| 组合候选与只读 | 自定义分组、候选、已选内容保留原 ID 和规范名称。宿主过滤、未知已选身份、分组折叠、只读命令/移除保护、组合选择器必填/禁用与外部 form 关联通过。CommandPicker 的 IME Enter 只跳过 peer 动作，不取消原生组字。 |
+| 常用组合 | Accordion、ToggleGroup 保持原 Controller/键盘行为，受控拒绝不显示成功。Avatar 显式 size 优先、头像组非交互溢出内容和 Portal 通过；Card 零值槽、规范标题、自定义内容、CardGroup section ref/style 与 ScrollArea 原生区域通过。 |
+| Toast | Provider/View/Root 局部尺寸与声明位置的主题跨 Portal 保持；队列、超时、暂停、清理、F6/Tab/Escape、外部关闭、危险按钮保护及回焦回归通过。通知出现与消失不改变原页面节点或内容几何。 |
+| 同一记录写入 | 390px 深色与 1280px 浅色均将首席改为陈可，成员 payload 为 chen/lin/former；尺寸、主题、只读与通知操作不读取列表。首次保存失败保留名称和成员草稿，重试后更新原记录，列表读取始终为 1。截图采用实际模态视口分段查看，避免长元素截图被滚动容器裁切。 |
+| 无标签选择控件 | 回归发现既有空 label 的 Switch 仍生成空文字容器，多出一个 gap。原 Choice 呈现现在只在确有标签/说明时生成内容，空标签不生成悬空 aria-labelledby；Field 名称与 0 标签/说明关联保持。卡片动作的 28px Switch 目标、按钮尺寸、紧凑间距、焦点及真实浏览器缩放恢复通过。 |
+
+最终构建与独立消费者 sourceGeneration 同为 `0fe37f00eb523196010aa62379c9e0b64df58df61a1a86b8a0c1587d4d2696df`。839/839 单元、TypeScript、450 个 Token、158 个公开入口及全部正式消费者检查通过。主题总表从 70 类扩大到 82 类，React 根入口大写运行时导出仍为 208；没有新增依赖或包入口，十个示例页继续按需加载。
+
+Button 根入口/子入口为 7,056/6,726 gzip 字节；critical CSS 为 24,192，图表 JS/CSS 为 172,085/25,010。图表共享壳相比上轮增加 265 字节；消除了 Popup 的重复尺寸读取，共享弹层呈现 hook 同时用于低层 Popup 和组合 Content。新增配置的公共元数据和尺寸接线是主要增量。图表 JavaScript 额度仅从 172,032 增至 172,160（+128 字节），其他 JavaScript 与全部 CSS 额度保持。公共页面引导为 81,251 gzip 字节，仍低于既有 96 KiB 门禁；未载入可选的二维码、图表等依赖。
+
+本轮去重 182 个 Chromium 用例通过。主运行 161 项中 145 项首轮通过；卡片空标签几何、旧成员选择器的全局候选定位，以及新记录页的异步弹层定位经修正后，34 项受影响用例通过。其余新增的基础选择配置和日期时间合并常用组合复验为 28 项通过，其中 7 项已计入主运行，不重复累计；最终两项记录流程又验证了保存失败、重试、确认载荷与列表更新。范围包括浅/深/system、390px、长文、200% 文字/界面、真实 Chrome 200% 缩放、forced-colors 与 reduced-motion。Accordion 装饰箭头辅助文本的修复保留严格按钮名称断言。[选择器与记录用例](../tests/browser/selector-composition-configuration.spec.mjs) · [组合用例](../tests/browser/common-composition-configuration.spec.mjs) · [静态契约](../tests/selector-composition-configuration.test.mjs)
+
+本批完成选择器和常用组合两组；后加的内容、任务队列及移动组件的统一配置，以及当前完整 5.0 的跨浏览器收口仍在后续范围。库示例使用内存数据，不代表真实消费项目后端验收。未推送或发布；临时日志、截图、trace 复核后清理，正式 dist、构建与消费者收据保留。
+
 ## 导航、浮层与高级字段配置（2026-11-16）
 
 在既有默认 Foundations 页接入[同一记录配置](../examples/foundations-v5-react/advanced-record-settings.tsx)，覆盖记录导航、地区与负责人、标签、时长、评分、验证码、提及备注、树多选及日期时间。主题和局部尺寸切换保留宿主状态与字段节点；数据和提交均为内存示例。公开参数见[能力表](FOUNDATIONS_V5.md#导航浮层与高级字段配置)，任务索引可直接检索只读树多选、标签确认和浮层主题。

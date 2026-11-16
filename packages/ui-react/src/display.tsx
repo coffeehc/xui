@@ -1,3 +1,4 @@
+import {compoundPart,useControlSize,type ControlSize} from './foundation.js';
 export { Kbd, VisuallyHidden, type KbdProps } from './reading-aids.js';
 import type {IconShape} from './icon-shape.js';
 import {CodeSurface} from './code-surface.js';
@@ -100,7 +101,9 @@ export function OverflowText({text,interactionRef,ref,className,...props}:Overfl
 
 /** Public card composition. Slots define geometry; data, permissions and actions stay with the host. */
 export type CardProps=Omit<React.ComponentProps<'section'>,'title'|'children'>&{
- title:string;headingLevel?:CardHeadingLevel;icon?:React.ReactNode;badge?:CardBadge;
+ title:string;headingLevel?:CardHeadingLevel;controlSize?:ControlSize;
+ /** 仅替换非交互标题内容，标题的可访问名称继续使用 title。 */
+ renderTitle?:(title:string)=>React.ReactNode;icon?:React.ReactNode;badge?:CardBadge;
  /** Identity glyphs use a themed tile by default; plain supports already-framed images/avatars. */
  iconVariant?:'tile'|'plain';
  /** Shared icon-background shape. Plain avatars keep their own frame and shape. */
@@ -109,8 +112,8 @@ export type CardProps=Omit<React.ComponentProps<'section'>,'title'|'children'>&{
  iconColor?:React.CSSProperties['color'];
  /** Auxiliary header actions, such as an existing Menu trigger. */
  actions?:React.ReactNode;
- /** Description and business content share the single natural-height content region. */
- description?:string;children?:React.ReactNode;
+ /** 说明接收行内内容，与正文共享自然高度区域。 */
+ description?:React.ReactNode;children?:React.ReactNode;
  /** Read-only facts shrink before actions. OverflowText borrows this card’s existing interaction surface;
   * reduced motion/coarse pointers or no keyboard entry retain complete wrapping text. */
   footerMeta?:React.ReactNode;
@@ -121,9 +124,10 @@ export type CardProps=Omit<React.ComponentProps<'section'>,'title'|'children'>&{
  /** Fill an available flex/grid track; content can grow and the footer stays at its end. */
  stretch?:boolean;
 };
-export function Card({title,headingLevel=3,icon,iconVariant='tile',iconShape,iconColor,badge,actions,description,children,footerMeta,footerActions,footerVariant='band',stretch=false,ref,className,...props}:CardProps){
+export function Card({title,headingLevel=3,icon,iconVariant='tile',iconShape,iconColor,badge,actions,description,children,footerMeta,footerActions,footerVariant='band',stretch=false,ref,className,controlSize,renderTitle,...props}:CardProps){
  if(typeof title!=='string'||!title.trim()||!Number.isInteger(headingLevel)||headingLevel<2||headingLevel>6)throw new TypeError('Card requires a nonempty title and heading level 2–6');
  if(badge&&(typeof badge.label!=='string'||!badge.label.trim()||badge.tone&&!['neutral','info','success','warning','error'].includes(badge.tone)||badge.variant&&!['plain','soft'].includes(badge.variant)))throw new TypeError('Invalid Card badge');
  const root=React.useRef<HTMLElement>(null);React.useImperativeHandle(ref,()=>root.current!,[]);
- return <Surface {...props} padding="none" data-stretch={stretch} ref={root} className={cx('xui-card',className)}><header className="xui-toolbar xui-card-header"><div className="xui-toolbar xui-card-heading">{hasContent(icon)&&<span className="xui-icon-container xui-card-icon" data-variant={iconVariant} {...(iconShape?{'data-icon-shape':iconShape}:{})} style={iconColor===undefined?undefined:{color:iconColor}} aria-hidden="true">{icon}</span>}<Typography.Heading level={headingLevel} className="xui-card-title"><OverflowText text={title} interactionRef={root}/></Typography.Heading></div>{(badge||hasContent(actions))&&<div className="xui-toolbar xui-card-trailing">{badge&&<Badge tone={badge.tone??'neutral'} variant={badge.variant??'soft'} color={badge.color}>{badge.label}</Badge>}{hasContent(actions)&&<div className="xui-toolbar xui-card-actions">{actions}</div>}</div>}</header>{(description||hasContent(children))&&<div className="xui-card-content">{description&&<Typography.Text as="p" tone="muted" className="xui-card-description">{description}</Typography.Text>}{hasContent(children)&&<div className="xui-card-body">{children}</div>}</div>}{(hasContent(footerMeta)||hasContent(footerActions))&&<footer className="xui-toolbar xui-card-footer" data-variant={footerVariant}>{hasContent(footerMeta)&&<div className="xui-text xui-card-meta" data-tone="muted"><OverflowTextInteraction.Provider value={root}>{footerMeta}</OverflowTextInteraction.Provider></div>}{hasContent(footerActions)&&<div className="xui-toolbar xui-card-actions">{footerActions}</div>}</footer>}</Surface>;
+ const size=useControlSize(controlSize),part=(part:'root'|'header'|'heading'|'icon'|'title'|'trailing'|'badge'|'actions'|'content'|'description'|'body'|'footer'|'meta'|'footerActions')=>({...compoundPart('card',part),'data-control-size':size});
+ return <Surface {...props} {...part('root')} controlSize={size} padding="none" data-stretch={stretch} ref={root} className={cx('xui-card',className)}><header {...part('header')} className="xui-toolbar xui-card-header"><div {...part('heading')} className="xui-toolbar xui-card-heading">{hasContent(icon)&&<span {...part('icon')} className="xui-icon-container xui-card-icon" data-variant={iconVariant} {...(iconShape?{'data-icon-shape':iconShape}:{})} style={iconColor===undefined?undefined:{color:iconColor}} aria-hidden="true">{icon}</span>}<Typography.Heading {...part('title')} aria-label={renderTitle?title:undefined} level={headingLevel} className="xui-card-title">{renderTitle?renderTitle(title):<OverflowText text={title} interactionRef={root}/>}</Typography.Heading></div>{(badge||hasContent(actions))&&<div {...part('trailing')} className="xui-toolbar xui-card-trailing">{badge&&<Badge {...part('badge')} tone={badge.tone??'neutral'} variant={badge.variant??'soft'} color={badge.color}>{badge.label}</Badge>}{hasContent(actions)&&<div {...part('actions')} className="xui-toolbar xui-card-actions">{actions}</div>}</div>}</header>{(hasContent(description)||hasContent(children))&&<div {...part('content')} className="xui-card-content">{hasContent(description)&&<Typography.Text {...part('description')} as="p" tone="muted" className="xui-card-description">{description}</Typography.Text>}{hasContent(children)&&<div {...part('body')} className="xui-card-body">{children}</div>}</div>}{(hasContent(footerMeta)||hasContent(footerActions))&&<footer {...part('footer')} className="xui-toolbar xui-card-footer" data-variant={footerVariant}>{hasContent(footerMeta)&&<div {...part('meta')} className="xui-text xui-card-meta" data-tone="muted"><OverflowTextInteraction.Provider value={root}>{footerMeta}</OverflowTextInteraction.Provider></div>}{hasContent(footerActions)&&<div {...part('footerActions')} className="xui-toolbar xui-card-actions">{footerActions}</div>}</footer>}</Surface>;
 }

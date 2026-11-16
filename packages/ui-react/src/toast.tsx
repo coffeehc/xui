@@ -1,3 +1,4 @@
+import {compoundPart,ControlSizeProvider,useControlSize,usePortalTheme,type ControlSize} from './foundation.js';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { useRender } from '@base-ui/react/use-render';
@@ -59,11 +60,12 @@ export type ToastProviderProps = ({
     toastManager?: undefined;
 } & ToastOptions)) & {
     children?: React.ReactNode;
+    controlSize?:ControlSize;
     /** Host identity/scope, not credentials. Changed scope removes old content before paint. */
     scopeKey?: string|number|null;
 };
 /** One semantic queue, either owned by this Provider or wholly supplied by its host. */
-function Provider({ controller: provided, toastManager, children, scopeKey, ...options }: ToastProviderProps) {
+function Provider({ controller: provided, toastManager, children, scopeKey, controlSize, ...options }: ToastProviderProps) {
     if (provided && toastManager)
         throw new TypeError('Toast controller and toastManager are mutually exclusive');
     const injected = provided ?? toastManager;
@@ -103,18 +105,22 @@ function Provider({ controller: provided, toastManager, children, scopeKey, ...o
     const {timeout, limit, exitTimeout} = options;
     React.useLayoutEffect(() => {if (!injected) controller.configure({timeout, limit, exitTimeout});}, [controller, injected, timeout, limit, exitTimeout]);
     const value = React.useMemo(() => ({ controller, state, binding, nodes, returnFocus, focusedId }), [controller, state]);
-    return <ToastContext.Provider value={value}>{children}</ToastContext.Provider>;
+    const size=useControlSize(controlSize);
+    return <ControlSizeProvider size={size}><ToastContext.Provider value={value}>{children}</ToastContext.Provider></ControlSizeProvider>;
 }
 function useToastManager<Data extends object = Record<string, unknown>>() {const {controller: untyped, state} = useToastContext(), controller = untyped as ToastController<Data>; return React.useMemo(() => ({...controller, toasts: state.toasts as readonly ToastObject<Data>[]}), [controller, state]);}
 /** Compatibility spelling now creates the same xui queue that Provider can fully replace. */
 function createToastManager<Data extends object = Record<string, unknown>>(options: ToastOptions = {}): ClearableToastController<Data> { return createToastController<ToastPayload<Data>>(options); }
 type PartProps<Tag extends React.ElementType, State extends object> = Omit<useRender.ComponentProps<Tag, State>, 'className' | 'style'> & {
+    'data-control-size'?:ControlSize;
     className?: string | ((state: State) => string | undefined);
     style?: React.CSSProperties | ((state: State) => React.CSSProperties | undefined);
 };
-function usePart<Tag extends keyof React.JSX.IntrinsicElements, State extends Record<string, unknown>>(tag: Tag, props: PartProps<Tag, State>, state: State, base: string, internal: Record<string, unknown> = {}) {
+type ToastPart='viewport'|'root'|'icon'|'content'|'title'|'description'|'actions'|'action'|'close'|'positioner'|'arrow';
+function usePart<Tag extends keyof React.JSX.IntrinsicElements, State extends Record<string, unknown>>(tag: Tag, props: PartProps<Tag, State>, state: State, base: string, part:ToastPart|undefined, internal: Record<string, unknown> = {}) {
     const { className, style, render, ref, ...rest } = props;
-    return useRender({ defaultTagName: tag, render, ref: ref as React.Ref<Element>, state, props: mergeProps(internal, { ...rest, className: cx(base, typeof className === 'function' ? className(state) : className), style: typeof style === 'function' ? style(state) : style }) });
+    const size=useControlSize(),theme=usePortalTheme(),project=part==='root'||part==='viewport'?theme:undefined,customStyle=typeof style==='function'?style(state):style;
+    return useRender({ defaultTagName: tag, render, ref: ref as React.Ref<Element>, state, props: mergeProps(internal, { ...project,...(part?compoundPart('toast',part):{}),'data-control-size':size,...rest, className: cx(base, typeof className === 'function' ? className(state) : className), style: project?.style?{...project.style,...customStyle}:customStyle }) });
 }
 const focusable = (root: HTMLElement) => root.querySelector<HTMLElement>('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]') ?? root;
 function restoreAfterClose(value: Pick<Context, 'controller' | 'nodes' | 'returnFocus'>, id: string) {
@@ -137,8 +143,8 @@ function restoreAfterClose(value: Pick<Context, 'controller' | 'nodes' | 'return
 export type ToastViewportState = {
     expanded: boolean;
 };
-export type ToastViewportProps = PartProps<'div', ToastViewportState>;
-function Viewport({ ref, ...props }: ToastViewportProps) {
+export type ToastViewportProps = PartProps<'div', ToastViewportState>&{controlSize?:ControlSize};
+function Viewport({ ref, controlSize, ...props }: ToastViewportProps) {
     const {controller, state, returnFocus} = useToastContext(), local = React.useRef<HTMLDivElement | null>(null), lease = React.useRef<ToastViewBinding | null>(null), focusWithin = React.useRef(false);
     React.useLayoutEffect(() => {
         const node = local.current;
@@ -180,7 +186,8 @@ function Viewport({ ref, ...props }: ToastViewportProps) {
             lease.current = null; };
     }, [controller, returnFocus]);
     React.useLayoutEffect(()=>{if(state.toasts.length||!focusWithin.current)return;const node=local.current,target=returnFocus.current;queueMicrotask(()=>{if((document.activeElement===document.body||document.activeElement===node)&&target?.isConnected)target.focus({preventScroll:true});});},[state.toasts.length,returnFocus]);
-    return usePart('div', { ...props, ref: [ref, local] as unknown as React.Ref<HTMLDivElement> }, { expanded: state.expanded }, 'xui-layer xui-toast-viewport', {
+    const size=useControlSize(controlSize);
+    const element=usePart('div', { ...props,'data-control-size':size, ref: [ref, local] as unknown as React.Ref<HTMLDivElement> }, { expanded: state.expanded }, 'xui-layer xui-toast-viewport','viewport', {
         // Keep the permanent announcement region available while modal isolation
         // hides page content. Each Toast.Root supplies its own live priority.
         role: 'region', 'aria-label': 'Notifications', 'aria-live':'off', tabIndex: -1, 'data-expanded': state.expanded ? '' : undefined,
@@ -196,6 +203,7 @@ function Viewport({ ref, ...props }: ToastViewportProps) {
                 lease.current?.setExpanded(false);
         } },
     });
+    return <ControlSizeProvider size={size}>{element}</ControlSizeProvider>;
 }
 export type ToastRootState = {
     transitionStatus: 'starting' | 'ending' | undefined;
@@ -207,6 +215,7 @@ export type ToastRootState = {
 };
 export type ToastRootProps = PartProps<'div', ToastRootState> & {
     toast: ToastObject<any>;
+    controlSize?:ControlSize;
     swipeDirection?: 'up' | 'down' | 'left' | 'right' | ('up' | 'down' | 'left' | 'right')[];
 };
 function swipeDirectionFor(x: number, y: number): NonNullable<ToastRootState['swipeDirection']> {
@@ -258,7 +267,7 @@ function useToastSwipe(owner: Pick<Context, 'controller' | 'nodes' | 'returnFocu
     onPointerCancel: cancel,
   }};
 }
-function Root({toast: input, swipeDirection = ['right'], ref, ...props}: ToastRootProps) {
+function Root({toast: input, swipeDirection = ['right'], ref, controlSize, ...props}: ToastRootProps) {
   const {controller, state: queue, binding, nodes, returnFocus, focusedId} = useToastContext();
   const toast = queue.toasts.find(item => item.id === input.id && item.revision === input.revision), record = toast ?? input;
   const id = record.id, revision = record.revision, phase = record.transitionStatus, present = Boolean(toast);
@@ -305,9 +314,10 @@ function Root({toast: input, swipeDirection = ['right'], ref, ...props}: ToastRo
       return () => {active = false; cancelAnimationFrame(frame);};
     }
   }, [controller, id, revision, phase, present, binding, nodes, returnFocus]);
+  const size=useControlSize(controlSize);
   const state: ToastRootState = {transitionStatus: phase, expanded: queue.expanded, limited: record.limited, type: record.type, swiping: swipe.movement.direction !== undefined, swipeDirection: swipe.movement.direction};
   const movement = swipe.movement;
-  const element = usePart('div', {...props, ref: [ref, node, record.ref] as unknown as React.Ref<HTMLDivElement>}, state, 'xui-toast', {
+  const element = usePart('div', {...props,'data-control-size':size, ref: [ref, node, record.ref] as unknown as React.Ref<HTMLDivElement>}, state, 'xui-toast','root', {
     hidden: !present, inert: phase === 'ending' || record.limited && !queue.expanded, tabIndex: -1,
     role: record.priority === 'high' ? 'alert' : 'status', 'aria-atomic': true,
     'aria-live': phase === 'ending' || record.limited && !queue.expanded ? 'off' : record.priority === 'high' ? 'assertive' : 'polite',
@@ -332,7 +342,7 @@ function Root({toast: input, swipeDirection = ['right'], ref, ...props}: ToastRo
     ...swipe.handlers,
   });
   const item = React.useMemo(() => ({toast: record, titleId, descriptionId, defaultTitleId, defaultDescriptionId, setTitleId, setDescriptionId}), [record, titleId, descriptionId, defaultTitleId, defaultDescriptionId]);
-  return <ItemContext.Provider value={item}>{present ? element : null}</ItemContext.Provider>;
+  return <ControlSizeProvider size={size}><ItemContext.Provider value={item}>{present ? element : null}</ItemContext.Provider></ControlSizeProvider>;
 }
 
 type TextState = {
@@ -344,7 +354,7 @@ function Icon({children, ...props}: ToastIconProps) {
     const {toast} = useToastItemContext(), tone = ['success','error','warning','info'].includes(toast.type ?? '') ? toast.type : 'default';
     const path = tone === 'success' ? 'm6 10 3 3 5-6' : tone === 'error' ? 'm7 7 6 6m0-6-6 6' : 'M10 9v5m0-9v1';
     const glyph = <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="var(--icon-stroke-width)" aria-hidden="true" focusable="false">{tone === 'warning' ? <path d="m10 2 9 16H1Z"/> : <circle cx="10" cy="10" r="8"/>}<path d={path}/></svg>;
-    return usePart('span',props,{type:toast.type},'xui-icon-container xui-toast-icon',{'aria-hidden':true,'data-tone':tone,children:children??glyph});
+    return usePart('span',props,{type:toast.type},'xui-icon-container xui-toast-icon','icon',{'aria-hidden':true,'data-tone':tone,children:children??glyph});
 }
 export type ToastTitleProps = PartProps<'h2', TextState>;
 function useToastLabelElement(element: React.ReactElement, defaultId: string, setId: React.Dispatch<React.SetStateAction<string | undefined>>) {
@@ -359,22 +369,22 @@ function useToastLabelElement(element: React.ReactElement, defaultId: string, se
 }
 function Title({id, children, ...props}: ToastTitleProps) {
   const item = useToastItemContext(), resolved = id ?? item.defaultTitleId;
-  const element = usePart('h2', props, {type: item.toast.type}, 'xui-label xui-toast-title', {id: resolved, children: children ?? item.toast.title});
+  const element = usePart('h2', props, {type: item.toast.type}, 'xui-label xui-toast-title','title', {id: resolved, children: children ?? item.toast.title});
   return useToastLabelElement(element, resolved, item.setTitleId);
 }
 export type ToastDescriptionProps = PartProps<'p', TextState>;
 function Description({id, children, ...props}: ToastDescriptionProps) {
   const item = useToastItemContext(), resolved = id ?? item.defaultDescriptionId;
-  const element = usePart('p', props, {type: item.toast.type}, 'xui-help xui-toast-description', {id: resolved, children: children ?? item.toast.description});
+  const element = usePart('p', props, {type: item.toast.type}, 'xui-help xui-toast-description','description', {id: resolved, children: children ?? item.toast.description});
   return useToastLabelElement(element, resolved, item.setDescriptionId);
 }
 export type ToastContentProps = PartProps<'div', {
     expanded: boolean;
     behind: boolean;
 }>;
-function Content(props: ToastContentProps) { const value = useToastContext(), item = useToastItemContext(); return usePart('div', props, { expanded: value.state.expanded, behind: value.state.toasts[0]?.id !== item.toast.id }, 'xui-toast-content'); }
+function Content(props: ToastContentProps) { const value = useToastContext(), item = useToastItemContext(); return usePart('div', props, { expanded: value.state.expanded, behind: value.state.toasts[0]?.id !== item.toast.id }, 'xui-toast-content','content'); }
 export type ToastActionsProps = PartProps<'div', TextState>;
-function Actions(props: ToastActionsProps) { const { toast } = useToastItemContext(); return usePart('div', props, { type: toast.type }, 'xui-toast-actions'); }
+function Actions(props: ToastActionsProps) { const { toast } = useToastItemContext(); return usePart('div', props, { type: toast.type }, 'xui-toast-actions','actions'); }
 function hasTextContent(value: React.ReactNode): boolean {
   if (typeof value === 'string') return value.trim().length > 0;
   if (typeof value === 'number') return true;
@@ -383,16 +393,16 @@ function hasTextContent(value: React.ReactNode): boolean {
   return false;
 }
 export type ToastCloseProps = Omit<React.ComponentProps<typeof BaseButton>, 'className' | 'style'> & Pick<PartProps<'button', TextState>, 'className' | 'style'>;
-function Close({ className, style, ...props }: ToastCloseProps) { const value = useToastContext(), { toast } = useToastItemContext(), state = { type: toast.type }, defaultIcon = props.children === undefined && props.render === undefined; return <BaseButton {...mergeProps({ type: 'button', 'aria-label': hasTextContent(props.children)||(React.isValidElement<{children?:React.ReactNode}>(props.render)&&hasTextContent(props.render.props.children))||typeof props.render==='function' ? undefined : 'Close notification', 'data-variant': 'text', 'data-size': 'sm', ...(defaultIcon?{'data-icon':'true',children:<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="var(--icon-stroke-width)" aria-hidden="true" focusable="false"><path d="m5 5 10 10m0-10L5 15"/></svg>}:{}), onClick: (event: React.MouseEvent) => { if (!event.defaultPrevented) {
+function Close({ className, style, ...props }: ToastCloseProps) { const value = useToastContext(), { toast } = useToastItemContext(), state = { type: toast.type }, defaultIcon = props.children === undefined && props.render === undefined, size=useControlSize(); return <BaseButton {...compoundPart('toast','close')} data-control-size={size} {...mergeProps({ type: 'button', 'aria-label': hasTextContent(props.children)||(React.isValidElement<{children?:React.ReactNode}>(props.render)&&hasTextContent(props.render.props.children))||typeof props.render==='function' ? undefined : 'Close notification', 'data-variant': 'text', 'data-size':size, ...(defaultIcon?{'data-icon':'true',children:<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="var(--icon-stroke-width)" aria-hidden="true" focusable="false"><path d="m5 5 10 10m0-10L5 15"/></svg>}:{}), onClick: (event: React.MouseEvent) => { if (!event.defaultPrevented) {
         restoreAfterClose(value, toast.id);
         value.controller.close(toast.id);
     } } }, props)} className={branded('xui-button xui-toast-close', typeof className === 'function' ? className(state) : className)} style={typeof style === 'function' ? style(state) : style}/>; }
 export type ToastActionProps = ToastCloseProps;
 function Action({className, style, children, nativeButton, focusableWhenDisabled, ...props}: ToastActionProps) {
-  const {toast} = useToastItemContext(), state = {type: toast.type};
+  const {toast} = useToastItemContext(), state = {type: toast.type},size=useControlSize();
   const content = toast.actionProps?.children ?? children;
-  const merged = mergeProps({type: 'button' as const, 'data-variant': 'outline', 'data-size': 'sm'}, toast.actionProps, props, {children: content});
-  const element = usePart('button', {...merged, className, style}, state, 'xui-button');
+  const merged = mergeProps({type: 'button' as const, 'data-variant': 'outline', 'data-size':size}, toast.actionProps, props, {children: content});
+  const element = usePart('button', {...merged, className, style}, state, 'xui-button','action');
   const visible = React.isValidElement<{children?: React.ReactNode}>(element) && hasContent(element.props.children);
   return visible ? <BaseButton nativeButton={nativeButton} focusableWhenDisabled={focusableWhenDisabled} disabled={merged.disabled} render={element}/> : null;
 }
@@ -400,23 +410,29 @@ function Action({className, style, children, nativeButton, focusableWhenDisabled
 export type ToastPortalProps = PartProps<'div', Record<string, never>> & {
     container?: HTMLElement | ShadowRoot | React.RefObject<HTMLElement | ShadowRoot | null> | null;
 };
-function Portal({ container, ...props }: ToastPortalProps) { const [mounted, setMounted] = React.useState(false); React.useLayoutEffect(() => setMounted(true), []); const element = usePart('div', props, {}, 'xui-layer'); const target = container && 'current' in container ? container.current : container; return mounted ? createPortal(<PortalTargetContext.Provider value={target ?? document.body}>{element}</PortalTargetContext.Provider>, target ?? document.body) : null; }
+function Portal({ container, ...props }: ToastPortalProps) { const [mounted, setMounted] = React.useState(false); React.useLayoutEffect(() => setMounted(true), []); const element = usePart('div', props, {}, 'xui-layer',undefined); const target = container && 'current' in container ? container.current : container; return mounted ? createPortal(<PortalTargetContext.Provider value={target ?? document.body}>{element}</PortalTargetContext.Provider>, target ?? document.body) : null; }
 export type ToastPositionerProps = React.ComponentProps<typeof BasePopover.Positioner> & {
     toast: ToastObject<any>;
 };
-function Positioner({ toast, children, ...props }: ToastPositionerProps) { const value = useToastContext(), target = React.useContext(PortalTargetContext), present = value.state.toasts.some(item => item.id === toast.id && item.revision === toast.revision); return <BasePopover.Root open={present} modal={false}><BasePopover.Portal container={target}><BasePopover.Positioner side="top" {...toast.positionerProps} {...props}>{children}</BasePopover.Positioner></BasePopover.Portal></BasePopover.Root>; }
+function Positioner({toast,children,...props}:ToastPositionerProps){
+ const value=useToastContext(),target=React.useContext(PortalTargetContext),present=value.state.toasts.some(item=>item.id===toast.id&&item.revision===toast.revision),theme=usePortalTheme(),style=props.style??toast.positionerProps?.style;
+ return <BasePopover.Root open={present} modal={false}><BasePopover.Portal container={target}><BasePopover.Positioner side="top" {...theme} {...toast.positionerProps} {...props} {...compoundPart('toast','positioner')} style={typeof style==='function'?state=>({...theme.style,...style(state)}):{...theme.style,...style}}>{children}</BasePopover.Positioner></BasePopover.Portal></BasePopover.Root>;
+}
+function Arrow(props:React.ComponentProps<typeof BasePopover.Arrow>){const size=useControlSize();return <BasePopover.Arrow {...props} {...compoundPart('toast','arrow')} data-control-size={size}/>;}
 export interface ToastViewLabels {region:string;close:string}
 export const toastViewLabels:Readonly<ToastViewLabels>=Object.freeze({region:'通知',close:'关闭通知'});
 export interface ToastViewProps<Data extends object=Record<string,unknown>> {
     labels?:Partial<ToastViewLabels>;
+    controlSize?:ControlSize;
     container?:ToastPortalProps['container'];
     viewportProps?:Omit<ToastViewportProps,'children'>;
     renderActions?:(toast:ToastObject<Data>,controller:ToastController<Data>)=>React.ReactNode;
 }
 /** Complete standard queue View. Provider remains the sole owner; advanced parts stay available. */
-function View<Data extends object=Record<string,unknown>>({labels:overrides,container,viewportProps,renderActions}:ToastViewProps<Data>){
+function View<Data extends object=Record<string,unknown>>({labels:overrides,container,viewportProps,renderActions,controlSize}:ToastViewProps<Data>){
     const controller=useToastManager<Data>(),labels={...toastViewLabels,...overrides};
-    return <Portal container={container}><Viewport aria-label={labels.region} {...viewportProps}>{controller.toasts.map(toast=><Root key={toast.id} toast={toast}><Icon/><Content><Title/><Description/><Actions>{renderActions?renderActions(toast,controller):<Action/>}</Actions></Content><Close aria-label={labels.close}/></Root>)}</Viewport></Portal>;
+    const size=useControlSize(controlSize);
+    return <ControlSizeProvider size={size}><Portal container={container}><Viewport aria-label={labels.region} {...viewportProps}>{controller.toasts.map(toast=><Root key={toast.id} toast={toast}><Icon/><Content><Title/><Description/><Actions>{renderActions?renderActions(toast,controller):<Action/>}</Actions></Content><Close aria-label={labels.close}/></Root>)}</Viewport></Portal></ControlSizeProvider>;
 }
 /** Public parts share one queue. Base UI is used only for buttons/rendering/anchor geometry. */
-export const Toast = { Provider, View, Viewport, Root, Icon, Content, Title, Description, Close, Action, Actions, Portal, Positioner, Arrow: BasePopover.Arrow, useToastManager, createToastManager };
+export const Toast = { Provider, View, Viewport, Root, Icon, Content, Title, Description, Close, Action, Actions, Portal, Positioner, Arrow, useToastManager, createToastManager };

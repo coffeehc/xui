@@ -1,11 +1,11 @@
 import * as React from 'react';
 import {cx} from './shared.js';
-/** gutter reserves external focus paint space; inset paints it inside controls without that space. */
+import {compoundPart,ControlSizeProvider,useControlSize,type ControlSize} from './foundation.js';
+/** gutter 为外部焦点留空，inset 在支持 @scope 的引擎中向内绘制。 */
 export type ScrollAreaFocusMode='gutter'|'inset';
-/** Native scrolling region; inset is progressive and keeps gutter in engines without CSS @scope. */
-export type ScrollAreaViewportProps=React.ComponentProps<'div'>&{focusMode?:ScrollAreaFocusMode};
+export type ScrollAreaViewportProps=React.ComponentProps<'div'>&{focusMode?:ScrollAreaFocusMode;controlSize?:ControlSize};
 export const ScrollArea={
- Root:function Root({className,...props}:React.ComponentProps<'div'>){return <div {...props} className={cx('xui-scroll-area',className)}/>;},
- Viewport:function Viewport({className,tabIndex=0,focusMode='gutter',...props}:ScrollAreaViewportProps){return <div role="region" {...props} tabIndex={tabIndex} data-focus-mode={focusMode} className={cx('xui-scroll-viewport',className)}/>;},
- Content:function Content({className,...props}:React.ComponentProps<'div'>){return <div {...props} className={cx('xui-scroll-content',className)}/>;},
+ Root:function Root({className,controlSize,children,...props}:React.ComponentProps<'div'>&{controlSize?:ControlSize}){const size=useControlSize(controlSize);return <ControlSizeProvider size={size}><div {...props} {...compoundPart('scrollArea','root')} data-control-size={size} className={cx('xui-scroll-area',className)}>{children}</div></ControlSizeProvider>;},
+ Viewport:function Viewport({className,tabIndex=0,focusMode='gutter',controlSize,children,...props}:ScrollAreaViewportProps){const size=useControlSize(controlSize);return <ControlSizeProvider size={size}><div role="region" {...props} {...compoundPart('scrollArea','viewport')} data-control-size={size} tabIndex={tabIndex} data-focus-mode={focusMode} className={cx('xui-scroll-viewport',className)}>{children}</div></ControlSizeProvider>;},
+ Content:function Content({className,...props}:React.ComponentProps<'div'>){const size=useControlSize();return <div {...props} {...compoundPart('scrollArea','content')} data-control-size={size} className={cx('xui-scroll-content',className)}/>;},
 };

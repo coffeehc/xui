@@ -67,6 +67,18 @@ const css = compileComponentTheme('research', [
 
 | 组件 | 公开 part |
 | --- | --- |
+| combobox | input、trigger、clear、inputGroup、popup、list、item、itemIndicator、group、groupLabel、empty、chips、chip、chipRemove、arrow |
+| groupedCombobox | root、input、controls、groupTrigger、groupLabel、list、group、item、feedback、pages |
+| commandPicker | root、input、empty、list、group、item、indicator、selected、token |
+| complexSelector | root、trigger、value、popup、title、body |
+| accordion | root、item、header、trigger、panel |
+| toggleGroup | root、item |
+| avatar | root、image、fallback |
+| avatarGroup | root、member、overflowTrigger、popup、list、memberName |
+| card | root、header、heading、icon、title、trailing、badge、actions、content、description、body、footer、meta、footerActions |
+| cardGroup | root、tools、body、items、item、placeholder、footer |
+| scrollArea | root、viewport、content |
+| toast | viewport、root、icon、content、title、description、actions、action、close、positioner、arrow |
 | disclosure | root、trigger、label、indicator、content |
 | breadcrumbs | root、list、item、link、current、separator、label、icon、overflowTrigger |
 | outline | root、list、item、link |
@@ -89,7 +101,8 @@ const css = compileComponentTheme('research', [
 | button | root |
 | toolbar | root、group |
 | field | root、header、actions、label、control、help、status |
-| input、select、textarea | control |
+| input、textarea | control |
+| select | control、value、icon、popup、list、item、itemText、itemIndicator、group、groupLabel、separator、arrow、scrollUpArrow、scrollDownArrow |
 | inputGroup | root、addon、action |
 | item | root、content、leading、body、title、description、metadata、actions |
 | metadataList | root、entry、label、value |
@@ -401,3 +414,24 @@ runtime `/data-table` 的 getDataTableSelectionState(keys,value) 与 setDataTabl
 所有高级字段接入局部尺寸与主题总表。fieldProps/fieldsetProps 只提供呈现，值、标识、禁用、必填与 form 保留在主参数；原生只读字段继续提交，禁用字段排除提交。聚合约束使用无名代理，不新增表单数据或业务状态；首个无效控件负责回焦，后续代理不抢焦点。空级联的只读错误回到分组，树多选的只读错误回到具名根区域。
 
 专属主题状态仅接受实际事实：disclosure 的展开部件、topNav.trigger 的 peer 展开状态、outline.item/link 与 breadcrumbs.current 的当前位置、otpInput.slot 的当前输入位置。其余部件使用实际原生或 DOM 上的通用状态；主题不推断业务完成度。按需样式保持既有 critical、floating、workspace-tools、extended-foundations 和 creation-tools 分片，未新增依赖与包入口。
+
+## 选择器与常用组合配置
+
+[记录编辑中的复核分配](../examples/foundations-v5-react/record-assignment.tsx)在 `?forms` 共用同一份 reviewers 草稿。五种选择入口修改首席复核人，原有成员与历史身份继续保留；主题、尺寸和折叠切换不读取列表、不另建记录或 Controller。
+
+| 范围 | 配置与约束 |
+| --- | --- |
+| Select | Root.controlSize 提供局部默认，Trigger.controlSize 可单独覆盖。统一 select 主题在既有 control 之外覆盖 value/icon、popup、list、item、文本/标记、分组、分隔和滚动箭头。Content.portalProps 与 positionerProps 各对应一个 peer 节点；Select Portal 的挂载合同沿用 Base UI。NativeSelect/SimpleSelect 的 control 主题和原生值不变。 |
+| Combobox | Root.controlSize、Input.controlSize 和具名部件覆盖输入、动作、弹层、列表、候选、分组、空状态及标签。Content 支持 portalProps；显式容器默认保持挂载。单/多选泛型、原生 name、ref、查询及选择 Controller 保持，selected/active 读取 peer 的实际状态。 |
+| GroupedCombobox | controlSize、readOnly、placeholder、renderItem、renderGroupLabel、rootProps。回调返回非交互内容，候选名称继续使用原 label，ID 与查询由宿主提供。折叠与分页仍位于 listbox 外，禁用选项不进入可选注册表。 |
+| CommandPicker | controlSize、readOnly、placeholder、selectedLabel、removeLabel、renderItem/renderSelected/renderGroup、rootProps。filterItem 为 null 时接受宿主候选；缺省沿用原关键词过滤。未知已选身份保留；只读锁定输入、选择、移除及动作。IME 回车只跳过 peer 命令处理，不取消原生组字。 |
+| ComplexSelector | controlSize、readOnly、form、requiredMessage、fieldProps、triggerProps、contentProps。只读保留隐藏确认值和必填约束；禁用排除提交；首个无效字段回焦，编辑模式沿原行为打开候选弹层。select 只请求 ID，宿主拒绝时不伪造确认值。 |
+| Accordion、ToggleGroup | Root.controlSize，ToggleGroup.Item 可独立覆盖；状态与键盘继续归原 peer/Controller。Accordion 的 trigger/item/panel 支持 expanded；ToggleGroup.item 的 checked 对应实际 pressed。装饰箭头使用空辅助文本，按钮名称保持原内容。 |
+| Avatar、AvatarGroup | 既有 size 显式优先，其次 controlSize，再继承最近作用域。Image/Fallback 继承同一尺寸；AvatarGroup 的 renderFallback 配置可见头像，renderMember 配置溢出列表的非交互内容，contentProps 配置既有 Popover。稳定 ID、成员名称与溢出入口不由回调替换。 |
+| Card、CardGroup | Card.controlSize、renderTitle 和具名部件覆盖头部、标题、图标、动作、说明、正文及页脚。title 保留规范名称，description 接受行内内容，所有适用槽保留 0。CardGroup 增加 controlSize、style、section ref；原 id/className、renderCard、集合状态和原有 DOM 保持，Card 可局部覆盖尺寸。 |
+| ScrollArea | Root 与 Viewport 支持 controlSize，Content 继承；滚动、原生属性/ref、focusMode 和焦点绘制保留，不增加观察者或滚动 owner。 |
+| Toast | Provider、View、Viewport、Root 可设 controlSize；Root/Viewport 及定位器投影声明位置的 ThemeScope，图标、内容、标题、说明、动作、关闭与箭头均有部件。既有 render/style(state)、labels 和 renderActions 继续可用，队列、播报、暂停、超时和回焦不由主题接管。 |
+
+Select、Combobox、GroupedCombobox、CommandPicker 的候选支持 selected/active，分别匹配实际选中或高亮属性；select.control 和 combobox.trigger 支持 expanded。静态禁用候选只有其实际属性，不虚构高亮。适用状态在类型和编译时同时校验，不能把候选状态套到分组标签或卡片标题。
+
+局部尺寸会传给内部按钮与派生浮层，已有显式按钮 size 仍优先。头像省略 size 时现在继承最近的尺寸作用域；Toast 内置动作与关闭入口跟随本地尺寸。按需样式继续使用 critical、floating 和 collections；widgets 已包含于 critical，选择器候选尺寸样式归既有 selection 基础层。没有新增依赖或公开包入口。

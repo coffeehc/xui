@@ -9,7 +9,7 @@ import {getDataTableState,dataTableDefaultLabels,createDataTableRequestGuard} fr
 const rows=[{id:'a',name:'任务甲'},{id:'b',name:'任务乙'}];
 const render=extra=>renderToString(React.createElement(CardGroup,{label:'任务',rows,rowKey:row=>row.id,renderCard:row=>({title:row.name,description:'来源',children:'正文',footerMeta:row.id}),...extra})).replace(/<!--.*?-->/g,'');
 test('CardGroup exposes one React implementation and always creates public three-region Cards',()=>{
- assert.equal(CardGroup,RootGroup);const html=render();assert.match(html,/<ul class="xui-grid xui-card-group-items">/);assert.equal((html.match(/class="xui-card-group-item"/g)||[]).length,2);assert.equal((html.match(/xui-card-content/g)||[]).length,2);assert.equal((html.match(/xui-card-footer/g)||[]).length,2);assert.doesNotMatch(html,/role="button"|tabindex="0"[^>]*class="xui-card"/);
+ assert.equal(CardGroup,RootGroup);const html=render();assert.match(html,/<ul[^>]*class="xui-grid xui-card-group-items"[^>]*>/);assert.equal((html.match(/class="xui-card-group-item"/g)||[]).length,2);assert.equal((html.match(/xui-card-content/g)||[]).length,2);assert.equal((html.match(/xui-card-footer/g)||[]).length,2);assert.doesNotMatch(html,/role="button"|tabindex="0"[^>]*class="xui-card"/);
  assert.throws(()=>render({renderCard:()=>React.createElement('div')}),/return public Card props/);
 });
 test('record context uses current keys/order and reports busy and disabled without altering data',()=>{
