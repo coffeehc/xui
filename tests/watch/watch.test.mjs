@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {mkdtemp,cp,symlink,readFile,writeFile,rm,mkdir,rename} from 'node:fs/promises';
-import {tmpdir} from 'node:os';
+import {readFile,writeFile,rm,rename} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {spawn} from 'node:child_process';
 import {checkContract} from '../../scripts/tokens.mjs';
@@ -16,15 +15,18 @@ function editDescription(text) {
 // Every checkpoint rebuilds all public examples; added choice/input fixtures increase the
 // total work. Keep each build's 30-second deadline and every recovery assertion unchanged.
 test('real watch rebuilds CSS, tokens, TSX, declarations and init; errors preserve the last generation and recover', {timeout:300000},async()=>{
- const fixture=await mkdtemp(resolve(tmpdir(),'xui-watch-'));let child,log='';
+ // 只验证当前工作区，内存中保存待改文件的原文；不复制源码或另建构建版本。
+ const fixture=process.cwd(),originals=new Map();let child,log='';
+ const paths=['docs/DESIGN.md','docs/design-source.json','packages/theme/src/button.css','packages/runtime/src/theme-service.ts','packages/runtime/src/theme.ts','packages/ui-react/src/button.tsx','scripts/tokens.mjs','packages/ui-react/package.json'];
+ for(const path of paths)originals.set(path,await readFile(path));
  try{
-  for(const name of ['docs','scripts','examples','packages','package.json','pnpm-lock.yaml','tsconfig.json'])await cp(name,resolve(fixture,name),{recursive:true,filter:path=>!path.includes('/dist')&&!path.includes('/node_modules')});
-  await symlink(resolve('node_modules'),resolve(fixture,'node_modules'),'dir');
-  // pnpm keeps runtime dictionary dependencies in the package-local graph.
-  await symlink(resolve('packages/runtime/node_modules'),resolve(fixture,'packages/runtime/node_modules'),'dir');
+  await rm(resolve(fixture,'.artifacts/watch-status.json'),{force:true});
   child=spawn(process.execPath,['scripts/watch.mjs'],{cwd:fixture,stdio:['ignore','pipe','pipe']});child.stdout.on('data',chunk=>log+=chunk);child.stderr.on('data',chunk=>log+=chunk);
   const status=async(predicate)=>{const end=Date.now()+30000;while(Date.now()<end){try{const state=JSON.parse(await readFile(resolve(fixture,'.artifacts/watch-status.json'),'utf8'));if(predicate(state))return state;}catch{}await sleep(100);}throw Error(`Watch timed out: ${log.slice(-4000)}`);};
   let current=await status(state=>state.state==='success');
+  const pages=JSON.parse(await readFile('examples/foundations-v5-react/pages.json','utf8'));
+  for(const key of Object.keys(pages))assert.match(await readFile(`dist/foundations-v5-react/pages/${key}.js`,'utf8'),/export/);
+  for(const part of new Set(Object.values(pages).flatMap(page=>page.styles)))assert.ok((await readFile(`dist/foundations-v5-react/styles/${part}.css`)).length>0);
   assert.match(await readFile(resolve(fixture,'dist/foundation-react/app.css'),'utf8'),/xui-shell/);
   for(const kind of ['react']){assert.match(await readFile(resolve(fixture,`dist/login-${kind}/app.css`),'utf8'),/xui-login-card/);assert.match(await readFile(resolve(fixture,`dist/business-log-${kind}/reference.html`),'utf8'),/html/);}
   for(const kind of ['react']){assert.match(await readFile(resolve(fixture,`dist/grouped-search-${kind}/app.js`),'utf8'),/xui-grouped-combobox/);assert.match(await readFile(resolve(fixture,`dist/grouped-search-${kind}/app.css`),'utf8'),/xui-disclosure-indicator/);assert.match(await readFile(resolve(fixture,`dist/grouped-search-${kind}/index.html`),'utf8'),/可折叠分组搜索/);}
@@ -52,7 +54,7 @@ test('real watch rebuilds CSS, tokens, TSX, declarations and init; errors preser
   assert.match(await readFile(resolve(fixture,'packages/theme/dist/tokens.css'),'utf8'),/watch-script-proof/);
   await edit('packages/ui-react/package.json',editDescription);
   const button=resolve(fixture,'packages/ui-react/src/button.tsx');
-  await writeFile(button+'.next',(await readFile(button,'utf8'))+'\n// atomic TSX save\n');
+  await writeFile(button+'.next',(await readFile(button,'utf8'))+'\n// 原子保存验证\n');
   await rename(button+'.next',button);const beforeButton=current.sourceSha256;current=await status(state=>state.state==='success'&&state.sourceSha256!==beforeButton);
   await edit('packages/ui-react/src/button.tsx',text=>text.replace('watch-control','watch-control-after-atomic'));
   assert.match(await readFile(resolve(fixture,'packages/ui-react/dist/button.js'),'utf8'),/watch-control-after-atomic/);
@@ -63,7 +65,7 @@ test('real watch rebuilds CSS, tokens, TSX, declarations and init; errors preser
   const good=await readFile(resolve(fixture,'packages/runtime/src/theme.ts'),'utf8'),sha=current.sourceSha256;
   await writeFile(resolve(fixture,'packages/runtime/src/theme.ts'),good+'\nconst failedTypeProof: string = 4;\n');
   await status(state=>state.state==='error');assert.equal(JSON.parse(await readFile(resolve(fixture,'.artifacts/latest-build.json'))).sourceSha256,sha);assert.equal(JSON.parse(await readFile(resolve(fixture,'packages/runtime/dist/build.json'))).sourceSha256,sha);
-  await writeFile(resolve(fixture,'packages/runtime/src/theme.ts'),good+'\n// recovered generation\n');
+  await writeFile(resolve(fixture,'packages/runtime/src/theme.ts'),good+'\n// 恢复后的构建代次\n');
   current=await status(state=>state.state==='success'&&state.sourceSha256!==sha);assert.match(log,/BUILD_ERROR/);assert.match(log,/BUILD_SUCCESS/);
- }finally{if(child){child.kill('SIGTERM');await Promise.race([new Promise(resolve=>child.once('exit',resolve)),sleep(2000)]);if(child.exitCode===null)child.kill('SIGKILL');}await rm(fixture,{recursive:true,force:true});}
+ }finally{if(child){child.kill('SIGTERM');await Promise.race([new Promise(resolve=>child.once('exit',resolve)),sleep(2000)]);if(child.exitCode===null)child.kill('SIGKILL');}for(const [path,contents]of originals)await writeFile(path,contents);for(const path of paths)await rm(path+'.next',{force:true});}
 });
