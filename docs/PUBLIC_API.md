@@ -35,6 +35,7 @@
 
 | import/script | 源码与导出 | 使用合同 | 示例 |
 | --- | --- | --- | --- |
+| `@coffeehc/xui-theme/configuration-tools.css` <!-- public-entry: @coffeehc/xui-theme/configuration-tools.css --> | [源码](../packages/theme/src/configuration-tools.css) | [配置发布组件](ASTRYX_FOUNDATIONS.md#配置发布组件) | [配置发布](../examples/foundations-v5-react/config-workbench.tsx) |
 | `@coffeehc/xui-theme/creation-tools.css` <!-- public-entry: @coffeehc/xui-theme/creation-tools.css --> | [源码](../packages/theme/src/creation-tools.css) | [素材发布与采集组件](ASTRYX_FOUNDATIONS.md#素材发布与采集组件) | [素材发布](../examples/foundations-v5-react/asset-workbench.tsx) |
 | `@coffeehc/xui-theme/extended-foundations.css` <!-- public-entry: @coffeehc/xui-theme/extended-foundations.css --> | [源码](../packages/theme/src/extended-foundations.css) | [扩展基础组件](ASTRYX_FOUNDATIONS.md#内容审核工作台组件) | [内容审核](../examples/foundations-v5-react/content-review.tsx) |
 | `@coffeehc/xui-theme/carousel.css` <!-- public-entry: @coffeehc/xui-theme/carousel.css --> | [源码](../packages/theme/src/carousel.css) | [面包屑与走马灯](COMPONENTS.md#面包屑与走马灯4241) | [统一示例](../examples/components-react/navigation-media.tsx) |
@@ -115,6 +116,10 @@
 
 | import/script | 源码与导出 | 使用合同 | 示例 |
 | --- | --- | --- | --- |
+| `@coffeehc/xui-react/dynamic-form` <!-- public-entry: @coffeehc/xui-react/dynamic-form --> | [源码](../packages/ui-react/src/dynamic-form.tsx) | [配置发布组件](ASTRYX_FOUNDATIONS.md#配置发布组件) | [配置发布](../examples/foundations-v5-react/config-workbench.tsx) |
+| `@coffeehc/xui-react/diff-viewer` <!-- public-entry: @coffeehc/xui-react/diff-viewer --> | [源码](../packages/ui-react/src/diff-viewer.tsx) | [配置发布组件](ASTRYX_FOUNDATIONS.md#配置发布组件) | [配置发布](../examples/foundations-v5-react/config-workbench.tsx) |
+| `@coffeehc/xui-react/machine-code` <!-- public-entry: @coffeehc/xui-react/machine-code --> | [源码](../packages/ui-react/src/machine-code.tsx) | [配置发布组件](ASTRYX_FOUNDATIONS.md#配置发布组件) | [配置发布](../examples/foundations-v5-react/config-workbench.tsx) |
+| `@coffeehc/xui-react/work-queue` <!-- public-entry: @coffeehc/xui-react/work-queue --> | [源码](../packages/ui-react/src/work-queue.tsx) | [配置发布组件](ASTRYX_FOUNDATIONS.md#配置发布组件) | [配置发布](../examples/foundations-v5-react/config-workbench.tsx) |
 | `@coffeehc/xui-react/creation-fields` <!-- public-entry: @coffeehc/xui-react/creation-fields --> | [源码](../packages/ui-react/src/creation-fields.tsx) | [素材发布与采集组件](ASTRYX_FOUNDATIONS.md#素材发布与采集组件) | [素材发布](../examples/foundations-v5-react/asset-workbench.tsx) |
 | `@coffeehc/xui-react/arrange` <!-- public-entry: @coffeehc/xui-react/arrange --> | [源码](../packages/ui-react/src/arrange.tsx) | [素材发布与采集组件](ASTRYX_FOUNDATIONS.md#素材发布与采集组件) | [素材发布](../examples/foundations-v5-react/asset-workbench.tsx) |
 | `@coffeehc/xui-react/creative-media` <!-- public-entry: @coffeehc/xui-react/creative-media --> | [源码](../packages/ui-react/src/creative-media.tsx) | [素材发布与采集组件](ASTRYX_FOUNDATIONS.md#素材发布与采集组件) | [素材发布](../examples/foundations-v5-react/asset-workbench.tsx) |

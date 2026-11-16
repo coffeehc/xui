@@ -46,7 +46,6 @@
   .xui-selection-mark:is([data-kind='checkbox'],[data-kind='radio']) {border:var(--line-width-surface) solid currentColor;border-radius:var(--radius-sm);}
   .xui-selection-mark[data-kind='radio'] {border-radius:var(--radius-full);}
   .xui-selection-mark:not([data-state='false']) {color:var(--action-primary);}
-  .xui-selector-value {position:absolute;inline-size:var(--a11y-hidden-size);block-size:var(--a11y-hidden-size);margin:var(--a11y-hidden-offset);padding:0;border:0;clip-path:inset(50%);overflow:hidden;}
   .xui-outline [aria-current='location'] {text-decoration:underline;font-weight:var(--font-weight-heading);}
   .xui-top-nav {display:flex;flex-wrap:wrap;gap:var(--space-control-gap);}
   .xui-mega-popup {inline-size:min(var(--layout-dialog-max-width),calc(100vw - var(--layout-viewport-inset) * 2));}

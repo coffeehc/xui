@@ -4,6 +4,7 @@ import { AssetWorkbench } from './asset-workbench';
 import * as React from 'react';
 import { ResourceDirectory } from './resource-directory';
 import { NotificationRule } from './notification-rule';
+import { ConfigWorkbench } from './config-workbench';
 import { createRoot } from 'react-dom/client';
 import { ControlSizeProvider, ThemeScope, compileComponentTheme, Stack, Grid, Toolbar, FormLayout, FormGrid, PageHeader, type ControlSize } from '@coffeehc/xui-react/layout';
 import { Checkbox, Field, Input, SimpleSelect } from '@coffeehc/xui-react/forms';
@@ -68,5 +69,5 @@ function App() {
   </ThemeScope></>;
 }
 const params = new URLSearchParams(location.search);
-const example = params.has('assets') ? <AssetWorkbench/> : params.has('review') ? <ContentReview/> : params.has('report') ? <ReportWorkbench/> : params.has('directory') ? <ResourceDirectory/> : params.has('rule') ? <NotificationRule/> : <App/>;
+const example = params.has('config') ? <ConfigWorkbench/> : params.has('assets') ? <AssetWorkbench/> : params.has('review') ? <ContentReview/> : params.has('report') ? <ReportWorkbench/> : params.has('directory') ? <ResourceDirectory/> : params.has('rule') ? <NotificationRule/> : <App/>;
 createRoot(document.getElementById('root')!).render(example);

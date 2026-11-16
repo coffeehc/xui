@@ -298,6 +298,22 @@
     "./creative-media": {
       "types": "./dist/creative-media.d.ts",
       "import": "./dist/creative-media.js"
+    },
+    "./dynamic-form": {
+      "types": "./dist/dynamic-form.d.ts",
+      "import": "./dist/dynamic-form.js"
+    },
+    "./diff-viewer": {
+      "types": "./dist/diff-viewer.d.ts",
+      "import": "./dist/diff-viewer.js"
+    },
+    "./machine-code": {
+      "types": "./dist/machine-code.d.ts",
+      "import": "./dist/machine-code.js"
+    },
+    "./work-queue": {
+      "types": "./dist/work-queue.d.ts",
+      "import": "./dist/work-queue.js"
     }
   },
   "types": "./dist/index.d.ts",
@@ -310,11 +326,15 @@
   "devDependencies": {
     "@coffeehc/xui-runtime": "workspace:*",
     "@types/d3-scale": "4.0.9",
-    "@types/d3-shape": "3.2.0"
+    "@types/d3-shape": "3.2.0",
+    "@types/qrcode": "1.5.6"
   },
   "dependencies": {
     "d3-scale": "4.0.2",
     "d3-shape": "3.2.0",
+    "diff": "9.0.0",
+    "jsbarcode": "3.12.3",
+    "qrcode": "1.5.4",
     "react-markdown": "10.1.0",
     "remark-gfm": "4.0.1"
   }

@@ -192,3 +192,22 @@
 [素材发布工作台](../examples/foundations-v5-react/asset-workbench.tsx) · [流程用例](../tests/browser/asset-workbench.spec.mjs) · [边界用例](../tests/browser/creation-boundaries.spec.mjs)
 
 图片裁剪导出需要来源允许 canvas 读取，远程源按其 CORS 配置执行，失败保留裁剪值。音视频编解码取决于浏览器，签名采集返回笔画模型，由宿主决定持久化方式。SortableList 的触屏路径使用具名移动按钮，拖放使用浏览器原生 Drag and Drop。
+
+
+## 配置发布组件
+
+2026-11-16 补充 8 项通用组件，React 根入口大写组件导出从 200 增至 208。新增 dynamic-form、diff-viewer、machine-code、work-queue 四个子入口。复用 Field、Textarea、Toolbar、Table、Popover、Badge 和受控表单默认值同步，键值编辑再复用本批 FormRepeater。
+
+| 页面任务 | 新增组件 | 公开约定 |
+| --- | --- | --- |
+| 动态增加和删除表单行 | FormRepeater | 宿主持有稳定行身份和数据，组件处理数量约束与增删后的焦点。 |
+| 编辑键值配置 | KeyValueEditor | 保留行 ID、键、值和顺序，空键及按去除首尾空白比较的重复键阻止原生提交。 |
+| 编辑和显式应用 JSON | JsonEditor | 按 JavaScript JSON 语义解析和格式化，保留无效原文，显式应用才交出解析值。 |
+| 查看原文差异 | DiffViewer | 按行呈现增删、前后行号和末尾换行事实。长行独立横向滚动，原文作为文本渲染。 |
+| 显示可读取的编码 | QRCode、Barcode | 二维码为本地标准编码，Barcode 使用 CODE128 的非空 ASCII 输入；图片包含静区与标准黑白信号。 |
+| 按列展示和移动任务 | Kanban | 宿主处理移列，原生选择器与拖放共用事件，未知列任务保留在未分类区，禁用列不能作为目标。 |
+| 集中查看和标记消息 | NotificationCenter | 消息与已读状态归宿主，单条及全部标记后保持浮层焦点，失败反馈由宿主提供。 |
+
+完整 style.css 已包含样式。按需加载 critical.css、floating.css、configuration-tools.css。辅助技术隐藏文字与原生校验代理收归 base.css，基础控件可以独立消费。编码采用 qrcode 1.5.4、JsBarcode 3.12.3，差异算法采用 jsdiff 9.0.0。[二维码编码实现](https://github.com/soldair/node-qrcode) · [条码编码实现](https://github.com/lindell/JsBarcode) · [差异实现](https://github.com/kpdecker/jsdiff)
+
+[配置发布工作台](../examples/foundations-v5-react/config-workbench.tsx) · [工作台流程](../tests/browser/config-workbench.spec.mjs) · [边界与独立解码](../tests/browser/configuration-boundaries.spec.mjs)

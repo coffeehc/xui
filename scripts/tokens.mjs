@@ -150,7 +150,7 @@ function composeComponentStyles(styles) {
   }
   return layer.toString()+'\n';
 }
-export const styleParts=['base','button','forms','navigation','feedback','dialog','layout','selection','floating','table','table-resize','virtual-table','auth','sheet','widgets','search-toolbar','chart','carousel','form-workflow','collections','workspace-tools','extended-foundations','creation-tools'];
+export const styleParts=['base','button','forms','navigation','feedback','dialog','layout','selection','floating','table','table-resize','virtual-table','auth','sheet','widgets','search-toolbar','chart','carousel','form-workflow','collections','workspace-tools','extended-foundations','creation-tools','configuration-tools'];
 export async function generate(check = false, outputDirectory='packages/theme/dist') {
   const audit = await auditDesignSources();
   console.log(`Design values: ${audit.files} files, ${audit.declarations} declarations and explicit structural/runtime exceptions checked.`);
@@ -168,7 +168,7 @@ export async function generate(check = false, outputDirectory='packages/theme/di
   const component=composeComponentStyles(styleParts.map(name=>parts[name]).join('\n'));
   checkStyles(await readFile('examples/shared/layout.css','utf8'),light);
   checkStyles(await readFile('examples/theme-presets-react/layout.css','utf8'),light);
-  const files = { 'tokens.css':css, 'components.css':component, 'style.css':css+'\n'+component,'critical.css':css+'\n'+composeComponentStyles(styleParts.filter(name=>!['floating','table-resize','virtual-table','chart','carousel','form-workflow','collections','workspace-tools','extended-foundations','creation-tools'].includes(name)).map(name=>parts[name]).join('\n')),...Object.fromEntries(styleParts.map(name=>[`${name}.css`,parts[name]])),'floating.css':composeComponentStyles(parts.selection+'\n'+parts.floating),'forms.css':composeComponentStyles(parts.forms+'\n'+parts.selection) };
+  const files = { 'tokens.css':css, 'components.css':component, 'style.css':css+'\n'+component,'critical.css':css+'\n'+composeComponentStyles(styleParts.filter(name=>!['floating','table-resize','virtual-table','chart','carousel','form-workflow','collections','workspace-tools','extended-foundations','creation-tools','configuration-tools'].includes(name)).map(name=>parts[name]).join('\n')),...Object.fromEntries(styleParts.map(name=>[`${name}.css`,parts[name]])),'floating.css':composeComponentStyles(parts.selection+'\n'+parts.floating),'forms.css':composeComponentStyles(parts.forms+'\n'+parts.selection) };
   await mkdir(outputDirectory,{recursive:true});
   for (const [name,value] of Object.entries(files)) {
     const path = `${outputDirectory}/${name}`;

@@ -35,6 +35,7 @@
     "./chart.css": "./dist/chart.css",
     "./carousel.css": "./dist/carousel.css",
     "./extended-foundations.css": "./dist/extended-foundations.css",
-    "./creation-tools.css": "./dist/creation-tools.css"
+    "./creation-tools.css": "./dist/creation-tools.css",
+    "./configuration-tools.css": "./dist/configuration-tools.css"
   }
 }
