@@ -1418,3 +1418,7 @@ React `/table` 的 TableActions 支持具名动作与按容器宽度收纳；`/a
 ### 表格、列表与菜单配置深度
 
 既有 React `/data-table` 与根入口增加 DataTableSort、DataTableSorting、DataTableSelection 类型，既有 columns 增加对齐、溢出和排序呈现，表格增加受控列偏好、sorting、selection。runtime `/data-table` 与根入口导出 getDataTableSelectionState / setDataTableSelection，供同一宿主的列表/表格组合使用。React `/lists` 增加 ListProps、ListItemProps 类型及原生列表状态；`/menu` 的配置增加 checkbox/radio-group/radio 以及对应命名类型，MenuActionEvent.item 扩大为 MenuActivatableItem，并提供 checked/value 建议。原 kind=item 行为保持。Menu 和 ContextMenu 共用 Label/Description/Shortcut 部件，TableAction 增加图标、说明与提示。三包公开入口数不变，完整边界见[配置表](FOUNDATIONS_V5.md#表格列表与菜单配置深度)。
+
+### 日期范围、分栏与五类组件部件
+
+既有 `/date-fields` 新增 DateRangeLabels，DateFieldProps 增加 fieldProps，DateRangeInputProps 增加周起始、日历基准、自定义禁用端点、文案、字段与日历呈现配置；原生属性、ISO 日期和宿主值所有权保留。`/calendar` 导出 CalendarPresentationProps 及 renderDay/局部尺寸/原生根属性，`/panels` 的 ResizableProps 增加 orientation/disabled/step，原有百分比比例与回调保留。Calendar、DateRangeInput、TreeList、Upload、Resizable 的主题部件和状态见[统一部件总表](FOUNDATIONS_V5.md#组件配方)与[行为合同](FOUNDATIONS_V5.md#日期范围分栏与常用组件主题)。入口数保持不变。

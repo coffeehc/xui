@@ -1,4 +1,13 @@
 {
+  "plan": {
+    "source": "plan-workbench.tsx",
+    "exportName": "PlanWorkbench",
+    "styles": [
+      "floating",
+      "workspace-tools",
+      "collections"
+    ]
+  },
   "forms": {
     "source": "form-workbench.tsx",
     "exportName": "FormWorkbench",

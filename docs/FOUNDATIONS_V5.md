@@ -12,8 +12,8 @@
 | 阅读工作区 | layout 的 ContentWorkspace | 主区与可选 inspector，容器自适应或固定排列、双栏比例、间距、填满父级 |
 | 多行源码 | display 的 CodeBlock | 原文、长行折行或局部滚动、pre 和 code 各自的原生属性 |
 | 工具分组 | layout 的 Toolbar / Toolbar.Group | orientation、gap、align、justify、wrap、controlSize，Group 另支持 grow |
-| 表单排列 | forms 或 layout 的 FormLayout | orientation 为 vertical/horizontal，labelWidth 和 gap |
-| 字段部件 | forms 的 Field.Root/Label/Control/Help/Status | 单控件 ID、required、invalid、排列及公开部件 className/style |
+| 表单排列 | forms 或 layout 的 FormLayout | orientation 为 vertical/horizontal，labelWidth、labelAlign 和 gap |
+| 字段部件 | forms 的 Field.Root/Header/Actions/Label/Control/Help/Status | 单控件 ID、required、invalid、排列及公开部件 className/style |
 | 即时筛选 | search-toolbar 的 SearchToolbar.filters | 筛选与 search/actions/advanced 共用响应式排列 |
 | 主题作用域 | layout 的 ThemeScope | name 和 CSS 变量 style，由 React 作用域传给派生浮层 |
 | 组件配方 | layout 的 compileComponentTheme | 组件、part、按钮 variant、size、交互状态、pointer 和视口宽度条件 |
@@ -69,12 +69,12 @@ const css = compileComponentTheme('research', [
 | --- | --- |
 | button | root |
 | toolbar | root、group |
-| field | root、label、control、help、status |
+| field | root、header、actions、label、control、help、status |
 | input、select、textarea | control |
 | inputGroup | root、addon、action |
 | item | root、content、leading、body、title、description、metadata、actions |
 | metadataList | root、entry、label、value |
-| tokenizer | root、input、token、remove、popup、option |
+| tokenizer | root、input、token、remove、popup、option、feedback、footer |
 | contentWorkspace | root、panes、main、inspector |
 | codeBlock | root、code、line、token、actions |
 | filterBuilder | root、condition、actions |
@@ -82,11 +82,17 @@ const css = compileComponentTheme('research', [
 | chatMessage | root、header、body、actions |
 | chatToolCalls | root、call |
 | chatComposer | root、input、send |
-| dataTable | root、headerCell、row、cell |
+| dataTable | root、headerCell、row、cell、sortButton |
+| list | root、item、action、link |
 | tableActions | root、inlineAction、overflowTrigger |
-| menu | trigger、popup、item、separator、heading、icon |
+| menu | trigger、popup、item、separator、heading、icon、label、description、shortcut、indicator |
 | dialog、sheet | popup、backdrop、header、title、description、body、footer、closeButton |
 | tabs | root、list、tab、panel |
+| calendar | root、header、month、previousButton、nextButton、grid、weekday、day、clearButton |
+| dateRange | root、fields、error、actions、calendarTrigger、clearButton |
+| treeList | root、item、row、toggle、label、group |
+| upload | root、label、picker、selectButton、hint、list、file、info、filename、metadata、status、progress、fileActions、feedback、result、actions、uploadButton |
+| resizable | root、firstPane、handle、secondPane |
 
 ### 记录页主题
 
@@ -102,13 +108,13 @@ const css = compileComponentTheme('records', [
 ]);
 ~~~
 
-inlineAction 作用于配置生成的行内按钮，overflowTrigger 作用于更多按钮，两者也可匹配 Button 配方。收入更多菜单的动作匹配 menu.item，Menu.Item 的 tone 可选 default 或 danger。selected 可用于 Item 的各部件、dataTable.row、dataTable.cell 和 tabs.tab。标签页取实际选中值，键盘移焦时仍遵循当前激活方式。Dialog 和 Sheet 可分别配置，弹窗、遮罩与弹窗里的标签页沿用声明位置的 ThemeScope。
+inlineAction 作用于配置生成的行内按钮，overflowTrigger 作用于更多按钮，两者也可匹配 Button 配方。收入更多菜单的动作匹配 menu.item，Menu.Item 的 tone 可选 default 或 danger。selected 可用于 Item 的各部件、dataTable.row/cell、list.item、tabs.tab、calendar.day 及 treeList 的 item/row/toggle/label。标签页取实际选中值，键盘移焦时仍遵循当前激活方式。Dialog 和 Sheet 可分别配置，弹窗、遮罩与弹窗里的标签页沿用声明位置的 ThemeScope。
 
 在[消息记录页](../examples/query-page-react/app.tsx)输入 Agent ID 并提交，标记一行后从更多菜单打开详情、切换标签、按 Escape 返回，再移除标记。同一路径加 `?theme=default` 可比较组件默认外观。
 
 例如 `{component: 'field', part: 'label', size: 'sm', state: 'invalid', style: {color: 'var(--status-error-foreground)'}}` 命中当前尺寸下无效字段的标签。Toolbar、Field 和 InputGroup 的部件从最近的尺寸作用域取值。`{component: 'item', part: 'description', state: 'selected', style: {fontWeight: 'var(--font-weight-heading)'}}` 仅命中宿主标为 `selected` 的条目说明。宿主的选择控件负责键盘和辅助技术语义。
 
-状态支持 hover、pressed、focus-visible、disabled、readOnly、invalid。变体与尺寸可以和状态共同匹配，规则按提供的顺序编译，同等优先级由后项覆盖。hover 和 pressed 排除已禁用控件。环境 when 支持 pointer 为 coarse/fine，以及带 px/rem/em 单位的 minWidth/maxWidth。明暗外观通过语义变量取值，视口条件和容器布局分别按自己的作用域生效。
+通用状态支持 hover、pressed、focus-visible、disabled、readOnly、invalid；selected/expanded/checked 和日历、树的专属状态按各部件的公开注册范围匹配。变体与尺寸可以和状态共同匹配，规则按提供的顺序编译，同等优先级由后项覆盖。hover 和 pressed 排除已禁用控件。环境 when 支持 pointer 为 coarse/fine，以及带 px/rem/em 单位的 minWidth/maxWidth。明暗外观通过语义变量取值，视口条件和容器布局分别按自己的作用域生效。
 
 声明属性使用 React CSS 属性名或 CSS 变量名，尺寸数值使用带单位字符串。编译器校验组件、part、变体、尺寸、状态、环境条件及 CSS 声明边界。CSS 层顺序为 design-defaults、xui-components、product-overrides、design-accessibility，使产品配方可以覆盖默认组件外观。
 
@@ -285,3 +291,22 @@ Astryx 的启发包括参数化布局、局部尺寸、可独立使用的字段�
 runtime `/data-table` 的 getDataTableSelectionState(keys,value) 与 setDataTableSelection(value,keys,checked) 可用于同一选择集合的列表视图；keys 必须由宿主限定为当前可选范围。这些纯函数不判断权限、不加载数据、不清理未知 ID。CheckboxGroup 与 DataTable 内部共用同一范围增删计算。
 
 [关键边界测试](../tests/browser/collection-configuration.spec.mjs) · [类型与静态语义](../tests/collection-configuration.test.mjs)
+
+## 日期范围、分栏与常用组件主题
+
+[计划配置工作台](../examples/foundations-v5-react/plan-workbench.tsx)在 `?plan` 用同一份日期、区域和附件配置组合五类组件。宿主拥有范围、区域、分栏比例与上传 Controller；主题切换只改变呈现。附件由内存服务确认，不发送真实网络请求。计划页在窄屏初次打开时使用上下排列，之后尊重用户的方向选择。
+
+| 能力 | 公开配置 | 规则与验收 |
+| --- | --- | --- |
+| 原生日期字段 | DateInput/TimeInput.fieldProps | 配置字段排列、标签操作和帮助，原生 name/ref/form/校验仍交给 Input；不把字段配置展开到 input DOM。 |
+| 日期范围 | DateRangeInput.weekStartsOn / today / isDateDisabled / labels | weekStartsOn 为 0..6，today 定义初始浏览基准。min/max 与自定义禁用规则同时作用于手动输入及日历端点；范围内部的日期不被擅自删改。value 保留 ISO 日期、单端和倒置草稿；非 ISO 配置拒绝。 |
+| 范围呈现 | controlSize / startFieldProps / endFieldProps / calendarProps | 字段局部布局及帮助可分别配置；calendarProps 只开放 className/style/renderDay，值与规则由范围字段接线。原单项 label 属性优先于 labels；文案独立于 locale。 |
+| 范围校验 | 原生约束与只读代理 | 禁用端点、倒置、外部错误阻止提交；空校验文案回落到默认文本，不绕过有效性。只读无效值仍阻止提交且具名值进入 FormData，disabled 排除原生字段。 |
+| 日历内容 | Calendar.renderDay / controlSize / style / id / ref | renderDay 仅提供非交互内容；日期 ISO 名称、选择、端点、键盘和 Controller 保持。尺寸来自显式值或 ControlSizeProvider，Popup 沿声明位置继承主题。 |
+| 分栏方向及步长 | Resizable.orientation / step / disabled | horizontal 为左右排列，vertical 为上下排列，把手 ARIA 方向与排列垂直。value/min/max/step 均为百分比点；方向键按轴及 RTL 调整，Shift 十倍，Home/End 到边界。纵向需要宿主提供有界高度。 |
+| 分栏手势生命周期 | 原有 value/onValueChange 与指针捕获 | 拖动实时提出比例；Escape/pointercancel/失去捕获可恢复本次手势仍拥有的起点。受控宿主可拒绝恢复。禁用、方向/边界变化、独立外部比例替换或退出会释放监听与捕获，不覆盖外部确认值；禁用把手退出 Tab。 |
+| 树与附件 | TreeList、Upload 的公开主题部件 | 树的 active 为键盘游标，selected 是宿主选择，expanded 是分支状态。Upload 部件共用原 data-slot 和 Controller，样式不启动请求或生成进度；文件无效状态与只读根可配置。 |
+
+主题部件总表与源码声明由文档守卫逐项比对，缺失、陈旧及重复部件均拒绝。部件状态元数据使用纯初始化，未使用主题编译器的普通 Button 消费不会保留整份注册表，正式独立消费者同时检查此边界。Calendar 的 day 另支持 endpoint/outside；TreeList 的 row 支持 active，item/row/toggle 支持 expanded，item/row/toggle/label 支持 selected。Upload 的 file 携带 invalid，root 携带 readOnly/disabled；Resizable.handle 携带 disabled/pressed。其余通用状态仅匹配实际携带相应事实的 DOM。
+
+按需加载沿现有分片：Calendar 默认样式在 critical.css；浮层用 floating.css；日期范围与分栏用 workspace-tools.css，树用 collections.css，Upload 沿基础表单样式。未新增包入口、业务 Controller 或依赖。[关键边界](../tests/browser/remaining-foundations.spec.mjs) · [部件及文档守卫](../tests/remaining-foundations.test.mjs)

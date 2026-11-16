@@ -56,3 +56,18 @@ getDataTableSelectionState([0,2],[0]);setDataTableSelection(['offpage',0],[2],tr
 compileComponentTheme('records',[{component:'list',part:'item',state:'expanded',style:{color:'inherit'}},{component:'menu',part:'item',state:'checked',style:{fontWeight:600}}]);
 // @ts-expect-error 排序方向只接受完整的原生 ARIA 方向名称。
 const invalidSort:DataTableSort={columnId:'name',direction:'asc'};
+
+import {DateRangeInput,type DateRangeLabels,type DateFieldProps} from '@coffeehc/xui-react/date-fields';
+import {Calendar,type CalendarPresentationProps} from '@coffeehc/xui-react/calendar';
+import {Resizable,type ResizableProps} from '@coffeehc/xui-react/panels';
+import type {DateRangeLabels as RootDateLabels,CalendarPresentationProps as RootCalendarPresentation} from '@coffeehc/xui-react';
+const dateLabels:Partial<DateRangeLabels>={unavailable:'Unavailable'},rootDateLabels:Partial<RootDateLabels>=dateLabels;
+const dateField:DateFieldProps={label:'日期',fieldProps:{orientation:'horizontal',help:'日期说明',labelActions:<button>帮助</button>}};
+const calendarPresentation:CalendarPresentationProps={controlSize:'sm',renderDay:day=><span>{day.date}</span>},rootCalendarPresentation:RootCalendarPresentation=calendarPresentation;
+export const calendarConfig=<Calendar {...rootCalendarPresentation} today="2026-11-16"/>;
+export const rangeConfig=<DateRangeInput label="期间" startName="from" endName="to" value={{start:null,end:null}} onValueChange={()=>{}} labels={rootDateLabels} weekStartsOn={0} today="2026-11-16" isDateDisabled={date=>date.endsWith('-01')} startFieldProps={dateField.fieldProps} calendarProps={{renderDay:day=>day.date}}/>;
+const resizeProps:ResizableProps={label:'高度',first:'A',second:'B',orientation:'vertical',step:5,disabled:false};
+export const resizeConfig=<Resizable {...resizeProps}/>;
+compileComponentTheme('plan',[{component:'calendar',part:'day',state:'endpoint',size:'sm',style:{fontWeight:600}},{component:'dateRange',part:'error',style:{color:'inherit'}},{component:'treeList',part:'row',state:'active',style:{color:'inherit'}},{component:'upload',part:'file',state:'invalid',style:{color:'inherit'}},{component:'resizable',part:'handle',state:'disabled',style:{color:'inherit'}}]);
+// @ts-expect-error 月标题不承载日期端点状态。
+compileComponentTheme('plan',[{component:'calendar',part:'month',state:'endpoint',style:{}}]);

@@ -199,8 +199,8 @@ export async function auditDesignSources({ root = process.cwd(), availableTokens
         if (file === 'packages/ui-react/src/record-display.tsx' && prop === 'gridTemplateColumns' && raw === '`minmax(0,min(${labelWidth},50%)) minmax(0,1fr)`') {
           exceptions.add('Public MetadataList labelWidth'); return;
         }
-        // 两栏共同分配去除把手后的宽度；比例来自用户拖动或宿主受控值。
-        if (file === 'packages/ui-react/src/panels.tsx' && prop === 'gridTemplateColumns' &&
+        // 两个方向均共同分配去除把手后的空间；比例来自用户拖动或宿主受控值。
+        if (file === 'packages/ui-react/src/panels.tsx' && ['gridTemplateColumns','gridTemplateRows'].includes(prop) &&
             raw === '`minmax(0,${percent}fr) auto minmax(0,${remaining}fr)`') {
           exceptions.add('Public Resizable percentage'); return;
         }

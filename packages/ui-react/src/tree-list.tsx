@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cx } from './shared.js';
+import {compoundPart} from './foundation.js';
 
 export interface TreeListNode {
   id: string;
@@ -106,22 +107,23 @@ export function TreeList({ label, items, selectedId, onSelect, expandedIds, onEx
       const open = branch && expanded.has(node.id);
       const id = rowId(node.id);
       const labelId = prefix + '-label-' + encodeURIComponent(node.id);
-      return <div key={node.id} id={id} role="treeitem" aria-labelledby={labelId}
+      const part=(name:'item'|'row'|'toggle'|'label')=>({...compoundPart('treeList',name),'data-selected':selectedId===node.id||undefined,'data-expanded':branch?open:undefined});
+      return <div {...part('item')} key={node.id} id={id} role="treeitem" aria-labelledby={labelId}
         aria-expanded={branch ? open : undefined} aria-selected={selectedId === node.id}>
-        <div className="xui-tree-row" data-active={active === node.id} onClick={event => {
+        <div {...part('row')} className="xui-tree-row" data-active={active === node.id} onClick={event => {
           root.current?.focus({preventScroll:true});
           setCursor(node.id);
           if (branch && (event.target as Element).closest('[data-tree-toggle]')) toggle(node.id);
           else onSelect(node.id);
         }}>
-          <span className="xui-tree-toggle" data-tree-toggle="" aria-hidden="true"/>
-          <span id={labelId}>{node.label}</span>
+          <span {...part('toggle')} className="xui-tree-toggle" data-tree-toggle="" aria-hidden="true"/>
+          <span {...part('label')} id={labelId}>{node.label}</span>
         </div>
-        {open && <div role="group">{renderNodes(node.children!)}</div>}
+        {open && <div {...compoundPart('treeList','group')} role="group">{renderNodes(node.children!)}</div>}
       </div>;
     });
   }
-  return <div {...props} ref={root} className={cx('xui-tree-list',className)} role="tree" tabIndex={0}
+  return <div {...props} {...compoundPart('treeList','root')} ref={root} className={cx('xui-tree-list',className)} role="tree" tabIndex={0}
     aria-label={label} aria-activedescendant={active === null ? undefined : rowId(active)}
     onKeyDown={handleKey} onBlur={event => { search.current.text = ''; onBlur?.(event); }}>
     {renderNodes(items)}

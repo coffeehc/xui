@@ -46,6 +46,11 @@ export function spaceValue(space: Space): string {
 }
 const overlayParts = ['popup', 'backdrop', 'header', 'title', 'description', 'body', 'footer', 'closeButton'] as const;
 const componentParts = {
+    calendar:['root','header','month','previousButton','nextButton','grid','weekday','day','clearButton'],
+    dateRange:['root','fields','error','actions','calendarTrigger','clearButton'],
+    treeList:['root','item','row','toggle','label','group'],
+    upload:['root','label','picker','selectButton','hint','list','file','info','filename','metadata','status','progress','fileActions','feedback','result','actions','uploadButton'],
+    resizable:['root','firstPane','handle','secondPane'],
     filterBuilder: ['root','condition','actions'], tableSelection: ['root','summary','actions'],
     chatMessage: ['root','header','body','actions'], chatToolCalls: ['root','call'], chatComposer: ['root','input','send'],
     dataTable: ['root', 'row', 'headerCell', 'cell', 'sortButton'],
@@ -66,6 +71,7 @@ export type ThemeComponent = keyof typeof componentParts;
 type Part<C extends ThemeComponent> = (typeof componentParts)[C][number];
 // Compound parts can share a DOM node with Button or another public component.
 const compoundAttributes = {
+    calendar:'data-xui-calendar-part',dateRange:'data-xui-range-part',treeList:'data-xui-tree-part',upload:'data-xui-upload-part',resizable:'data-xui-resize-part',
     filterBuilder:'data-xui-filter-part', tableSelection:'data-xui-selection-part', chatMessage:'data-xui-message-part',
     chatToolCalls:'data-xui-tool-calls-part', chatComposer:'data-xui-composer-part',
     list:'data-xui-list-part', dataTable: 'data-xui-table-part', tableActions: 'data-xui-actions-part', menu: 'data-xui-menu-part',
@@ -74,12 +80,15 @@ const compoundAttributes = {
 export function compoundPart<C extends keyof typeof compoundAttributes>(component: C, part: Part<C>) {
     return { [compoundAttributes[component]]: part };
 }
-const sizedComponents = ['button', 'toolbar', 'field', 'tokenizer', 'input', 'inputGroup', 'select', 'textarea'] as const;
-const selectedParts = {list:['item'],item: componentParts.item, dataTable: ['row', 'cell'], tabs: ['tab']} as const;
-const expandedParts={list:['item'],dataTable:['row']} as const;
+const sizedComponents = ['button', 'toolbar', 'field', 'tokenizer', 'input', 'inputGroup', 'select', 'textarea','calendar','dateRange'] as const;
+// 纯元数据初始化：未使用主题编译器时，普通控件无需保留整个部件注册表。
+const selectedParts = /* @__PURE__ */ (()=>({calendar:['day'],treeList:['item','row','toggle','label'],list:['item'],item: componentParts.item, dataTable: ['row', 'cell'], tabs: ['tab']} as const))();
+const expandedParts={treeList:['item','row','toggle'],list:['item'],dataTable:['row']} as const;
 const checkedParts={menu:['item']} as const;
 type ExpansionState<C,P>=C extends keyof typeof expandedParts?P extends (typeof expandedParts)[C][number]?'expanded':never:never;
 type CheckedState<C,P>=C extends keyof typeof checkedParts?P extends (typeof checkedParts)[C][number]?'checked':never:never;
+type CalendarDayState<C,P>=C extends 'calendar'?P extends 'day'?'endpoint'|'outside':never:never;
+type ActiveState<C,P>=C extends 'treeList'?P extends 'row'?'active':never:never;
 type SelectionState<C, P> = C extends keyof typeof selectedParts
     ? P extends (typeof selectedParts)[C][number] ? 'selected' : never : never;
 type ThemeRule<C extends ThemeComponent, P extends Part<C>> = {
@@ -88,7 +97,7 @@ type ThemeRule<C extends ThemeComponent, P extends Part<C>> = {
     variant?: C extends 'button' ? 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'link' | 'text' : never;
     tone?: C extends 'menu' ? P extends 'item' ? 'default' | 'danger' : never : never;
     size?: C extends (typeof sizedComponents)[number] ? ControlSize | 'xs' : never;
-    state?: 'hover' | 'pressed' | 'focus-visible' | 'disabled' | 'readOnly' | 'invalid' | SelectionState<C, P> | ExpansionState<C,P> | CheckedState<C,P>;
+    state?: 'hover' | 'pressed' | 'focus-visible' | 'disabled' | 'readOnly' | 'invalid' | SelectionState<C, P> | ExpansionState<C,P> | CheckedState<C,P> | CalendarDayState<C,P> | ActiveState<C,P>;
     /** Environment conditions are combined, preserving rule order. */
     when?: {pointer?: 'coarse' | 'fine'; minWidth?: string; maxWidth?: string};
     style: ThemeStyle;
@@ -104,7 +113,8 @@ const states = {
     selected: '[data-selected="true"]',
     expanded:'[data-expanded="true"]',
     checked:'[data-checked]',
-    readOnly: ':is([readonly],[aria-readonly="true"])',
+    endpoint:'[data-endpoint="true"]',outside:'[data-outside="true"]',active:'[data-active="true"]',
+    readOnly: ':is([readonly],[aria-readonly="true"],[data-readonly="true"])',
     invalid: ':is([aria-invalid="true"],[data-invalid="true"])',
 };
 /** Compiles public component/part/state rules to CSS for a stylesheet or build output.
@@ -127,7 +137,7 @@ export function compileComponentTheme(name: string, rules: readonly ComponentThe
         const expandable=expandedParts[rule.component as keyof typeof expandedParts] as readonly string[]|undefined;
         const checkable=checkedParts[rule.component as keyof typeof checkedParts] as readonly string[]|undefined;
         const selectable = selectedParts[rule.component as keyof typeof selectedParts] as readonly string[] | undefined;
-        if (rule.state !== undefined && (!Object.hasOwn(states, rule.state) || (rule.state === 'selected' && !selectable?.includes(rule.part)) || (rule.state==='expanded'&&!expandable?.includes(rule.part)) || (rule.state==='checked'&&!checkable?.includes(rule.part))))
+        if (rule.state !== undefined && (!Object.hasOwn(states, rule.state) || (rule.state === 'selected' && !selectable?.includes(rule.part)) || (rule.state==='expanded'&&!expandable?.includes(rule.part)) || (rule.state==='checked'&&!checkable?.includes(rule.part)) || ((rule.state==='endpoint'||rule.state==='outside')&&(rule.component!=='calendar'||rule.part!=='day')) || (rule.state==='active'&&(rule.component!=='treeList'||rule.part!=='row'))))
             throw new TypeError('Unknown component theme state');
         const attribute = compoundAttributes[rule.component as keyof typeof compoundAttributes];
         const target = attribute ? `[${attribute}="${rule.part}"]` : `[data-xui-component="${rule.component}"][data-xui-part="${rule.part}"]`;

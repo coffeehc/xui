@@ -44,3 +44,8 @@
     Its own indicator is inset; child controls use the shared paint gutter. */
  .xui-scroll-viewport:focus-visible {outline-offset:calc(calc(-1 * var(--focus-width)) - var(--focus-offset));}
 }
+
+@layer xui-components {
+ .xui-calendar[data-control-size='sm'] .xui-calendar-day {min-block-size:var(--control-height-sm);}
+ .xui-calendar[data-control-size='lg'] .xui-calendar-day {min-block-size:var(--control-height-lg);}
+}

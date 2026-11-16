@@ -125,6 +125,8 @@ for (const width of [390, 1280]) {
     await thumbnail.click();
     const lightbox = page.getByRole('dialog', {name:'报表附件'});
     await expect(lightbox.getByRole('img', {name:'区域回款分布图'})).toBeVisible();
+    // 图片可见先于 peer 完成初始回焦；方向键只在浮层已接管焦点后发送。
+    await expect.poll(()=>lightbox.evaluate(node=>node.contains(node.ownerDocument.activeElement))).toBe(true);
     await page.keyboard.press('ArrowLeft');
     await expect(lightbox.getByRole('img', {name:'华东区营收趋势图'})).toBeVisible();
     await page.keyboard.press('ArrowRight');

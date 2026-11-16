@@ -4,6 +4,7 @@ import {Button} from './button.js';
 import {Field, Input} from './forms.js';
 import {Badge, Progress} from './feedback.js';
 import {cx, hasContent} from './shared.js';
+import {compoundPart} from './foundation.js';
 import {useOwnedController, useViewRelease, assertControllerProps, type ControllerProps} from './controller.js';
 
 export type {UploadController, UploadControllerOptions, UploadFile, UploadState} from '@coffeehc/xui-runtime/upload';
@@ -23,7 +24,7 @@ function FileActions<T>({file, owner, labels, locked, description, remove}: {fil
     const node = focused.current;
     if (node && !node.isConnected && document.activeElement === document.body) root.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({preventScroll: true});
   }, [file.status]);
-  return <div ref={root} data-slot="fileActions" className="xui-upload-file-actions" onFocusCapture={event => { focused.current = event.target as HTMLElement; }} onBlurCapture={event => { if ((event.target as HTMLElement).isConnected && !event.currentTarget.contains(event.relatedTarget as Node)) focused.current = null; }}>
+  return <div ref={root} {...compoundPart('upload','fileActions')} data-slot="fileActions" className="xui-upload-file-actions" onFocusCapture={event => { focused.current = event.target as HTMLElement; }} onBlurCapture={event => { if ((event.target as HTMLElement).isConnected && !event.currentTarget.contains(event.relatedTarget as Node)) focused.current = null; }}>
     {(file.status === 'uploading' || file.status === 'queued') && <Button size="sm" variant="ghost" disabled={locked} aria-label={`${labels.cancel} ${file.file.name}`} onClick={() => owner.cancel(file.id)}>{labels.cancel}</Button>}
     {(file.status === 'error' || file.status === 'canceled') && <Button size="sm" variant="outline" disabled={locked} aria-describedby={file.resultUnknown ? description : undefined} aria-label={`${labels.retry} ${file.file.name}`} onClick={() => owner.retry(file.id)}>{labels.retry}</Button>}
     <Button size="sm" variant="ghost" disabled={locked} aria-label={`${labels.remove} ${file.file.name}`} onClick={remove}>{labels.remove}</Button>
@@ -73,31 +74,31 @@ export function Upload<T = unknown>(props: UploadProps<T>) {
     });
   };
   const fileDrag = (event: React.DragEvent) => Array.from(event.dataTransfer.types).includes('Files');
-  return <section {...sectionProps} ref={root} className={cx('xui-upload', className)} aria-labelledby={labelId} data-disabled={locked || undefined} data-readonly={readOnly || state.readOnly || undefined}>
-    <Field label={<span id={labelId} data-slot="label">{label}</span>} controlId={inputId} required={required} help={description} error={fieldError}>
-      <div data-slot="picker" className="xui-upload-picker" data-dragging={dragging || undefined}
+  return <section {...sectionProps} {...compoundPart('upload','root')} ref={root} className={cx('xui-upload', className)} aria-labelledby={labelId} data-disabled={locked || undefined} data-readonly={readOnly || state.readOnly || undefined}>
+    <Field label={<span id={labelId} {...compoundPart('upload','label')} data-slot="label">{label}</span>} controlId={inputId} required={required} help={description} error={fieldError}>
+      <div {...compoundPart('upload','picker')} data-slot="picker" className="xui-upload-picker" data-dragging={dragging || undefined}
         onDragEnter={event => { if (fileDrag(event)) { event.preventDefault(); if (!locked) { depth.current++; setDragging(true); } } }}
         onDragOver={event => { if (fileDrag(event)) { event.preventDefault(); event.dataTransfer.dropEffect = locked ? 'none' : 'copy'; } }}
         onDragLeave={event => { if (fileDrag(event) && depth.current > 0 && --depth.current === 0) setDragging(false); }}
         onDrop={event => { if (!fileDrag(event)) return; event.preventDefault(); depth.current = 0; setDragging(false); selected(Array.from(event.dataTransfer.files)); }}>
         <Input ref={input} className="xui-upload-input" type="file" tabIndex={-1} accept={state.accept || undefined} multiple={state.multiple} required={required && !hasFiles} disabled={locked} aria-readonly={readOnly || state.readOnly || undefined}
           aria-errormessage={hasContent(fieldError) ? `${inputId}-error` : undefined} onChange={event => selected(Array.from(event.target.files ?? []))} onInvalid={event => { event.preventDefault(); picker.current?.focus(); }} onFocus={() => picker.current?.focus()}/>
-        <Button ref={picker} variant="outline" disabled={locked} aria-label={`${labels.select}：${label}`} aria-controls={filesId} aria-describedby={describedBy} aria-invalid={hasContent(fieldError) || undefined} onClick={() => input.current?.click()}>{labels.select}</Button>
-        <span data-slot="hint" className="xui-help">{labels.drop}</span>
+        <Button {...compoundPart('upload','selectButton')} ref={picker} variant="outline" disabled={locked} aria-label={`${labels.select}：${label}`} aria-controls={filesId} aria-describedby={describedBy} aria-invalid={hasContent(fieldError) || undefined} onClick={() => input.current?.click()}>{labels.select}</Button>
+        <span {...compoundPart('upload','hint')} data-slot="hint" className="xui-help">{labels.drop}</span>
       </div>
     </Field>
-    {<ul id={filesId} data-slot="list" className="xui-upload-list" aria-label={label}>
-      {state.files.map(file => <li key={file.id} data-upload-row={file.id} data-slot="file" className="xui-upload-file">
-        <div className="xui-upload-info"><span data-slot="filename" className="xui-upload-name">{file.file.name}</span><span data-slot="metadata" className="xui-help">{new Intl.NumberFormat(locale).format(file.file.size)} {labels.bytes}{renderFileMeta && <span>{renderFileMeta(file)}</span>}</span></div>
-        <div data-slot="status" className="xui-upload-status" role="status"><Badge tone={file.status === 'success' ? 'success' : file.status === 'error' || file.status === 'invalid' ? 'error' : file.status === 'canceled' ? 'warning' : file.status === 'uploading' ? 'info' : 'neutral'}>{labels[file.status]}</Badge></div>
-        {file.status === 'uploading' && <div data-slot="progress" className="xui-upload-progress"><Progress aria-label={`${labels.uploading} ${file.file.name}`}/><span className="xui-help">{labels.waiting}</span></div>}
+    {<ul id={filesId} {...compoundPart('upload','list')} data-slot="list" className="xui-upload-list" aria-label={label}>
+      {state.files.map(file => <li key={file.id} data-upload-row={file.id} {...compoundPart('upload','file')} data-slot="file" data-invalid={file.status==='invalid'||undefined} className="xui-upload-file">
+        <div {...compoundPart('upload','info')} className="xui-upload-info"><span {...compoundPart('upload','filename')} data-slot="filename" className="xui-upload-name">{file.file.name}</span><span {...compoundPart('upload','metadata')} data-slot="metadata" className="xui-help">{new Intl.NumberFormat(locale).format(file.file.size)} {labels.bytes}{renderFileMeta && <span>{renderFileMeta(file)}</span>}</span></div>
+        <div {...compoundPart('upload','status')} data-slot="status" className="xui-upload-status" role="status"><Badge tone={file.status === 'success' ? 'success' : file.status === 'error' || file.status === 'invalid' ? 'error' : file.status === 'canceled' ? 'warning' : file.status === 'uploading' ? 'info' : 'neutral'}>{labels[file.status]}</Badge></div>
+        {file.status === 'uploading' && <div {...compoundPart('upload','progress')} data-slot="progress" className="xui-upload-progress"><Progress aria-label={`${labels.uploading} ${file.file.name}`}/><span className="xui-help">{labels.waiting}</span></div>}
         <FileActions file={file} owner={owner} labels={labels} locked={locked} description={`${id}-${file.id}-unknown`} remove={() => recoverFocus(file.id)}/>
 
-        {file.validation && <p data-slot="feedback" className="xui-error">{labels[file.validation]}</p>}
-        {file.resultUnknown && <p id={`${id}-${file.id}-unknown`} data-slot="feedback" className="xui-help">{labels.unknown}</p>}
-        {file.status === 'success' && file.response && renderResult && <div data-slot="result" className="xui-upload-result">{renderResult(file as UploadFile<T> & {response: NonNullable<UploadFile<T>['response']>})}</div>}
+        {file.validation && <p {...compoundPart('upload','feedback')} data-slot="feedback" className="xui-error">{labels[file.validation]}</p>}
+        {file.resultUnknown && <p id={`${id}-${file.id}-unknown`} {...compoundPart('upload','feedback')} data-slot="feedback" className="xui-help">{labels.unknown}</p>}
+        {file.status === 'success' && file.response && renderResult && <div {...compoundPart('upload','result')} data-slot="result" className="xui-upload-result">{renderResult(file as UploadFile<T> & {response: NonNullable<UploadFile<T>['response']>})}</div>}
       </li>)}
     </ul>}
-    <div data-slot="actions" className="xui-upload-actions"><Button disabled={locked || state.busy || !state.files.some(file => file.status === 'queued')} aria-busy={state.busy} onClick={() => owner.start()}>{state.busy ? labels.uploading : labels.upload}</Button></div>
+    <div {...compoundPart('upload','actions')} data-slot="actions" className="xui-upload-actions"><Button {...compoundPart('upload','uploadButton')} disabled={locked || state.busy || !state.files.some(file => file.status === 'queued')} aria-busy={state.busy} onClick={() => owner.start()}>{state.busy ? labels.uploading : labels.upload}</Button></div>
   </section>;
 }

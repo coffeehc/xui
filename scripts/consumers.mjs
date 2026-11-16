@@ -799,6 +799,8 @@ await writeFile('.consumers/latest.json', JSON.stringify({ runDirectory }, null,
         const contributing = contributingInputs(only.metafile.outputs);
         assert(!contributing.some(file => /\/(?:dialog|tabs|menu|popover|combobox|select|toast)\/|\/dist\/(?:toggle-group|avatar|accordion|scroll-area|calendar|command|widgets-dom|sheet|alert-dialog|context-menu|download|api-key-http|business-log-http|auth|login|login-dom|business-log|business-log-dom|structured-log|structured-log-dom|api-key|api-key-dom|dialog|tabs|menu|menu-layout|navigation|breadcrumbs|carousel|popover|combobox|select|toast)\.js/.test(file.path)), 'Button-only includes unrelated component code');
         assert(!contributing.some(file=>/\/node_modules\/d3(?:-[^/]+)?\//.test(file.path)), 'Button-only includes optional D3 code');
+        // 只消费按钮时不保留未使用的组件主题部件表。
+        assert(!/\b(?:calendar|upload|treeList):\[/.test(only.outputFiles[0].text),'Button-only retains unused component theme metadata');
         const bytes = only.outputFiles[0].contents, minified = bytes.length, gzip = gzipSync(bytes).length;
         assert(minified <= performance.budgets.buttonMinified && gzip <= performance.budgets.buttonGzip, 'Button-only size budget');
         performance.button.push({ entry: entry || 'root', minified, gzip, contributing: contributing.map(file => ({ ...file, path: file.path.replace(cwd + '/', '') })) });

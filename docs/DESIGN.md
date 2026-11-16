@@ -2489,6 +2489,10 @@ xs上下内距由button-padding-block-xs按实际body-sm行高及按钮line-widt
 
 <!-- foundation-lifecycle:end -->
 
+### 日期范围与分栏的配置边界
+
+DateRangeInput 的手动输入与 Calendar 端点共用 min/max 和 isDateDisabled，禁用规则不删除范围内部的日期。范围保留单端与倒置草稿，文案独立于 locale；只读无效值仍参与提交校验。renderDay 只渲染非交互内容，不替换日期名称、键盘或选择 owner。Resizable 按宿主声明方向分配同一比例，步长使用百分比点；禁用或退出释放指针操作，受控比例及恢复由宿主确认。五类主题部件与状态、分片和验收见[配置指南](FOUNDATIONS_V5.md#日期范围分栏与常用组件主题)。
+
 ### Calendar 查看月份与日期选择
 
 Calendar共享model独立管理查看月份与已选日期。公开month/onMonthChange和model.setMonth复用原有ISO公历、UTC字段及键盘合同；月份定位不触发日期选择。受控确认与拒绝保持一个可见roving停靠，外部跳月不抢走公共年月控件焦点；浏览与选择的事件合同见[组件手册](COMPONENTS.md#选择与复合控件)。快速定位由公共Input/SimpleSelect/Button组合，不引入OS日期弹层或消费者私有DOM。

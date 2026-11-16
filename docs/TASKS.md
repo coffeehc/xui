@@ -556,3 +556,15 @@ import { TableActions } from '@coffeehc/xui-react/table';
 ```
 
 DataTable 用 columnOrder/columnVisibility 控制列，用 sorting 接收排序事实，用 selection 接收显式 ID 集合。当前页全选跳过不可选行，保留分页外身份；TableSelectionToolbar 只组合操作，部分成功及失败重试由宿主处理。List 配合 Item 呈现相同记录；Menu.View 用 checkbox/radio-group 表达显示偏好，description/shortcut 分别提供说明和提示。TableActions 收纳行操作，详情关闭经原解析器回焦。[完整配置](FOUNDATIONS_V5.md#表格列表与菜单配置深度) · [同一记录工作台](../examples/foundations-v5-react/record-collection.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
+
+## 配置工作日范围、纵向分栏与组件部件主题
+
+关键词：工作日、周起始、禁用日期、纵向分栏、分栏步长、日历部件、树节点主题、上传主题、计划配置、DateRangeInput、Resizable
+
+```tsx
+import { DateRangeInput } from '@coffeehc/xui-react/date-fields';
+import { Resizable } from '@coffeehc/xui-react/panels';
+import { ThemeScope, compileComponentTheme } from '@coffeehc/xui-react/layout';
+```
+
+DateRangeInput 的 isDateDisabled 与 min/max 合并，同时保护原生输入和 Calendar 端点；labels、fieldProps 与 renderDay 只改变呈现。Resizable 按排列方向处理键盘与指针，受控比例由宿主确认，禁用或离场释放手势。Calendar、DateRangeInput、TreeList、Upload、Resizable 的具名部件使用同一主题配方，状态读取真实节点事实。[完整配置](FOUNDATIONS_V5.md#日期范围分栏与常用组件主题) · [计划工作台](../examples/foundations-v5-react/plan-workbench.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
