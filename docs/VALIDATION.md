@@ -5,7 +5,9 @@
 
 ## 素材发布与采集组件（2026-11-16）
 
-[素材发布工作台](../examples/foundations-v5-react/asset-workbench.tsx)使用本地演示数据组合[新增的 12 个组件](ASTRYX_FOUNDATIONS.md#素材发布与采集组件)。React 根入口大写组件导出由 188 增至 200；三包独立安装校验 146 个公开入口、命名类型、运行时导出及体积预算。构建 sourceGeneration 为 `d3d9757a3d263e4f2ba0531183096e7793eee0c352e4a1b2befdf38b7f8f0580`。790 项单元测试、类型检查和 450 个 Token 检查通过。
+[素材发布工作台](../examples/foundations-v5-react/asset-workbench.tsx)使用本地演示数据组合[新增的 12 个组件](ASTRYX_FOUNDATIONS.md#素材发布与采集组件)。React 根入口大写组件导出由 188 增至 200；三包独立安装校验 146 个公开入口、命名类型、运行时导出及体积预算。构建 sourceGeneration 为 `1d5a47ca3768ac500088711269a222d5df9216798265a79edfc692eed034e662`。790 项单元测试、类型检查和 450 个 Token 检查通过。
+
+提交格式检查清理尾部空行后重新构建，除构建指纹元数据外，三包 ESM、CSS、声明及其他文件与行为验收时逐字节一致，汇总 SHA256 为 `061d6636bc3a1a8fcbc73ebe6f60a39cafb8e8561dee7862fac5f04ad289dc8a`。146 个入口的独立消费检查按当前构建指纹重新执行并通过。
 
 | 验收操作 | 可观察结果 |
 | --- | --- |
