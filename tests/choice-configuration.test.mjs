@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as React from 'react';
 import {renderToStaticMarkup as render} from 'react-dom/server';
-import {Checkbox,Radio,Switch,SelectableCard} from '../packages/ui-react/dist/forms.js';
+import {Checkbox,Radio,Switch,SelectableCard,Field} from '../packages/ui-react/dist/forms.js';
 import {CheckboxGroup,RadioGroup} from '../packages/ui-react/dist/choice-group.js';
 import {NumberInput} from '../packages/ui-react/dist/text-inputs.js';
 import {Slider} from '../packages/ui-react/dist/slider.js';
@@ -35,4 +35,14 @@ test('选择主题以原生状态定位部件，mixed 不扩散到其他组件',
  const css=compileComponentTheme('choices',[{component:'checkbox',part:'label',state:'mixed',style:{fontWeight:600}},{component:'radio',part:'root',state:'checked',style:{color:'inherit'}},{component:'switch',part:'control',state:'checked',style:{color:'inherit'}},{component:'selectableCard',part:'description',state:'disabled',style:{opacity:0.5}},{component:'slider',part:'thumb',size:'sm',style:{color:'inherit'}}]);
  assert.match(css,/:has\(>input:indeterminate\)/);assert.match(css,/:has\(>input:checked\)/);assert.match(css,/:has\(>input:disabled\)/);
  assert.throws(()=>compileComponentTheme('choices',[{component:'radio',part:'root',state:'mixed',style:{}}]),/state/);
+});
+
+
+test('无可见标签的控件使用显式或 Field 名称，零值标签和说明仍保留关联',()=>{
+ const explicit=render(h(Switch,{label:null,'aria-label':'启用',checked:true,onChange(){}})),input=explicit.match(/<input[^>]*>/)[0];
+ assert.match(input,/aria-label="启用"/);assert.doesNotMatch(input,/aria-labelledby=/);
+ const field=render(h(Field,{label:'启用规则'},h(Switch,{label:null}))),control=field.match(/<input[^>]*>/)[0],id=field.match(/<label for="([^"]+)"/)[1];
+ assert.ok(control.includes(`id="${id}"`));assert.doesNotMatch(control,/aria-labelledby=/);
+ const zero=render(h(Checkbox,{label:0,description:0})),label=zero.match(/aria-labelledby="([^"]+)"/)[1],description=zero.match(/aria-describedby="([^"]+)"/)[1];
+ assert.ok(zero.includes(`id="${label}">0</span>`));assert.ok(zero.includes(`id="${description}" class="xui-help">0</span>`));
 });
