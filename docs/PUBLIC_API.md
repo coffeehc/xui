@@ -116,6 +116,13 @@
 
 | import/script | 源码与导出 | 使用合同 | 示例 |
 | --- | --- | --- | --- |
+| `@coffeehc/xui-react/qr-code` <!-- public-entry: @coffeehc/xui-react/qr-code --> | [源码](../packages/ui-react/src/qr-code.tsx) | [按需入口](ADOPTION.md#包与正式入口) | [配置发布](../examples/foundations-v5-react/config-workbench.tsx) |
+| `@coffeehc/xui-react/barcode` <!-- public-entry: @coffeehc/xui-react/barcode --> | [源码](../packages/ui-react/src/barcode.tsx) | [按需入口](ADOPTION.md#包与正式入口) | [配置发布](../examples/foundations-v5-react/config-workbench.tsx) |
+| `@coffeehc/xui-react/form-repeater` <!-- public-entry: @coffeehc/xui-react/form-repeater --> | [源码](../packages/ui-react/src/form-repeater.tsx) | [按需入口](ADOPTION.md#包与正式入口) | [配置发布](../examples/foundations-v5-react/config-workbench.tsx) |
+| `@coffeehc/xui-react/key-value-editor` <!-- public-entry: @coffeehc/xui-react/key-value-editor --> | [源码](../packages/ui-react/src/key-value-editor.tsx) | [按需入口](ADOPTION.md#包与正式入口) | [配置发布](../examples/foundations-v5-react/config-workbench.tsx) |
+| `@coffeehc/xui-react/json-editor` <!-- public-entry: @coffeehc/xui-react/json-editor --> | [源码](../packages/ui-react/src/json-editor.tsx) | [按需入口](ADOPTION.md#包与正式入口) | [配置发布](../examples/foundations-v5-react/config-workbench.tsx) |
+| `@coffeehc/xui-react/kanban` <!-- public-entry: @coffeehc/xui-react/kanban --> | [源码](../packages/ui-react/src/kanban.tsx) | [按需入口](ADOPTION.md#包与正式入口) | [配置发布](../examples/foundations-v5-react/config-workbench.tsx) |
+| `@coffeehc/xui-react/notification-center` <!-- public-entry: @coffeehc/xui-react/notification-center --> | [源码](../packages/ui-react/src/notification-center.tsx) | [按需入口](ADOPTION.md#包与正式入口) | [配置发布](../examples/foundations-v5-react/config-workbench.tsx) |
 | `@coffeehc/xui-react/dynamic-form` <!-- public-entry: @coffeehc/xui-react/dynamic-form --> | [源码](../packages/ui-react/src/dynamic-form.tsx) | [配置发布组件](ASTRYX_FOUNDATIONS.md#配置发布组件) | [配置发布](../examples/foundations-v5-react/config-workbench.tsx) |
 | `@coffeehc/xui-react/diff-viewer` <!-- public-entry: @coffeehc/xui-react/diff-viewer --> | [源码](../packages/ui-react/src/diff-viewer.tsx) | [配置发布组件](ASTRYX_FOUNDATIONS.md#配置发布组件) | [配置发布](../examples/foundations-v5-react/config-workbench.tsx) |
 | `@coffeehc/xui-react/machine-code` <!-- public-entry: @coffeehc/xui-react/machine-code --> | [源码](../packages/ui-react/src/machine-code.tsx) | [配置发布组件](ASTRYX_FOUNDATIONS.md#配置发布组件) | [配置发布](../examples/foundations-v5-react/config-workbench.tsx) |

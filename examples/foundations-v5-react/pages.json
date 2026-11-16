@@ -1,0 +1,60 @@
+{
+  "config": {
+    "source": "config-workbench.tsx",
+    "exportName": "ConfigWorkbench",
+    "styles": [
+      "floating",
+      "configuration-tools"
+    ]
+  },
+  "assets": {
+    "source": "asset-workbench.tsx",
+    "exportName": "AssetWorkbench",
+    "styles": [
+      "floating",
+      "workspace-tools",
+      "form-workflow",
+      "extended-foundations",
+      "creation-tools"
+    ]
+  },
+  "review": {
+    "source": "content-review.tsx",
+    "exportName": "ContentReview",
+    "styles": [
+      "floating",
+      "extended-foundations"
+    ]
+  },
+  "report": {
+    "source": "report-workbench.tsx",
+    "exportName": "ReportWorkbench",
+    "styles": [
+      "floating",
+      "workspace-tools",
+      "collections"
+    ]
+  },
+  "directory": {
+    "source": "resource-directory.tsx",
+    "exportName": "ResourceDirectory",
+    "styles": [
+      "floating",
+      "collections"
+    ]
+  },
+  "rule": {
+    "source": "notification-rule.tsx",
+    "exportName": "NotificationRule",
+    "styles": [
+      "form-workflow"
+    ]
+  },
+  "foundation": {
+    "source": "foundation-page.tsx",
+    "exportName": "FoundationPage",
+    "styles": [
+      "floating"
+    ]
+  }
+}

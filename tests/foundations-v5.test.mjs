@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {compileComponentTheme} from '../packages/ui-react/dist/foundation.js';
 import * as React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {Field,Input} from '../packages/ui-react/dist/forms.js';
+import {Field,Input,Textarea,NativeSelect,SimpleSelect,Checkbox,Radio,Switch,SelectableCard,Fieldset} from '../packages/ui-react/dist/forms.js';
 
 test('component theme validates public targets and emits scoped states and conditions',()=>{
  const css=compileComponentTheme('brand',[{component:'button',part:'root',variant:'secondary',state:'hover',size:'sm',when:{pointer:'coarse'},style:{borderRadius:'var(--radius-lg)'}}]);
@@ -25,6 +25,19 @@ test('compound fields describe help and validation before hydration, including e
  assert.match(markup,/aria-describedby="name-rules name-status"/);
  assert.match(markup,/aria-invalid="true"/);
  assert.match(markup,/for="name"/);
+});
+
+test('字段识别已标记控件的显式 ID，忽略普通容器并保留 Fieldset 隔离',()=>{
+ const h=React.createElement;
+ for(const [Control,props] of [[Input,{}],[Textarea,{}],[NativeSelect,{}],[SimpleSelect,{}],
+   [Checkbox,{label:'选项'}],[Radio,{label:'选项'}],[Switch,{label:'选项'}],[SelectableCard,{label:'选项',type:'checkbox'}]]){
+   const html=renderToStaticMarkup(h(Field,{label:'字段',help:'说明',error:'待修正'},h('div',{id:'container'},h(Control,{...props,id:'explicit-control'}))));
+   assert.match(html,/for="explicit-control"/);assert.match(html,/id="explicit-control"/);
+   assert.match(html,/aria-describedby="explicit-control-help explicit-control-error"/);
+   assert.match(html,/aria-invalid="true"/);
+ }
+ const html=renderToStaticMarkup(h(Field,{label:'外层字段'},h(Fieldset,{legend:'独立组'},h(Input,{id:'inner'})),h(Input,{id:'outer'})));
+ assert.match(html,/for="outer"/);assert.match(html,/id="inner"/);
 });
 
 test('record display exposes semantic pairs and preserves zero without empty slots or extra tab stops',async()=>{

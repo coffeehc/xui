@@ -494,7 +494,8 @@ import { AudioPlayer, VideoPlayer } from '@coffeehc/xui-react/creative-media';
 关键词：动态表单、重复表单、增加一行、删除一行、最少行数、键值编辑、请求头、环境变量、重复键、FormRepeater、KeyValueEditor
 
 ```tsx
-import { FormRepeater, KeyValueEditor } from '@coffeehc/xui-react/dynamic-form';
+import { FormRepeater } from '@coffeehc/xui-react/form-repeater';
+import { KeyValueEditor } from '@coffeehc/xui-react/key-value-editor';
 ```
 
 FormRepeater 使用 items、itemKey、renderItem，宿主在 onAdd、onRemove 更新集合，min/max 约束行数。KeyValueEditor 使用 {id,key,value} 行数组，createId 由宿主生成行身份，空键与去掉首尾空白后的重复键阻止提交，name 提交完整行数组 JSON。[配置发布](../examples/foundations-v5-react/config-workbench.tsx) · [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
@@ -504,7 +505,7 @@ FormRepeater 使用 items、itemKey、renderItem，宿主在 onAdd、onRemove �
 关键词：JSON、JSON编辑、配置编辑、配置原文、JSON格式化、无效草稿、应用配置、差异、差异对比、文本差异、代码差异、行号、JsonEditor、DiffViewer
 
 ```tsx
-import { JsonEditor } from '@coffeehc/xui-react/dynamic-form';
+import { JsonEditor } from '@coffeehc/xui-react/json-editor';
 import { DiffViewer } from '@coffeehc/xui-react/diff-viewer';
 ```
 
@@ -515,7 +516,8 @@ JsonEditor 的 value 为受控原文，解析错误保留草稿并阻止原生�
 关键词：二维码、条码、条形码、扫码、发布单号、CODE128、编码图片、离线编码、QRCode、Barcode
 
 ```tsx
-import { QRCode, Barcode } from '@coffeehc/xui-react/machine-code';
+import { QRCode } from '@coffeehc/xui-react/qr-code';
+import { Barcode } from '@coffeehc/xui-react/barcode';
 ```
 
 value 为非空数据，label 提供图片名称。QRCode 可配置 L/M/Q/H 纠错等级，默认 M。Barcode 使用 CODE128，接收 ASCII，displayValue 控制原文显示。图片在本地生成，黑白信号与静区独立于主题，长条码保留像素分辨率并在自身区域横向滚动。[配置发布](../examples/foundations-v5-react/config-workbench.tsx) · [BROWSER-002](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)
@@ -525,7 +527,8 @@ value 为非空数据，label 提供图片名称。QRCode 可配置 L/M/Q/H 纠�
 关键词：看板、任务移列、拖放移列、未分类任务、禁用目标列、消息中心、未读消息、标为已读、Kanban、NotificationCenter
 
 ```tsx
-import { Kanban, NotificationCenter } from '@coffeehc/xui-react/work-queue';
+import { Kanban } from '@coffeehc/xui-react/kanban';
+import { NotificationCenter } from '@coffeehc/xui-react/notification-center';
 ```
 
 Kanban 的 columns、items 与 getColumnId 定义视图，onMove 交给宿主更新；未知列记录保留，原生选择器提供键盘与触屏操作路径。NotificationCenter 的 items 保留消息身份与 read 事实，onRead、onMarkAllRead 由宿主处理，feedback 呈现所属消息区的失败状态，关闭后回到消息入口。[配置发布](../examples/foundations-v5-react/config-workbench.tsx) · [BROWSER-002](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)

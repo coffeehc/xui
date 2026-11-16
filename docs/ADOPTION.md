@@ -350,6 +350,10 @@ setInterfaceScale(1); // 恢复100%
 
 ### 包与正式入口
 
+配置组件可直接导入 `/qr-code`、`/barcode`、`/form-repeater`、`/key-value-editor`、`/json-editor`、`/kanban`、`/notification-center`。原有 `/machine-code`、`/dynamic-form`、`/work-queue` 与根入口继续导出同一实现；生产构建会裁剪未使用的独立模块。二维码和条码分别只带各自编码依赖，普通字段、JSON 编辑及看板无需弹层选择器代码。独立消费者对八项组件的根入口、分组入口及细入口执行 23 组最终输出依赖和 gzip 预算检查，避免后续组件扩展污染轻量入口。
+
+静态导入负责按用量打包，页面懒加载由宿主显式决定。可参考[工作台入口](../examples/foundations-v5-react/app.tsx)及其[页面与样式清单](../examples/foundations-v5-react/pages.json)：首屏只导入 critical.css，当前页面的 JS 与可选 CSS 通过公共 createModuleResource 一起加载，失败显示在入口并由用户重试，离开页面释放样式。构建器按同一清单输出各页面入口和公共样式，浏览器无需下载其他工作台。仅使用二维码时可导入 `/qr-code`，并加载 critical.css 与 configuration-tools.css；使用消息弹层时还需 floating.css。
+
 全部包 private、ESM；本地 npm pack 用于验证，不发布。没有 CommonJS、SSR hydration 或子树主题支持声明。
 
 | 包 | 正式入口 | 职责 |

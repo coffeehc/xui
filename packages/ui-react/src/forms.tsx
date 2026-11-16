@@ -1,4 +1,4 @@
-import {FieldContext, useField} from './field-context.js';
+import {FieldContext, useField, markFieldControl, isFieldControl} from './field-context.js';
 import type {IconShape} from './icon-shape.js';
 import * as React from 'react';
 import {bindTextareaAutoResize,type TextareaAutoResizeOptions} from './textarea.js';
@@ -88,7 +88,7 @@ function FieldFrame({ label, children, help, error, required = false, controlId,
             children?: React.ReactNode;
         }>(child))
             continue;
-        if ([Input, Textarea, NativeSelect, SimpleSelect, Checkbox, Radio, Switch, SelectableCard, 'input', 'textarea', 'select'].includes(child.type as never) && child.props.id)
+        if (isFieldControl(child.type) && child.props.id)
             return child.props.id;
         if (child.type !== Fieldset) {
             const nested = childId(child.props.children);
@@ -104,14 +104,14 @@ function FieldFrame({ label, children, help, error, required = false, controlId,
     {help && <FieldHelp id={`${id}-help`}>{help}</FieldHelp>}{error && <FieldStatus tone="error" id={`${id}-error`}>{error}</FieldStatus>}
   </div></FieldContext.Provider>;
 }
-export const Field = Object.assign(FieldFrame, { Root: FieldRoot, Label: FieldLabel, Control: FieldControl, Help: FieldHelp, Status: FieldStatus });
+export const Field = /* @__PURE__ */ Object.assign(FieldFrame, { Root: FieldRoot, Label: FieldLabel, Control: FieldControl, Help: FieldHelp, Status: FieldStatus });
 export type InputProps=React.ComponentProps<'input'>&{controlSize?:ControlSize;controlProps?:ControlPartProps};
-export function Input({className,controlSize,controlProps,style,...props}:InputProps) { const size=useControlSize(controlSize);return <input {...props} {...useField(props)} data-control-size={size} data-xui-component="input" data-xui-part="control" className={cx('xui-input',className,controlProps?.className)} style={{...style,...controlProps?.style}} />; }
+export const Input = /* @__PURE__ */ markFieldControl(function Input({className,controlSize,controlProps,style,...props}:InputProps) { const size=useControlSize(controlSize);return <input {...props} {...useField(props)} data-control-size={size} data-xui-component="input" data-xui-part="control" className={cx('xui-input',className,controlProps?.className)} style={{...style,...controlProps?.style}} />; });
 export type TextareaProps=React.ComponentProps<'textarea'>&{
   /** Opt in with a row cap. Default scrolling and native resize remain unchanged when omitted. */
   autoResize?:TextareaAutoResizeOptions;controlSize?:ControlSize;controlProps?:ControlPartProps;
 };
-export function Textarea({className,autoResize,ref,controlSize,controlProps,style,...props}:TextareaProps) {
+export const Textarea = /* @__PURE__ */ markFieldControl(function Textarea({className,autoResize,ref,controlSize,controlProps,style,...props}:TextareaProps) {
   const size=useControlSize(controlSize);
   const input=React.useRef<HTMLTextAreaElement>(null),binding=React.useRef<ReturnType<typeof bindTextareaAutoResize>|null>(null);
   React.useImperativeHandle(ref,()=>input.current!);
@@ -119,12 +119,12 @@ export function Textarea({className,autoResize,ref,controlSize,controlProps,styl
   React.useLayoutEffect(()=>{if(enabled)binding.current=bindTextareaAutoResize(input.current!,autoResize!);return()=>{binding.current?.destroy();binding.current=null;};},[enabled]);
   React.useLayoutEffect(()=>{if(autoResize)binding.current?.update(autoResize);});
   return <textarea ref={input} {...props} {...useField(props)} data-control-size={size} data-xui-component="textarea" data-xui-part="control" className={cx('xui-textarea',className,controlProps?.className)} style={{...style,...controlProps?.style}} />;
-}
-export function NativeSelect({className,controlSize,controlProps,style,...props}: React.ComponentProps<'select'>&{controlSize?:ControlSize;controlProps?:ControlPartProps}) { const size=useControlSize(controlSize);return <select {...props} {...useField(props)} data-xui-component="select" data-xui-part="control" data-control-size={size} className={cx('xui-select',className,controlProps?.className)} style={{...style,...controlProps?.style}} />; }
+});
+export const NativeSelect = /* @__PURE__ */ markFieldControl(function NativeSelect({className,controlSize,controlProps,style,...props}: React.ComponentProps<'select'>&{controlSize?:ControlSize;controlProps?:ControlPartProps}) { const size=useControlSize(controlSize);return <select {...props} {...useField(props)} data-xui-component="select" data-xui-part="control" data-control-size={size} className={cx('xui-select',className,controlProps?.className)} style={{...style,...controlProps?.style}} />; });
 /** Themed popup selection with the same form values/events as NativeSelect. */
-export function SimpleSelect(props:React.ComponentProps<'select'>&{controlSize?:ControlSize;/** Display only when no option is selected; does not add a form value. */placeholder?:string;controlProps?:ControlPartProps}){
+export const SimpleSelect = /* @__PURE__ */ markFieldControl(function SimpleSelect(props:React.ComponentProps<'select'>&{controlSize?:ControlSize;/** Display only when no option is selected; does not add a form value. */placeholder?:string;controlProps?:ControlPartProps}){
  return <SimpleSelectControl {...props} {...useField(props)}/>;
-}
+});
 export type ChoiceProps = Omit<React.ComponentProps<'input'>,'type' | 'children'> & { label: React.ReactNode;controlSize?:ControlSize };
 function Choice({label,className,labelClassName,kind,controlSize,readOnly,onClickCapture,onKeyDownCapture,onChange,...props}: ChoiceProps & {kind:'checkbox'|'radio'|'switch';labelClassName?:string}) {
   const fieldProps = useField(props),size=useControlSize(controlSize);
@@ -132,13 +132,13 @@ function Choice({label,className,labelClassName,kind,controlSize,readOnly,onClic
     onClickCapture={event=>{onClickCapture?.(event);if(readOnly)event.preventDefault();}} onKeyDownCapture={event=>{onKeyDownCapture?.(event);if(readOnly&&(event.key===' '||kind==='radio'&&event.key.startsWith('Arrow')))event.preventDefault();}} onChange={event=>{if(!readOnly)onChange?.(event);}}
     type={kind === 'radio' ? 'radio' : 'checkbox'} role={kind === 'switch' ? 'switch' : undefined} className={cx('xui-choice',className)} />{label}</label>;
 }
-export function Checkbox(props: ChoiceProps) { return <Choice {...props} kind="checkbox" />; }
-export function Radio(props: ChoiceProps) { return <Choice {...props} kind="radio" />; }
-export function Switch(props: ChoiceProps) { return <Choice {...props} kind="switch" />; }
+export const Checkbox = /* @__PURE__ */ markFieldControl(function Checkbox(props: ChoiceProps) { return <Choice {...props} kind="checkbox" />; });
+export const Radio = /* @__PURE__ */ markFieldControl(function Radio(props: ChoiceProps) { return <Choice {...props} kind="radio" />; });
+export const Switch = /* @__PURE__ */ markFieldControl(function Switch(props: ChoiceProps) { return <Choice {...props} kind="switch" />; });
 
 /** 整张卡片均可激活原生选项，相关选项用 Fieldset 分组。 */
 export type SelectableCardProps = ChoiceProps & {type:'radio'|'checkbox'; description?:React.ReactNode};
-export function SelectableCard({type, label, description, 'aria-labelledby': labelledBy, 'aria-describedby': describedBy, ...props}: SelectableCardProps) {
+export const SelectableCard = /* @__PURE__ */ markFieldControl(function SelectableCard({type, label, description, 'aria-labelledby': labelledBy, 'aria-describedby': describedBy, ...props}: SelectableCardProps) {
   const id = React.useId();
   const hasDescription = hasContent(description);
   return <Choice {...props} kind={type} labelClassName="xui-selectable-card"
@@ -148,7 +148,7 @@ export function SelectableCard({type, label, description, 'aria-labelledby': lab
       <span id={id}>{label}</span>
       {hasDescription && <span id={id + '-description'} className="xui-help">{description}</span>}
     </span>}/>;
-}
+});
 
 export type FieldsetProps=React.ComponentProps<'fieldset'> & {legend:React.ReactNode;help?:React.ReactNode;error?:React.ReactNode;/** Stack form groups without changing the default inline choice layout. */layout?:'inline'|'stack'};
 /** Groups several choices; unlike Field, never assigns one id to several inputs. */

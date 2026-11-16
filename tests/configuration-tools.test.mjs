@@ -7,11 +7,19 @@ import {DiffViewer} from '@coffeehc/xui-react/diff-viewer';
 import {QRCode,Barcode} from '@coffeehc/xui-react/machine-code';
 import {Kanban,NotificationCenter} from '@coffeehc/xui-react/work-queue';
 import * as root from '@coffeehc/xui-react';
+import {FormRepeater} from '@coffeehc/xui-react/form-repeater';
+import {KeyValueEditor} from '@coffeehc/xui-react/key-value-editor';
+import {JsonEditor} from '@coffeehc/xui-react/json-editor';
+import {QRCode as DirectQRCode} from '@coffeehc/xui-react/qr-code';
+import {Barcode as DirectBarcode} from '@coffeehc/xui-react/barcode';
+import {Kanban as DirectKanban} from '@coffeehc/xui-react/kanban';
+import {NotificationCenter as DirectNotificationCenter} from '@coffeehc/xui-react/notification-center';
 
 test('八项配置组件的根入口与子入口使用同一实现',()=>{
   const components={...forms,DiffViewer,QRCode,Barcode,Kanban,NotificationCenter};
   assert.equal(Object.keys(components).length,8);
   for(const [name,component] of Object.entries(components))assert.equal(root[name],component,name);
+  for(const [name,component] of Object.entries({FormRepeater,KeyValueEditor,JsonEditor,QRCode:DirectQRCode,Barcode:DirectBarcode,Kanban:DirectKanban,NotificationCenter:DirectNotificationCenter}))assert.equal(root[name],component,name);
 });
 
 test('动态行以稳定身份渲染并拒绝重复 ID 与错误的数量约束',()=>{

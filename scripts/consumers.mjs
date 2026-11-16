@@ -11,6 +11,8 @@ import { gzipSync } from 'node:zlib';
 import { collectPublicAPI } from './public-api.mjs';
 import { sourceGeneration } from './source-generation.mjs';
 import {measurePasswordStrength} from './password-strength-budget.mjs';
+import {measureComponentBudgets} from './component-budgets.mjs';
+import {initialOutputs,contributingInputs} from './bundle-graph.mjs';
 // Consumer sources reference the current main checkout; only package installs and
 // compiler output live in this cache. Never create a second source generation.
 const build=options=>bundle({...options,preserveSymlinks:true});
@@ -702,9 +704,28 @@ await writeFile('.consumers/latest.json', JSON.stringify({ runDirectory }, null,
     for (const name of ['foundations-v5', 'card-group', 'calendar-month', 'menu-danger', 'row-events', 'date-time', 'page-composition', 'query-page', 'bootstrap', 'theme-presets', 'sidebar-reveal','text-actions','navigation-tones','public-capabilities','charts']) {
         const directory = resolve(cwd, name), output = resolve('dist/' + name + '-' + kind);
         await cp('examples/' + name + '-' + kind, directory, { recursive: true });
-        const result = await build({ entryPoints: [directory + '/app.' + ('tsx')], outdir: output, bundle: true, format: 'esm', platform: 'browser', target: 'es2022', jsx: 'automatic', minify: true, metafile: true, define: { 'process.env.NODE_ENV': '"production"' } });
+        const pages=name==='foundations-v5'?JSON.parse(await readFile(directory+'/pages.json','utf8')):null;
+        const entryPoints=pages?{app:directory+'/app.tsx',...Object.fromEntries(Object.entries(pages).map(([key,page])=>['pages/'+key,directory+'/'+page.source]))}:[directory+'/app.tsx'];
+        const result = await build({ entryPoints, outdir: output, splitting:!!pages,chunkNames:'chunks/[name]-[hash]',bundle: true, format: 'esm', platform: 'browser', target: 'es2022', jsx: 'automatic', minify: true, metafile: true, define: { 'process.env.NODE_ENV': '"production"' } });
         assert(Object.keys(result.metafile.inputs).every(file => resolve(file).startsWith(cwd + '/')), 'Interaction consumer escaped standalone install');
         assert(!Object.keys(result.metafile.inputs).some(file => file.endsWith('.css') && !file.includes('/@coffeehc/xui-theme/') && !(name==='theme-presets'&&resolve(file)===directory+'/layout.css')), 'Interaction consumer requires private CSS');
+        if(pages){
+          const initial=initialOutputs(result.metafile,output+'/app.js');
+          const inputs=contributingInputs(Object.fromEntries(Object.entries(result.metafile.outputs).filter(([path])=>initial.has(resolve(path)))));
+          assert(![...initial].some(path=>path.startsWith(output+'/pages/')),'A deferred page entered the bootstrap graph');
+          assert(!inputs.some(({path})=>/\/node_modules\/(?:qrcode|jsbarcode|diff|react-markdown|remark-gfm|d3(?:-[^/]+)?)\//.test(path)),'An optional page dependency entered the bootstrap graph');
+          let gzip=0;for(const path of initial)gzip+=gzipSync(await readFile(path)).length;
+          assert(gzip<=96*1024,`Page bootstrap gzip budget: ${gzip}/${96*1024}`);
+          const styles=[...new Set(Object.values(pages).flatMap(page=>page.styles))];
+          for(const part of styles)await copyFile(require.resolve('@coffeehc/xui-theme/'+part+'.css'),output+'/styles/'+part+'.css');
+          const loadedPages={};
+          for(const key of Object.keys(pages)){
+            const files=new Set([...initial,...initialOutputs(result.metafile,output+'/pages/'+key+'.js')]);
+            let pageGzip=0;for(const path of files)pageGzip+=gzipSync(await readFile(path)).length;
+            loadedPages[key]={javascriptGzip:pageGzip,files:[...files].map(path=>relative(output,path))};
+          }
+          performance.modularPages={bootstrapJsGzip:gzip,budgetGzip:96*1024,bootstrapFiles:[...initial].map(path=>relative(output,path)),pages,loadedPages};
+        }
         if(name==='charts'){
           const javascriptGzip=gzipSync(await readFile(output+'/app.js')).length,cssGzip=gzipSync(await readFile(output+'/app.css')).length;
           assert(javascriptGzip<=performance.budgets.chartJsGzip,`Chart consumer JS gzip budget: ${javascriptGzip}/${performance.budgets.chartJsGzip}`);
@@ -750,18 +771,7 @@ await writeFile('.consumers/latest.json', JSON.stringify({ runDirectory }, null,
     await copyFile(require.resolve('@coffeehc/xui-runtime/init.js'), `${output}/theme-init.js`);
     await copyFile(require.resolve('@coffeehc/xui-theme/floating.css'), `${output}/optional.css`);
     execFileSync('node', [`${root}/node_modules/typescript/bin/tsc`, '--preserveSymlinks','--noEmit', '--strict', '--skipLibCheck', '--target', 'es2022', '--moduleResolution', 'bundler', '--module', 'esnext', '--jsx', 'react-jsx', 'foundation/app.tsx', 'foundation/heavy-panel.tsx'], { cwd, stdio: 'inherit' });
-    const files = built.metafile.outputs;
-    const initial = new Set();
-    function visit(path) {
-        const normalized = resolve(path);
-        if (initial.has(normalized))
-            return;
-        initial.add(normalized);
-        for (const item of files[Object.keys(files).find(file => resolve(file) === normalized)]?.imports ?? [])
-            if (!item.external && item.kind === 'import-statement')
-                visit(item.path);
-    }
-    visit(`${output}/app.js`);
+    const initial=initialOutputs(built.metafile,`${output}/app.js`);
     let initialJs = 0, initialJsGzip = 0;
     for (const file of initial) {
         const bytes = await readFile(file);
@@ -784,13 +794,14 @@ await writeFile('.consumers/latest.json', JSON.stringify({ runDirectory }, null,
     await writeFile(`${output}/metafile.json`, JSON.stringify(built.metafile, null, 2));
     for (const entry of ['', '/button']) {
         const only = await build({ stdin: { contents: `import {Button} from '@coffeehc/xui-react${entry}';window.xuiButton=Button;`, resolveDir: cwd, sourcefile: 'button-only.js' }, bundle: true, format: 'esm', minify: true, write: false, metafile: true, platform: 'browser', target: 'es2022', define: { 'process.env.NODE_ENV': '"production"' } });
-        const contributing = Object.values(only.metafile.outputs).flatMap(file => Object.entries(file.inputs).filter(([, data]) => data.bytesInOutput > 0).map(([path, data]) => ({ path, bytesInOutput: data.bytesInOutput })));
+        const contributing = contributingInputs(only.metafile.outputs);
         assert(!contributing.some(file => /\/(?:dialog|tabs|menu|popover|combobox|select|toast)\/|\/dist\/(?:toggle-group|avatar|accordion|scroll-area|calendar|command|widgets-dom|sheet|alert-dialog|context-menu|download|api-key-http|business-log-http|auth|login|login-dom|business-log|business-log-dom|structured-log|structured-log-dom|api-key|api-key-dom|dialog|tabs|menu|menu-layout|navigation|breadcrumbs|carousel|popover|combobox|select|toast)\.js/.test(file.path)), 'Button-only includes unrelated component code');
         assert(!contributing.some(file=>/\/node_modules\/d3(?:-[^/]+)?\//.test(file.path)), 'Button-only includes optional D3 code');
         const bytes = only.outputFiles[0].contents, minified = bytes.length, gzip = gzipSync(bytes).length;
         assert(minified <= performance.budgets.buttonMinified && gzip <= performance.budgets.buttonGzip, 'Button-only size budget');
         performance.button.push({ entry: entry || 'root', minified, gzip, contributing: contributing.map(file => ({ ...file, path: file.path.replace(cwd + '/', '') })) });
     }
+    performance.components=await measureComponentBudgets(cwd);
     console.log(`${kind}: tarballs installed, built exports and types consumed; no source aliases.`);
 }
 await writeFile('.artifacts/performance-baseline.json', JSON.stringify(performance, null, 2) + '\n');

@@ -1,12 +1,16 @@
 import * as React from 'react';
 import {Button} from '@coffeehc/xui-react/button';
 import {DiffViewer} from '@coffeehc/xui-react/diff-viewer';
-import {FormRepeater, JsonEditor, KeyValueEditor} from '@coffeehc/xui-react/dynamic-form';
+import {FormRepeater} from '@coffeehc/xui-react/form-repeater';
+import {JsonEditor} from '@coffeehc/xui-react/json-editor';
+import {KeyValueEditor} from '@coffeehc/xui-react/key-value-editor';
 import {Input} from '@coffeehc/xui-react/forms';
-import {Barcode, QRCode} from '@coffeehc/xui-react/machine-code';
+import {Barcode} from '@coffeehc/xui-react/barcode';
+import {QRCode} from '@coffeehc/xui-react/qr-code';
 import {Container, Grid, PageHeader, Stack, Toolbar} from '@coffeehc/xui-react/layout';
 import {Typography} from '@coffeehc/xui-react/display';
-import {Kanban, NotificationCenter} from '@coffeehc/xui-react/work-queue';
+import {Kanban} from '@coffeehc/xui-react/kanban';
+import {NotificationCenter} from '@coffeehc/xui-react/notification-center';
 
 type CheckStep={id:string;title:string;owner:string};
 type EnvironmentEntry={id:string;key:string;value:string};

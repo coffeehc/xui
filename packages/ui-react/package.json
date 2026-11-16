@@ -314,6 +314,34 @@
     "./work-queue": {
       "types": "./dist/work-queue.d.ts",
       "import": "./dist/work-queue.js"
+    },
+    "./qr-code": {
+      "types": "./dist/qr-code.d.ts",
+      "import": "./dist/qr-code.js"
+    },
+    "./barcode": {
+      "types": "./dist/barcode.d.ts",
+      "import": "./dist/barcode.js"
+    },
+    "./form-repeater": {
+      "types": "./dist/form-repeater.d.ts",
+      "import": "./dist/form-repeater.js"
+    },
+    "./key-value-editor": {
+      "types": "./dist/key-value-editor.d.ts",
+      "import": "./dist/key-value-editor.js"
+    },
+    "./json-editor": {
+      "types": "./dist/json-editor.d.ts",
+      "import": "./dist/json-editor.js"
+    },
+    "./kanban": {
+      "types": "./dist/kanban.d.ts",
+      "import": "./dist/kanban.js"
+    },
+    "./notification-center": {
+      "types": "./dist/notification-center.d.ts",
+      "import": "./dist/notification-center.js"
     }
   },
   "types": "./dist/index.d.ts",

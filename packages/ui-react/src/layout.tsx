@@ -66,7 +66,7 @@ export function GridItem({ span, style, ...props }: React.ComponentProps<'div'> 
         throw new RangeError('Grid span must be a positive integer');
     return <div {...props} style={{ ...(span ? { gridColumn: span === 'full' ? '1 / -1' : `span ${span}` } : {}), ...style }}/>;
 }
-export const Grid = Object.assign(GridRoot, { Item: GridItem });
+export const Grid = /* @__PURE__ */ Object.assign(GridRoot, { Item: GridItem });
 /** A form's own width determines one or at most two columns; it never changes field order or state. */
 export type FormGridProps = React.ComponentProps<'div'> & {
     columns?: 1 | 2;
@@ -78,7 +78,7 @@ export type FormGridItemProps = React.ComponentProps<'div'> & {
 function FormGridRoot({ columns = 2, className, ...props }: FormGridProps) { return <div {...props} data-columns={columns} className={cx('xui-form-grid', className)}/>; }
 function FormGridItem({ span, className, ...props }: FormGridItemProps) { return <div {...props} data-span={span} className={cx('xui-form-item', className)}/>; }
 /** Use Item span="full" for long content and confirmations; Field still owns labels and errors. */
-export const FormGrid = Object.assign(FormGridRoot, { Item: FormGridItem });
+export const FormGrid = /* @__PURE__ */ Object.assign(FormGridRoot, { Item: FormGridItem });
 /** Secondary actions precede the primary group in DOM order; both groups wrap without stretching buttons. */
 export type FormActionsProps = React.ComponentProps<'div'> & {
     secondary?: React.ReactNode;
@@ -108,7 +108,7 @@ export function ToolbarGroup({ align = 'start', grow = false, wrap = true, gap =
     const size = useControlSize();
     return <div {...props} data-control-size={size} data-xui-component="toolbar" data-xui-part="group" className={cx('xui-toolbar-group', className)} style={{ justifyContent: align === 'start' ? 'flex-start' : align === 'end' ? 'flex-end' : 'center', flexGrow: grow ? 1 : 0, flexWrap: wrap ? 'wrap' : 'nowrap', gap: spaceValue(gap), ...style }}/>;
 }
-export const Toolbar = Object.assign(ToolbarRoot, { Group: ToolbarGroup });
+export const Toolbar = /* @__PURE__ */ Object.assign(ToolbarRoot, { Group: ToolbarGroup });
 export type PageHeaderProps=Omit<React.ComponentProps<'header'>,'title'> & {title:React.ReactNode;description?:React.ReactNode;actions?:React.ReactNode;meta?:React.ReactNode};
 export function PageHeader({title,description,actions,meta,className,...props}:PageHeaderProps){return <header {...props} className={cx('xui-page-header',className)}><div className="xui-page-header-main"><h1>{title}</h1>{hasContent(description)&&<p>{description}</p>}{hasContent(meta)&&<div className="xui-page-header-meta">{meta}</div>}</div>{hasContent(actions)&&<div className="xui-toolbar">{actions}</div>}</header>;}
 export type SectionProps=Omit<React.ComponentProps<'section'>,'title'> & {title?:React.ReactNode;actions?:React.ReactNode};

@@ -198,6 +198,8 @@
 
 2026-11-16 补充 8 项通用组件，React 根入口大写组件导出从 200 增至 208。新增 dynamic-form、diff-viewer、machine-code、work-queue 四个子入口。复用 Field、Textarea、Toolbar、Table、Popover、Badge 和受控表单默认值同步，键值编辑再复用本批 FormRepeater。
 
+按需加载优化后，另有 qr-code、barcode、form-repeater、key-value-editor、json-editor、kanban、notification-center 七个细入口。分组及根入口保留相同实现，组件数量仍为 208；二维码与条码的编码依赖分离，普通字段与看板不再带入弹层选择器。[入口与页面加载约定](ADOPTION.md#包与正式入口)
+
 | 页面任务 | 新增组件 | 公开约定 |
 | --- | --- | --- |
 | 动态增加和删除表单行 | FormRepeater | 宿主持有稳定行身份和数据，组件处理数量约束与增删后的焦点。 |
