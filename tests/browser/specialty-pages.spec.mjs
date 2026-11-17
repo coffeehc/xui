@@ -2,7 +2,7 @@ import {test,expect,chromium} from '@playwright/test';
 import {chromiumLaunchOptions} from './chromium-launch-options.mjs';
 const pages={visualization:'图表记录分析',writing:'记录正文编辑',lab:'记录协作与诊断'};
 for(const mode of ['light','dark'])for(const narrow of [false,true])for(const [key,title]of Object.entries(pages)){
- test(`正式专项页 ${key} ${mode} ${narrow?'窄屏200%文字':'桌面'}`,async({page})=>{
+ test(`正式专项页 ${key} ${mode} ${narrow?'窄屏200%文字':'桌面'}`,async({page,browserName})=>{
   const errors=[],requested=[];page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{const path=new URL(request.url()).pathname;if(path.includes('/foundations-v5-react/pages/'))requested.push(path);});
   await page.setViewportSize({width:narrow?390:1280,height:900});await page.goto(`/foundations-v5-react/?${key}`);await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible();
   await page.evaluate(({mode,narrow})=>{document.documentElement.dataset.theme=mode;document.documentElement.style.setProperty('--font-scale',narrow?'2':'1');}, {mode,narrow});
@@ -15,11 +15,12 @@ for(const mode of ['light','dark'])for(const narrow of [false,true])for(const [k
   }else{
    const first=page.locator('.xui-chart').first();await expect(first.locator('[data-xui-chart-part=bar]')).toHaveCount(3);await first.locator('[data-xui-chart-part=dataToggle]').click();await expect(first.getByRole('table')).toBeVisible();await expect(page.locator('.xui-chart-candle')).toHaveCount(2);await expect(page.locator('.xui-chart-plot[data-motion=enter],.xui-chart-plot[data-motion=update]')).toHaveCount(0);for(const tick of await page.locator('.xui-chart-tick').allTextContents())expect(tick).not.toMatch(/\.\d{10}/);
   }
-  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)).toBeLessThanOrEqual(1);expect([...new Set(requested)]).toEqual([`/foundations-v5-react/pages/${key}.js`]);expect(errors).toEqual([]);if(mode==='dark'&&!narrow)await page.screenshot({path:`.artifacts/specialty-${key}.png`,fullPage:true});
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)).toBeLessThanOrEqual(1);expect([...new Set(requested)]).toEqual([`/foundations-v5-react/pages/${key}.js`]);expect(errors).toEqual([]);if(mode==='dark'&&!narrow)await page.screenshot({path:`.artifacts/specialty-${browserName}-${key}.png`,fullPage:true});
  });
 }
 
-for(const [key,title]of Object.entries(pages))test(`正式专项页 ${key} 真正浏览器200%缩放`,async({},info)=>{
+for(const [key,title]of Object.entries(pages))test(`正式专项页 ${key} 真正浏览器200%缩放`,async({browserName},info)=>{
+ test.skip(browserName!=='chromium','真正浏览器缩放使用 Chrome 设置；跨引擎文字放大由前面的用例覆盖。');
  test.setTimeout(60000);const context=await chromium.launchPersistentContext('',{...chromiumLaunchOptions,headless:true,chromiumSandbox:true,viewport:null,args:['--window-size=1280,900']});
  try{
   const page=await context.newPage();await page.goto(`http://127.0.0.1:4173/foundations-v5-react/?${key}`);await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible();const before=await page.evaluate(()=>({dpr:devicePixelRatio,font:getComputedStyle(document.documentElement).fontSize}));

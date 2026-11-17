@@ -5,6 +5,30 @@ const code=createFixture(`import {CodeEditor} from '@coffeehc/xui-react/code-edi
 const lab=createFixture(`import {Comments,CommentComposer,EmojiPicker,Schedule,LogStream} from '@coffeehc/xui-react/lab';import {Button} from '@coffeehc/xui-react/button';`);
 const charts=createFixture(`import {Chart,AreaChart,DotChart,DonutChart,ScatterChart,CandlestickChart} from '@coffeehc/xui-react/chart';import {ThemeScope,compileComponentTheme} from '@coffeehc/xui-react/layout';`);
 
+// 直接模拟预编辑 DOM 与 InputEvent；Firefox 的 insertText 驱动会自行结束组合，不能混用。
+async function composeDraft(input,text){
+ await input.dispatchEvent('compositionstart',{data:''});
+ await input.dispatchEvent('compositionupdate',{data:text});
+ await input.evaluate((node,text)=>{
+  const before=new InputEvent('beforeinput',{bubbles:true,cancelable:true,inputType:'insertCompositionText',data:text,isComposing:true});
+  if(!node.dispatchEvent(before))return;
+  const selection=node.ownerDocument.getSelection(),range=selection.getRangeAt(0);
+  range.deleteContents();
+  if(range.startContainer.nodeType===Node.TEXT_NODE){const leaf=range.startContainer,offset=range.startOffset;leaf.insertData(offset,text);range.setStart(leaf,offset+text.length);}
+  else{const leaf=node.ownerDocument.createTextNode(text);range.insertNode(leaf);range.setStart(leaf,text.length);}
+  range.collapse(true);selection.removeAllRanges();selection.addRange(range);
+  node.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertCompositionText',data:text,isComposing:true}));
+ },text);
+}
+async function commitDraft(input,text,browserName){
+ await input.evaluate((node,{text,browserName})=>{
+  node.dispatchEvent(new CompositionEvent('compositionend',{data:text,bubbles:true}));
+  // 两个引擎在 compositionend 后还会发送原生提交事件，需保留 InputEvent 的 inputType。
+  if(browserName==='webkit')node.dispatchEvent(new InputEvent('beforeinput',{bubbles:true,cancelable:true,inputType:'insertFromComposition',data:text,isComposing:false}));
+  if(browserName==='webkit'||browserName==='firefox')node.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:browserName==='webkit'?'insertFromComposition':'insertCompositionText',data:text,isComposing:false}));
+ },{text,browserName});
+}
+
 test('Lexical 编辑、格式、历史和表单确认使用同一文档，并关联字段描述',async({page})=>{
  await rich(page,`function App(){const [value,setValue]=React.useState(()=>createRichTextState('原文')),[submitted,setSubmitted]=React.useState('');return <form onSubmit={e=>{e.preventDefault();setSubmitted(new FormData(e.currentTarget).get('body'));}}><RichTextEditor label="正文" value={value} onValueChange={setValue} name="body" required fieldProps={{help:'正文帮助'}}/><Button type="submit">保存</Button><output>{submitted}</output></form>;}`);
  const input=page.getByRole('textbox',{name:'正文',exact:true});await expect(input).toHaveText('原文');
@@ -31,9 +55,9 @@ test('Lexical required、reset 与损坏文档后的恢复可达',async({page})=
  await page.evaluate(()=>window.test.corrupt());await expect(input).toHaveAttribute('contenteditable','false');await expect(page.getByText('无法读取此文档',{exact:true})).toBeVisible();await page.evaluate(()=>window.test.recover());await expect(input).toHaveText('恢复');await expect(input).toHaveAttribute('contenteditable','true');
 });
 
-test('Lexical 组合输入不在组合中回滚，完成后按宿主确认值恢复',async({page})=>{
+test('Lexical 组合输入不在组合中回滚，完成后按宿主确认值恢复',async({page,browserName})=>{
  await rich(page,`function App(){const value=React.useMemo(()=>createRichTextState('确认'),[]);return <RichTextEditor label="正文" value={value} onValueChange={()=>{}}/>;}`);
- const input=page.getByRole('textbox',{name:'正文',exact:true});await input.click();await input.press('End');await input.dispatchEvent('compositionstart',{data:''});await page.keyboard.insertText('组字');await expect(input).toContainText('组字');await input.dispatchEvent('compositionend',{data:'组字'});await expect(input).toHaveText('确认');
+ const input=page.getByRole('textbox',{name:'正文',exact:true});await input.click();await input.press('End');await composeDraft(input,'组字');await expect(input).toContainText('组字');await commitDraft(input,'组字',browserName);await expect(input).toHaveText('确认');
 });
 
 test('CodeMirror 语言扩展、撤销重做、字段帮助和原生表单提交一致',async({page})=>{
@@ -85,9 +109,9 @@ test('混合标记共享坐标、面积缺口与数值间距真实，受控数�
  const plot=page.locator('#scatter svg');await plot.focus();await plot.press('End');await expect(page.locator('#scatter .xui-chart-inspection')).toContainText('(10, 1)');
 });
 
-test('CodeMirror 组合输入完成后才对拒绝值恢复，reset 与外部表单保持确认值',async({page})=>{
+test('CodeMirror 组合输入完成后才对拒绝值恢复，reset 与外部表单保持确认值',async({page,browserName})=>{
  await code(page,`function App(){const [value,setValue]=React.useState('确认'),[accept,setAccept]=React.useState(false);window.test={setAccept};return <><form id="external" onReset={()=>setValue('重置确认')}/><CodeEditor label="配置" name="code" form="external" value={value} onValueChange={next=>{if(accept)setValue(next);}}/><Button form="external" type="reset">重置外部表单</Button></>;}`);
- const input=page.getByRole('textbox',{name:'配置',exact:true});await expect(input).toHaveText('确认');await input.click();await input.press('End');await input.dispatchEvent('compositionstart',{data:''});await page.keyboard.insertText('组字');await expect(input).toContainText('组字');await input.dispatchEvent('compositionend',{data:'组字'});await expect(input).toHaveText('确认');
+ const input=page.getByRole('textbox',{name:'配置',exact:true});await expect(input).toHaveText('确认');await input.click();await input.press('End');await composeDraft(input,'组字');await expect(input).toContainText('组字');await commitDraft(input,'组字',browserName);await expect(input).toHaveText('确认');
  await page.getByRole('button',{name:'重置外部表单',exact:true}).click();await expect(input).toHaveText('重置确认');expect(await page.locator('#external').evaluate(node=>new FormData(node).get('code'))).toBe('重置确认');
 });
 
