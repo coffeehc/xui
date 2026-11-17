@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile,writeFile,rm,rename} from 'node:fs/promises';
 import {resolve} from 'node:path';
-import {spawn} from 'node:child_process';
+import {spawn,execFileSync} from 'node:child_process';
+import {sourceGeneration} from '../../scripts/source-generation.mjs';
 import {checkContract} from '../../scripts/tokens.mjs';
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 // An edit to package metadata must rebuild even in an unversioned checkout.
@@ -16,7 +17,7 @@ function editDescription(text) {
 // total work. Keep each build's 30-second deadline and every recovery assertion unchanged.
 test('real watch rebuilds CSS, tokens, TSX, declarations and init; errors preserve the last generation and recover', {timeout:300000},async()=>{
  // 只验证当前工作区，内存中保存待改文件的原文；不复制源码或另建构建版本。
- const fixture=process.cwd(),originals=new Map();let child,log='';
+ const fixture=process.cwd(),originals=new Map(),initialGeneration=(await sourceGeneration()).sourceSha256;let child,log='';
  const paths=['docs/DESIGN.md','docs/design-source.json','packages/theme/src/button.css','packages/runtime/src/theme-service.ts','packages/runtime/src/theme.ts','packages/ui-react/src/button.tsx','scripts/tokens.mjs','packages/ui-react/package.json'];
  for(const path of paths)originals.set(path,await readFile(path));
  try{
@@ -67,5 +68,16 @@ test('real watch rebuilds CSS, tokens, TSX, declarations and init; errors preser
   await status(state=>state.state==='error');assert.equal(JSON.parse(await readFile(resolve(fixture,'.artifacts/latest-build.json'))).sourceSha256,sha);assert.equal(JSON.parse(await readFile(resolve(fixture,'packages/runtime/dist/build.json'))).sourceSha256,sha);
   await writeFile(resolve(fixture,'packages/runtime/src/theme.ts'),good+'\n// 恢复后的构建代次\n');
   current=await status(state=>state.state==='success'&&state.sourceSha256!==sha);assert.match(log,/BUILD_ERROR/);assert.match(log,/BUILD_SUCCESS/);
- }finally{if(child){child.kill('SIGTERM');await Promise.race([new Promise(resolve=>child.once('exit',resolve)),sleep(2000)]);if(child.exitCode===null)child.kill('SIGKILL');}for(const [path,contents]of originals)await writeFile(path,contents);for(const path of paths)await rm(path+'.next',{force:true});}
+ }finally{
+  if(child){child.kill('SIGTERM');await Promise.race([new Promise(resolve=>child.once('exit',resolve)),sleep(2000)]);if(child.exitCode===null)child.kill('SIGKILL');}
+  for(const [path,contents]of originals)await writeFile(path,contents);
+  for(const path of paths)await rm(path+'.next',{force:true});
+  assert.equal((await sourceGeneration()).sourceSha256,initialGeneration,'Watch must restore the exact original source generation');
+  // 清理同时恢复正常包与预览，不能把测试中间代次交给下一步消费者。
+  execFileSync(process.execPath,['scripts/dev-build.mjs'],{cwd:fixture,stdio:'pipe',timeout:30000});
+  const restored=JSON.parse(await readFile('.artifacts/dev-build-result.json','utf8'));
+  assert.equal(restored.sourceSha256,initialGeneration);
+  for(const name of ['theme','runtime','ui-react'])assert.equal(JSON.parse(await readFile(`packages/${name}/dist/build.json`)).sourceSha256,initialGeneration);
+  await writeFile('.artifacts/watch-status.json',JSON.stringify({state:'success',...restored}));
+ }
 });
