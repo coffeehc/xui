@@ -105,7 +105,7 @@ pnpm preview
 
 所有文件摘要均为完整原始字节的SHA-256（JSON含结尾换行）。`SHA256SUMS`按相对路径排序，每行`<64位小写摘要><两个空格><相对路径>`，完整覆盖除自身外的全部文件，不允许遗漏、重复、额外文件、路径穿越或符号链接；其自身摘要由命令输出，避免循环自引用。
 
-`pnpm archive:verify <归档目录>`可检查复制后的目录，不依赖当前checkout的源码、dist或消费者目录；需要已安装xui工具依赖及Git/tar。除逐文件摘要外，还重算归档源码的generation、检查source tar的commit、三包版本/stamp/精确runtime peer、真实公开声明、消费者回执/锁文件和peer单实例。手动重新计算摘要也不能掩盖API或generation错配。生成先在临时目录完成全部校验，最后原子发布；失败清理暂存目录，已有正式目录拒绝覆盖，交付后不再手动补文件。工具实现见[归档入口](../scripts/archive.mjs)，回归见[归档测试](../tests/archive.test.mjs)。
+`pnpm archive:verify <归档目录>`可检查复制后的目录，不依赖当前checkout的源码、dist或消费者目录；需要已安装xui工具依赖及Git。除逐文件摘要外，在内存读取 tar 条目并重算归档源码的generation，检查source tar的commit、三包版本/stamp/精确runtime peer、真实公开声明、消费者回执/锁文件及普通/可选peer单实例。源码和声明不解包到额外工作目录；声明通过TypeScript只读内存host核对。手动重新计算摘要也不能掩盖API或generation错配。生成先在临时目录完成全部校验，最后原子发布；失败清理暂存目录，已有正式目录拒绝覆盖，交付后不再手动补文件。工具实现见[归档入口](../scripts/archive.mjs)，回归见[归档测试](../tests/archive.test.mjs)。
 
 当前可运行参考只展示 React UI；纯 TypeScript runtime 模型和服务可在 React 页面中复用。它们使用合成数据，不证明采用项目的真实后端、业务权限或页面已集成。
 
