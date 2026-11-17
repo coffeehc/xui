@@ -118,7 +118,7 @@ async function geometry(page){
   const field=page.getByTestId('field');
   const [label,input,help,error,button,choice]=await Promise.all([
     field.locator('.xui-label'),field.locator('input'),field.locator('.xui-help'),field.locator('.xui-error'),
-    page.getByRole('button',{name:'保存草稿',exact:true}),page.getByTestId('checkbox-label-text').locator('..'),
+    page.getByRole('button',{name:'保存草稿',exact:true}),page.locator('label').filter({has:page.getByTestId('checkbox-label-text')}),
   ].map(measure));
   const fixed=({height,minHeight,padding,gap,borderWidth,borderRadius})=>({height,minHeight,padding,gap,borderWidth,borderRadius});
   const box=await measure(choiceLocator(page));
@@ -126,7 +126,7 @@ async function geometry(page){
     fieldGap:{labelToInput:input.y-label.bottom,inputToHelp:help.y-input.bottom,helpToError:error.y-help.bottom},
     shell:await page.locator('.xui-shell-header,.xui-shell-sidebar,.xui-shell-main').evaluateAll(nodes=>nodes.map(node=>{const s=getComputedStyle(node);return {className:node.className,padding:s.padding,borderWidth:s.borderWidth,gap:s.gap};}))};
 }
-const choiceLocator=page=>page.getByTestId('checkbox-label-text').locator('..').locator('input');
+const choiceLocator=page=>page.getByRole('checkbox',{name:'接收项目更新通知',exact:true});
 async function snapshot(page,info,name,{screenshot=true}={}){
   const metrics=await page.evaluate(()=>{
     const root=document.documentElement,style=getComputedStyle(root);
@@ -158,7 +158,7 @@ async function designMetrics(locator,pseudo=null){
   },pseudo);
 }
 async function layoutDesignMetrics(page){
-  const check=choiceLocator(page),toggle=page.getByTestId('switch-label-text').locator('..').locator('input'),nav=navItem(page,'overview');
+  const check=choiceLocator(page),toggle=page.getByRole('switch',{name:'启用协作提醒',exact:true}),nav=navItem(page,'overview');
   return {
     input:await designMetrics(page.getByTestId('field').locator('input')),
     button:await designMetrics(page.getByRole('button',{name:'保存草稿',exact:true})),
@@ -214,7 +214,7 @@ for(const kind of kinds){
       await page.emulateMedia({colorScheme:mode==='light'?'light':'dark'});
       await page.evaluate(mode=>window.layoutTypography.setMode(mode),mode);
       await expect(page.locator('html')).toHaveAttribute('data-theme-effective',mode==='system'?'dark':mode);
-      await choiceLocator(page).check();await page.getByTestId('switch-label-text').locator('..').locator('input').check();
+      await choiceLocator(page).check();await page.getByRole('switch',{name:'启用协作提醒',exact:true}).check();
       await page.getByTestId('field').locator('input').focus();await page.mouse.move(1279,799);await settle(page);
       const baseline=await layoutDesignMetrics(page),typeBaseline=await roleMetrics(page);
       await attachMetrics(info,`${mode}-root-family-default`,baseline);

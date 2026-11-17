@@ -22,7 +22,7 @@ async function tabsContract(page){
  await expect(tabs.first()).toHaveCSS('color',await color(list,'--action-primary'));
  await expect(tabs.first().locator('.xui-tab-icon')).toHaveCSS('color',await tabs.first().evaluate(node=>getComputedStyle(node).color));
  await expect(tabs.first().locator('.xui-tab-icon')).toHaveAttribute('aria-hidden','true');
- await fontRole(tabs.first(),{weight:'heading'});
+ await fontRole(tabs.first(),{weight:'emphasis'});
  await fontRole(tabs.nth(1));
  await tabs.first().focus();await page.keyboard.press('ArrowRight');await expect(tabs.nth(1)).toBeFocused();await expect(tabs.first()).toHaveAttribute('aria-selected','true');
  await page.keyboard.press('Enter');await expect(tabs.nth(1)).toHaveAttribute('aria-selected','true');

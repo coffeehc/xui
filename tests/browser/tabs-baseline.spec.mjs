@@ -27,7 +27,7 @@ async function verify(page,info,{rtl=false,zoom=false}={}){
  for(const tab of await tabs.all()){
   await tab.click();await expect(tab).toHaveAttribute('aria-selected','true');await withPanel(async()=>{const panel=page.getByRole('tabpanel').filter({visible:true});await panel.getByRole('textbox').fill('对应Panel保留的草稿');await panel.getByRole('region').evaluate(node=>node.scrollTop=70);});
   const measured=await geometry(page);expect(measured.headerBorder).toBe('0px');expect(measured.headerPadding).toBe('0px');expect(measured.shadow).not.toBe('none');expect(measured.track.width).toBeCloseTo(measured.header.width,1);expect(measured.header.bottom).toBeLessThanOrEqual(measured.list.top+1);
-  for(const item of measured.tabs){expect(item.weight).toBe(item.selected==='true'?'600':'400');expect(parseFloat(item.border)).toBeGreaterThan(0);}
+  for(const item of measured.tabs){expect(item.weight).toBe(item.selected==='true'?'500':'400');expect(parseFloat(item.border)).toBeGreaterThan(0);}
   if(measured.rows===1)expect(measured.selected.bottom).toBeCloseTo(measured.list.bottom,2);else expect(measured.selected.bottom).toBeLessThanOrEqual(measured.list.bottom+.01);
   observations.push(measured);
  }

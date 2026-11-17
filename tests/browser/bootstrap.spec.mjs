@@ -16,7 +16,7 @@ test('bootstrap merges defaults once; History navigation preserves mounted draft
  await expect(page.getByRole('link',{name:'Preferences',exact:true})).toBeVisible();await expect(page.locator('html')).toHaveAttribute('lang','en');await expect(page.getByRole('textbox',{name:'Task name'})).toHaveValue('跨路由保留');
  expect(requests.filter(url=>/\/api\/|config\.json/.test(url))).toEqual([]);
  const conflict=await page.evaluate(()=>{try{window.bootstrapDemo.conflict();return false;}catch{return true;}});expect(conflict).toBe(true);
- await page.reload();await expect(page.getByRole('heading',{name:'研究任务',exact:true}).first()).toBeVisible();
+ await page.reload();await expect(page.locator('html')).toHaveAttribute('lang','en');await expect(page.getByRole('heading',{name:'Research tasks',exact:true}).first()).toBeVisible();
 });
 
 for(const theme of ['light','dark','system'])for(const viewport of [{width:1280,height:800},{width:390,height:740}])test(`bootstrap ${theme} ${viewport.width}: config menu, session preference and 200% text`,async({page},info)=>{

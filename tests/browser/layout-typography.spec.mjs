@@ -185,7 +185,7 @@ for(const kind of kinds){
     const description=(await input.getAttribute('aria-describedby')).split(/\s+/);expect(description).toEqual([await help.getAttribute('id'),await error.getAttribute('id')]);
     await label.click();await expect(input).toBeFocused();expect(await input.evaluate(node=>getComputedStyle(node).outlineStyle)).toBe('none');
     expect(await bounds(page.locator('legend.xui-label'))).toMatchObject({fontSize:'13px',lineHeight:'20px',fontWeight:'400'});
-    for(const type of ['checkbox','radio','switch']){const text=page.getByTestId(`${type}-label-text`),choice=text.locator('..').locator('input');const hit=await bounds(text.locator('..'));expect(hit.height).toBeGreaterThanOrEqual(36);await expect(choice).not.toBeChecked();await text.click();await expect(choice).toBeChecked();}
+    for(const type of ['checkbox','radio','switch']){const text=page.getByTestId(`${type}-label-text`),label=page.locator('label').filter({has:text}),choice=label.locator('input');const hit=await bounds(label);expect(hit.height).toBeGreaterThanOrEqual(36);await expect(choice).not.toBeChecked();await text.click();await expect(choice).toBeChecked();}
     await capture(page,info,'field-spacing-and-choice-labels');
   });
 }

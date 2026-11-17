@@ -12,10 +12,10 @@ async function overflow(page){const metrics=await page.evaluate(()=>({ok:documen
 const pageErrors=new WeakMap();test.beforeEach(({page})=>{const errors=[];pageErrors.set(page,errors);page.on('pageerror',error=>errors.push(error.message));});test.afterEach(({page})=>expect(pageErrors.get(page)).toEqual([]));
 
 test('safe LinkedText preserves content, native popup/keyboard behavior and row isolation',async({page},info)=>{
- await page.route('https://example.com/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<title>offline link destination</title>'}));await open(page);
+ await page.context().route('https://example.com/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<title>offline link destination</title>'}));await open(page);
  const source='说明：https://example.com/docs?q=中文。保留 emoji 😀、括号 (https://example.org/a_(b)) 与换行\n原文。';expect(await page.getByTestId('prose').textContent()).toBe(source);
  const links=page.getByTestId('prose').getByRole('link');await expect(links).toHaveCount(2);await expect(links.first()).toHaveAttribute('href','https://example.com/docs?q=%E4%B8%AD%E6%96%87');await expect(links.first()).toHaveAttribute('rel',/noopener/);await expect(page.getByTestId('rejected').getByRole('link')).toHaveCount(0);await expect(page.getByTestId('elements').locator('strong')).toHaveText('保留元素 https://element.example');await expect(page.getByTestId('elements').getByRole('link')).toHaveCount(0);
- const popupPromise=page.waitForEvent('popup');await links.first().click();const popup=await popupPromise;await popup.waitForLoadState();expect(popup.url()).toContain('/docs?q=');expect(await popup.evaluate(()=>window.opener)).toBe(null);await popup.close();expect(await api(page,()=>window.publicCapabilities.parentClicks)).toBe(0);
+ const popupPromise=page.waitForEvent('popup');await links.first().click();const popup=await popupPromise;await popup.waitForLoadState();expect(popup.url()).toContain('/docs?q=');await expect(popup).toHaveTitle('offline link destination');expect(await popup.evaluate(()=>window.opener)).toBe(null);await popup.close();expect(await api(page,()=>window.publicCapabilities.parentClicks)).toBe(0);
  await links.first().focus();const keyPopup=page.waitForEvent('popup');await page.keyboard.press('Enter');await (await keyPopup).close();await expect(links.first()).toBeFocused();await proof(info,'links-light.png',await page.screenshot(), 'image/png');
 });
 
