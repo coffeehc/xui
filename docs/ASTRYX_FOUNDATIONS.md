@@ -1,6 +1,6 @@
 # Astryx 基础组件对照
 
-本表按页面要完成的操作对照 Astryx Web Core 的组件家族与 xUI 的公开 React 入口。前两批基线为 Astryx `1f76a58` 和 xUI `e36380e`，本轮最新映射见文末逐项表；第一批为资源目录组件，第二批为清单里的报表与资料工作台组件，第三批补充内容审核、移动操作和长列表组件。复合组件按用户能完成的任务判断，子部件、主题提供器、hooks、动画工具和视觉变体不单独计数。Charts、RichText、Lab、Native 的优化另排。[Astryx 固定版本的 Core 导出](https://github.com/meta/astryx/blob/1f76a58a157155b407f4c880fa9d07f8517db698/packages/core/src/index.ts) · [xUI 公开入口](PUBLIC_API.md)
+本表按页面要完成的操作对照 Astryx Web Core 的组件家族与 xUI 的公开 React 入口。前两批基线为 Astryx `1f76a58` 和 xUI `e36380e`，本轮最新映射见文末逐项表；第一批为资源目录组件，第二批为清单里的报表与资料工作台组件，第三批补充内容审核、移动操作和长列表组件。复合组件按用户能完成的任务判断，子部件、主题提供器、hooks、动画工具和视觉变体不单独计数。Charts、RichText、Lab 本轮已进入 Web 专项实现，边界见文末；Native 按用户要求不做。[Astryx 固定版本的 Core 导出](https://github.com/meta/astryx/blob/1f76a58a157155b407f4c880fa9d07f8517db698/packages/core/src/index.ts) · [xUI 公开入口](PUBLIC_API.md)
 
 ## 本批补齐
 
@@ -213,3 +213,10 @@
 完整 style.css 已包含样式。按需加载 critical.css、floating.css、configuration-tools.css。辅助技术隐藏文字与原生校验代理收归 base.css，基础控件可以独立消费。编码采用 qrcode 1.5.4、JsBarcode 3.12.3，差异算法采用 jsdiff 9.0.0。[二维码编码实现](https://github.com/soldair/node-qrcode) · [条码编码实现](https://github.com/lindell/JsBarcode) · [差异实现](https://github.com/kpdecker/jsdiff)
 
 [配置发布工作台](../examples/foundations-v5-react/config-workbench.tsx) · [工作台流程](../tests/browser/config-workbench.spec.mjs) · [边界与独立解码](../tests/browser/configuration-boundaries.spec.mjs)
+
+
+## Web 专项补齐（2026-11-17）
+
+按 Astryx charts 的共享比例尺思想，将已有 D3 图表扩展为混合、面积、分类点、环、散点、OHLC，合计 9 个图表入口。RichText 使用 Lexical 的 editor/view/Markdown 边界；CodeEditor 使用 CodeMirror 标准扩展。Lab 补齐表情、评论组合、民用日期日程和有界日志流；已有同用途组件继续复用。本轮不宣称覆盖 Astryx 的全部图表、编辑节点、小时排班或高密度 GL/3D；Native 明确排除。公开运行时值与主题部件由实时覆盖表和校验器核对，复合子部件不另计组件数。
+
+为保持按需消费，RichText 和 CodeEditor 只从专项入口提供，可选 peer 不强加给普通根入口、Button 或 Lab。查看 [职责与验收范围](SPECIALTIES_V5.md)、[专项公开入口](PUBLIC_API.md#web-专项入口) 和 [三个正式页面](../examples/foundations-v5-react/pages.json)。

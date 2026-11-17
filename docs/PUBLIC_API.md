@@ -158,8 +158,8 @@
 | `@coffeehc/xui-react/dialog` <!-- public-entry: @coffeehc/xui-react/dialog --> | [源码](../packages/ui-react/src/dialog.tsx) | [合同](ADOPTION.md#组件层次与扩展原则) | [示例](../examples/foundation-react/app.tsx) |
 | `@coffeehc/xui-react/feedback` <!-- public-entry: @coffeehc/xui-react/feedback --> | [源码](../packages/ui-react/src/feedback.tsx) | [合同](ADOPTION.md#组件层次与扩展原则) | [示例](../examples/foundation-react/app.tsx) |
 | `@coffeehc/xui-react/metric-card` <!-- public-entry: @coffeehc/xui-react/metric-card --> | [源码](../packages/ui-react/src/metric-card.tsx) | [指标卡组合](COMPONENTS.md#metriccard) | [示例](../examples/metric-card-react/app.tsx) |
-| `@coffeehc/xui-react/chart` <!-- public-entry: @coffeehc/xui-react/chart --> | LineChart / BarChart / PieChart、ChartProps / CartesianChartProps / LineChartProps / LineChartCurve / BarChartProps / PieChartProps / ChartLabels 及数据类型；ChartProps.animation可选且默认true，复用motion Token和减少动态效果；根入口同步导出 | [公共图表](COMPONENTS.md#公共图表) | [正式示例](../examples/charts-react/app.tsx) |
-| `@coffeehc/xui-runtime/chart` <!-- public-entry: @coffeehc/xui-runtime/chart --> | ChartCategory / ChartSeries / ChartSlice / ChartColor / ChartStatus / ChartDomain / PieArc；validateChartData / getChartDomain / scaleChartValue / getPieArcs；返回合同不变，内部按需使用 D3 纯计算，无 DOM/请求或D3公开类型 | [公共图表](COMPONENTS.md#公共图表) | [正式示例](../examples/charts-react/app.tsx) |
+| `@coffeehc/xui-react/chart` <!-- public-entry: @coffeehc/xui-react/chart --> | Chart / LineChart / BarChart / AreaChart / DotChart / PieChart / DonutChart / ScatterChart / CandlestickChart 及对应 Props；混合共享比例尺，数值 X/Y 与 OHLC 原值，ChartProps / CartesianChartProps / LineChartProps / LineChartCurve / BarChartProps / PieChartProps / ChartLabels 及数据类型；ChartProps.animation可选且默认true，复用motion Token和减少动态效果；根入口同步导出 | [公共图表](COMPONENTS.md#公共图表) | [正式示例](../examples/charts-react/app.tsx) |
+| `@coffeehc/xui-runtime/chart` <!-- public-entry: @coffeehc/xui-runtime/chart --> | ChartCategory / ChartSeries / ChartSlice / ChartColor / ChartStatus / ChartDomain / PieArc / ChartMark / ChartMarkSeries；validateChartData / getChartDomain / scaleChartValue / getPieArcs；返回合同不变，内部按需使用 D3 纯计算，无 DOM/请求或D3公开类型 | [公共图表](COMPONENTS.md#公共图表) | [正式示例](../examples/charts-react/app.tsx) |
 | `@coffeehc/xui-theme/chart.css` <!-- public-entry: @coffeehc/xui-theme/chart.css --> | 图表独立 CSS，包含于 style/components，按需配合 critical；不包含于 critical | [公共图表](COMPONENTS.md#公共图表) | [正式示例](../examples/charts-react/app.tsx) |
 | `@coffeehc/xui-react/layout` <!-- public-entry: @coffeehc/xui-react/layout --> | [富内容工作区 ContentWorkspace](FOUNDATIONS_V5.md#富内容工作区)、[源码](../packages/ui-react/src/layout.tsx) | [合同](ADOPTION.md#组件层次与扩展原则) | [示例](../examples/foundation-react/app.tsx) |
 | `@coffeehc/xui-react/table` <!-- public-entry: @coffeehc/xui-react/table --> | [源码](../packages/ui-react/src/table.tsx) | [合同](ADOPTION.md#组件层次与扩展原则) | [示例](../examples/foundation-react/app.tsx) |
@@ -1432,3 +1432,21 @@ React `/table` 的 TableActions 支持具名动作与按容器宽度收纳；`/a
 ### 反馈、步骤与分页配置
 
 既有 `/feedback` 增加 ErrorStateProps 命名类型，反馈组件统一 controlSize 与部件主题，Alert 增加 heading/icon/actions，ErrorState 增加 icon/actions，LoadingState 增加 icon。`/content-display` 的 ResultProps 增加原生 section 属性与局部尺寸。`/navigation` 增加 StepperStatus、PaginationLabels 类型，Stepper 扩展信息与可选导航，Pagination 扩展页码窗口、摘要、本地化及跳页；原分组入口和根入口保持相同身份。全部合同见[配置指南](FOUNDATIONS_V5.md#反馈步骤与分页配置)，公开入口数保持不变。
+
+## Web 专项入口
+
+专项维持现有三包结构；RichText、CodeEditor 不从根入口导出。普通根入口和 lab 聚合入口不要求安装编辑引擎。使用 RichText 的宿主显式安装 ui-react manifest 中的 Lexical 可选 peer，使用 CodeEditor 显式安装 CodeMirror 与 @lezer/highlight 可选 peer，语言包与扩展按实际使用安装。版本以同一产物 manifest 为准。
+
+| 公开入口 | 值与类型 | 使用合同 | 正式消费者 |
+| --- | --- | --- | --- |
+| `@coffeehc/xui-react/richtext` <!-- public-entry: @coffeehc/xui-react/richtext --> | RichTextEditor、RichTextEditorToolbar、RichTextView、createRichTextState、markdownToRichTextState、richTextStateToMarkdown、richTextPlainText 及 Props/SerializationOptions | [富文本](COMPONENTS.md#富文本与代码编辑专项) | [正文编辑](../examples/foundations-v5-react/writing-workbench.tsx) |
+| `@coffeehc/xui-react/richtext-view` <!-- public-entry: @coffeehc/xui-react/richtext-view --> | RichTextView、RichTextViewProps | 服务器安全的只读 React 投影 | [正文编辑](../examples/foundations-v5-react/writing-workbench.tsx) |
+| `@coffeehc/xui-react/richtext-markdown` <!-- public-entry: @coffeehc/xui-react/richtext-markdown --> | createRichTextState、markdownToRichTextState、richTextStateToMarkdown、richTextPlainText、RichTextSerializationOptions | 无 DOM 序列化，不引入 React 编辑面 | [序列化验收](../tests/specialties.test.mjs) |
+| `@coffeehc/xui-react/code-editor` <!-- public-entry: @coffeehc/xui-react/code-editor --> | CodeEditor、CodeEditorProps | 一个 CodeMirror 文档，标准 extensions 扩展 | [协作诊断](../examples/foundations-v5-react/lab-workbench.tsx) |
+| `@coffeehc/xui-react/emoji-picker` <!-- public-entry: @coffeehc/xui-react/emoji-picker --> | EmojiPicker、defaultEmojiOptions、EmojiOption、EmojiPickerProps | 复用命令候选查询与键盘，宿主确认选择结果 | [协作诊断](../examples/foundations-v5-react/lab-workbench.tsx) |
+| `@coffeehc/xui-react/comments` <!-- public-entry: @coffeehc/xui-react/comments --> | Comments、CommentThread、CommentComposer 及 Props/CommentThreadData/CommentMessage/CommentReaction | 草稿、线程、反应与解决状态均归宿主 | [协作诊断](../examples/foundations-v5-react/lab-workbench.tsx) |
+| `@coffeehc/xui-react/schedule` <!-- public-entry: @coffeehc/xui-react/schedule --> | Schedule、ScheduleProps、ScheduleView、ScheduleEvent | 民用日期的日/周/月日程，结束日不含，宿主处理时区与小时分桶 | [协作诊断](../examples/foundations-v5-react/lab-workbench.tsx) |
+| `@coffeehc/xui-react/log-stream` <!-- public-entry: @coffeehc/xui-react/log-stream --> | LogStream、LogStreamProps、LogEntry | 有界固定行高虚拟列表，暂停/继续跟随，无网络或持久缓存 | [协作诊断](../examples/foundations-v5-react/lab-workbench.tsx) |
+| `@coffeehc/xui-react/lab` <!-- public-entry: @coffeehc/xui-react/lab --> | 聚合 EmojiPicker、Comments/CommentThread/CommentComposer、Schedule、LogStream | CodeEditor 按独立入口导入，避免 lab 用户解析其引擎 | [协作诊断](../examples/foundations-v5-react/lab-workbench.tsx) |
+| `@coffeehc/xui-theme/richtext.css` <!-- public-entry: @coffeehc/xui-theme/richtext.css --> | 富文本可选样式，包含于 style/components，不在 critical 中 | [富文本](COMPONENTS.md#富文本与代码编辑专项) | [正文编辑](../examples/foundations-v5-react/writing-workbench.tsx) |
+| `@coffeehc/xui-theme/lab.css` <!-- public-entry: @coffeehc/xui-theme/lab.css --> | Lab/CodeEditor 可选样式，包含于 style/components，不在 critical 中 | [Lab](COMPONENTS.md#web-lab-专项) | [协作诊断](../examples/foundations-v5-react/lab-workbench.tsx) |

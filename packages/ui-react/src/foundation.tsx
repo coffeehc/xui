@@ -47,6 +47,13 @@ export function spaceValue(space: Space): string {
 const overlayParts = ['popup', 'backdrop', 'header', 'title', 'description', 'body', 'footer', 'closeButton'] as const;
 const choiceParts=['root','control','body','label','description'] as const;
 const componentParts = {
+    richText:['root','editor','placeholder','toolbar','tool'],
+    codeEditor:['root','viewport','status'],
+    emojiPicker:['root','group','option'],
+    comments:['root','comment','replies','actions','input','submit','feedback'],
+    schedule:['root','toolbar','grid','day','date','events','event','empty'],
+    logStream:['root','toolbar','viewport','entry','time','level','message','empty'],
+    chart:['root','region','content','legend','legendItem','swatch','viewport','yAxis','axisMeasure','tick','plot','grid','series','line','area','point','bar','xAxis','category','inspection','placeholder','dataToggle','dataTable','slice','number'],
     table:['root','container','caption','head','body','row','headerCell','cell','expandedRow','expandButton','sortButton'],
     nav:['root','item'],
     carousel:['root','controlsSlot','controls','previous','next','playback','indicators','indicator','viewport','slide','placeholder','status'],
@@ -197,10 +204,10 @@ function compoundAttribute(component:CompoundComponent){
 export function compoundPart<C extends CompoundComponent>(component: C, part: Part<C>) {
     return { [compoundAttribute(component)]: part };
 }
-const sizedComponents = ['divider','timeline','comment','expandableText','fileCard','swipeActions','snapPaging','mobileNav','affix','backToTop','infiniteScroll','virtualList','sortableList','masonry','tour','imageCompare','imageCropper','signaturePad','audioPlayer','videoPlayer','aspectRatio','overlay','thumbnail','lightbox','formRepeater','keyValueEditor','jsonEditor','diffViewer','qrCode','barcode','kanban','notificationCenter','markdown','blockquote','citation','indicator','timestamp','timer','countdown','combobox','groupedCombobox','commandPicker','complexSelector','accordion','toggleGroup','avatar','avatarGroup','card','cardGroup','scrollArea','toast','disclosure','breadcrumbs','outline','topNav','popover','tooltip','hoverCard','infoTip','cascader','transfer','colorPicker','rating','otpInput','editableText','mentionsInput','tagInput','durationInput','treeMultiSelect','dateTimePicker','button', 'toolbar', 'field', 'tokenizer', 'input', 'inputGroup', 'select', 'textarea','calendar','dateRange','checkbox','radio','switch','selectableCard','checkboxGroup','radioGroup','slider','numberInput','surface','alert','badge','statusDot','skeleton','spinner','progress','loadingState','emptyState','errorState','dataRegion','result','stepper','pagination'] as const;
+const sizedComponents = ['chart','richText','codeEditor','emojiPicker','comments','schedule','logStream','divider','timeline','comment','expandableText','fileCard','swipeActions','snapPaging','mobileNav','affix','backToTop','infiniteScroll','virtualList','sortableList','masonry','tour','imageCompare','imageCropper','signaturePad','audioPlayer','videoPlayer','aspectRatio','overlay','thumbnail','lightbox','formRepeater','keyValueEditor','jsonEditor','diffViewer','qrCode','barcode','kanban','notificationCenter','markdown','blockquote','citation','indicator','timestamp','timer','countdown','combobox','groupedCombobox','commandPicker','complexSelector','accordion','toggleGroup','avatar','avatarGroup','card','cardGroup','scrollArea','toast','disclosure','breadcrumbs','outline','topNav','popover','tooltip','hoverCard','infoTip','cascader','transfer','colorPicker','rating','otpInput','editableText','mentionsInput','tagInput','durationInput','treeMultiSelect','dateTimePicker','button', 'toolbar', 'field', 'tokenizer', 'input', 'inputGroup', 'select', 'textarea','calendar','dateRange','checkbox','radio','switch','selectableCard','checkboxGroup','radioGroup','slider','numberInput','surface','alert','badge','statusDot','skeleton','spinner','progress','loadingState','emptyState','errorState','dataRegion','result','stepper','pagination'] as const;
 // 纯元数据初始化：未使用主题编译器时，普通控件无需保留整个部件注册表。
 const selectedParts = /* @__PURE__ */ (()=>({table:['row'],nav:['item'],select:['item'],combobox:['item'],groupedCombobox:['item'],commandPicker:['item'],calendar:['day'],treeList:['item','row','toggle','label'],list:['item'],item: componentParts.item, dataTable: ['row', 'cell'], tabs: ['tab']} as const))();
-const expandedParts={table:['row','expandButton'],swipeActions:['root','trigger'],expandableText:['toggle'],searchToolbar:['trigger','advanced'],accordion:['item','trigger','panel'],toast:['viewport','root'],select:['control'],combobox:['trigger'],groupedCombobox:['groupTrigger'],disclosure:['root','trigger','label','indicator','content'],topNav:['trigger'],treeList:['item','row','toggle'],list:['item'],dataTable:['row']} as const;
+const expandedParts={chart:['dataToggle'],table:['row','expandButton'],swipeActions:['root','trigger'],expandableText:['toggle'],searchToolbar:['trigger','advanced'],accordion:['item','trigger','panel'],toast:['viewport','root'],select:['control'],combobox:['trigger'],groupedCombobox:['groupTrigger'],disclosure:['root','trigger','label','indicator','content'],topNav:['trigger'],treeList:['item','row','toggle'],list:['item'],dataTable:['row']} as const;
 const checkedParts= /* @__PURE__ */ (()=>({toggleGroup:['item'],menu:['item'],checkbox:choiceParts,radio:choiceParts,switch:choiceParts,selectableCard:choiceParts} as const))();
 const currentParts={carousel:['indicator','slide'],mobileNav:['item'],stepper:['item','indicator','content','label','description','status','action'],pagination:['page'],outline:['item','link'],breadcrumbs:['current'],otpInput:['slot']} as const;
 type CurrentState<C,P>=C extends keyof typeof currentParts?P extends (typeof currentParts)[C][number]?'current':never:never;
@@ -210,7 +217,7 @@ type MixedState<C>=C extends 'checkbox'?'mixed':never;
 type ExpansionState<C,P>=C extends keyof typeof expandedParts?P extends (typeof expandedParts)[C][number]?'expanded':never:never;
 type CheckedState<C,P>=C extends keyof typeof checkedParts?P extends (typeof checkedParts)[C][number]?'checked':never:never;
 type CalendarDayState<C,P>=C extends 'calendar'?P extends 'day'?'endpoint'|'outside':never:never;
-const activeParts={treeList:['row'],select:['item'],combobox:['item'],groupedCombobox:['item'],commandPicker:['item']} as const;
+const activeParts={chart:['series','point','bar','slice','legendItem'],treeList:['row'],select:['item'],combobox:['item'],groupedCombobox:['item'],commandPicker:['item']} as const;
 type ActiveState<C,P>=C extends keyof typeof activeParts?P extends (typeof activeParts)[C][number]?'active':never:never;
 type SelectionState<C, P> = C extends keyof typeof selectedParts
     ? P extends (typeof selectedParts)[C][number] ? 'selected' : never : never;

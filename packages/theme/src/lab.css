@@ -1,0 +1,22 @@
+@layer xui-components {
+ .xui-code-editor,.xui-comments,.xui-comment-thread,.xui-comment-composer,.xui-schedule,.xui-log-stream {min-inline-size:0;}
+ .xui-code-editor-viewport {border:var(--line-width-surface) solid var(--input-border-color);border-radius:var(--input-radius);overflow:hidden;background:var(--input-surface);}
+ .xui-code-editor-viewport:focus-within {outline:var(--focus-width) solid var(--interaction-focus);outline-offset:var(--focus-offset);}
+ .xui-emoji-option {display:inline-flex;align-items:center;gap:var(--space-control-gap);}
+ .xui-comments,.xui-comment-thread,.xui-comment-composer {display:grid;gap:var(--space-content-gap);}
+ .xui-comment-thread {border:var(--line-width-surface) solid var(--surface-line);border-radius:var(--card-radius);padding:var(--space-content-gap);}
+ .xui-comment-thread[data-resolved='true'] {background:var(--layer-support);}
+ .xui-schedule {overflow:auto;}
+ .xui-schedule-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--line-width-surface);background:var(--surface-line);min-inline-size:var(--schedule-min-inline-size);border:var(--line-width-surface) solid var(--surface-line);}
+ .xui-schedule[data-view='day'] .xui-schedule-grid {grid-template-columns:minmax(0,1fr);}
+ .xui-schedule-day {min-inline-size:0;padding:var(--space-control-gap);background:var(--layer-surface);}
+ .xui-schedule-day[data-current='true'] {background:var(--interaction-selected);}
+ .xui-schedule-events {list-style:none;display:grid;gap:var(--space-control-gap);margin:0;padding:0;}
+ .xui-schedule-event {max-inline-size:100%;white-space:normal;overflow-wrap:anywhere;text-align:start;}
+ .xui-log-stream .xui-virtual-list {overflow-anchor:none;}
+ .xui-log-entry {display:flex;gap:var(--space-control-gap);align-items:center;block-size:100%;font:var(--font-weight-body) var(--font-size-body-sm)/var(--line-height-body-sm) var(--font-mono);min-inline-size:0;}
+ .xui-log-level {flex:none;color:var(--status-info-foreground);}
+ .xui-log-entry[data-level='error'] .xui-log-level {color:var(--status-error-foreground);}
+ .xui-log-entry[data-level='warning'] .xui-log-level {color:var(--status-warning-foreground);}
+ .xui-log-message {overflow:hidden;text-overflow:ellipsis;white-space:pre;}
+}

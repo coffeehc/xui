@@ -17,6 +17,7 @@
   .xui-chart-plot {display:block;inline-size:100%;block-size:var(--chart-plot-block-size);overflow:visible;font-size:var(--chart-axis-font-size);}
   .xui-chart-grid {stroke:var(--chart-grid-color);stroke-width:var(--line-width-surface);}
   .xui-chart-grid[data-zero='true'] {stroke:var(--surface-line-strong);}
+  .xui-chart-area {fill:currentColor;opacity:var(--chart-area-opacity);}
   .xui-chart-line {fill:none;stroke:currentColor;stroke-width:var(--chart-line-width);}
   .xui-chart-series[data-line-pattern='1'] .xui-chart-line {stroke-dasharray:var(--chart-dash-length) var(--chart-dash-gap);}
   .xui-chart-series[data-line-pattern='2'] .xui-chart-line {stroke-dasharray:var(--chart-dash-gap) var(--chart-dash-gap);}
@@ -41,4 +42,11 @@
   @media (forced-colors:active) {
     .xui-chart [data-color] {color:inherit;}
   }
+}
+@layer xui-components {
+ .xui-chart-numeric-axis {position:relative;min-block-size:var(--line-height-caption);font-size:var(--chart-axis-font-size);color:var(--muted-foreground);}
+ .xui-chart-numeric-axis span {position:absolute;transform:translateX(-50%);white-space:nowrap;}
+ .xui-chart-candle {color:var(--status-success-foreground);stroke:currentColor;fill:currentColor;stroke-width:var(--chart-line-width);}
+ .xui-chart-candle[data-direction='down'] {color:var(--status-error-foreground);}
+ .xui-chart-candle[data-active='true'] {stroke-width:var(--chart-line-width-emphasis);}
 }

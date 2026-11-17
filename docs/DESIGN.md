@@ -448,6 +448,11 @@ Button 的 link 变体默认使用 action-primary 与透明底；hover及悬停�
     --chart-plot-block-size: 14rem;
     --chart-min-inline-size: 18rem;
     --chart-category-min-inline-size: 5rem;
+    --chart-area-opacity: .24;
+    --richtext-min-block-size: calc(var(--control-height) * 4);
+    --code-editor-min-block-size: calc(var(--control-height) * 4);
+    --code-editor-max-block-size: 40dvh;
+    --schedule-min-inline-size: 42rem;
     --chart-bar-band-ratio: .72;
     --chart-bar-fill-ratio: .85;
     --chart-inspector-block-size: calc(var(--line-height-body-xs) * 2);

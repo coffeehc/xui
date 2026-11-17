@@ -16,6 +16,18 @@ import {initialOutputs,contributingInputs} from './bundle-graph.mjs';
 // Consumer sources reference the current main checkout; only package installs and
 // compiler output live in this cache. Never create a second source generation.
 const build=options=>bundle({...options,preserveSymlinks:true});
+const optionalEditorModule=/(?:^|\/)node_modules\/(?:lexical|@lexical\/|@codemirror\/|@lezer\/)/;
+function denyOptionalEditorEngines(){
+    return {name:'deny-optional-editor-engines',setup(build){
+        build.onResolve({filter:/^(?:lexical|@lexical\/|@codemirror\/|@lezer\/)/},args=>({errors:[{text:`Unexpected optional editor engine in initial graph: ${args.path}`}]}));
+    }};
+}
+function assertNoOptionalEditorEngines(paths,label){
+    const found=paths.find(path=>optionalEditorModule.test(path.replaceAll('\\','/')));
+    assert.equal(found,undefined,`${label} includes an optional editor engine: ${found}`);
+}
+function installedPackagePath(path,name){return path.replaceAll('\\','/').endsWith(`/node_modules/${name}`);}
+function containsPackageInput(path,name){return path.replaceAll('\\','/').includes(`/node_modules/${name}/`);}
 const consumerSources=new Map();
 async function copyFile(source,target){
     await mkdir(dirname(target),{recursive:true});
@@ -53,6 +65,17 @@ for (const pkg of ['theme', 'runtime', 'ui-react']) {
 }
 const config = JSON.parse(await readFile('package.json', 'utf8'));
 const publicAPI = await collectPublicAPI();
+const uiReactManifest=JSON.parse(await readFile('packages/ui-react/package.json','utf8'));
+const optionalEditorPeerNames=Object.entries(uiReactManifest.peerDependenciesMeta??{}).filter(([name,meta])=>meta.optional===true&&/^(?:lexical|@lexical\/|@codemirror\/|@lezer\/)/.test(name)).map(([name])=>name).sort();
+assert(optionalEditorPeerNames.length>0,'The specialty editor peers must be marked optional');
+for(const name of optionalEditorPeerNames)assert.equal(uiReactManifest.peerDependencies[name],config.devDependencies[name],`${name} must use the workspace-pinned optional peer version`);
+assert(optionalEditorPeerNames.includes('lexical')&&optionalEditorPeerNames.some(name=>name.startsWith('@lexical/'))&&optionalEditorPeerNames.some(name=>name.startsWith('@codemirror/')),'Optional editor peer metadata must cover Lexical and CodeMirror');
+const uiRoot=publicAPI.find(entry=>entry.package==='@coffeehc/xui-react'&&entry.entry==='.'),labEntry=publicAPI.find(entry=>entry.package==='@coffeehc/xui-react'&&entry.entry==='./lab');
+assert(uiRoot&&labEntry,'The ui-react root and lab public entries are required');
+const editorOnlyNames=['RichTextEditor','RichTextView','RichTextSerializationOptions','createRichTextState','markdownToRichTextState','richTextStateToMarkdown','richTextPlainText','CodeEditor'];
+assert(!uiRoot.symbols.some(name=>editorOnlyNames.includes(name)),'Editor-engine APIs must stay out of the ui-react root entry');
+assert(!labEntry.symbols.includes('CodeEditor'),'The lab entry must remain independent from CodeEditor');
+for(const path of ['./richtext','./richtext-view','./richtext-markdown','./code-editor','./emoji-picker','./comments','./schedule','./log-stream','./lab'])assert(Object.hasOwn(uiReactManifest.exports,path),`Missing specialty entry ${path}`);
 const runtimeManifest = JSON.parse(await readFile('packages/runtime/package.json', 'utf8'));
 const runtimeEntryPattern = /(?:^|\/)(?:dom|[^/]*-dom|menu-layout|navigation-presentation|overflow-text|select-control|textarea|widgets-dom|internal)(?:\.js)?$/;
 assert(!Object.keys(runtimeManifest.exports).some(entry => runtimeEntryPattern.test(entry)), 'Runtime manifest still exposes a removed UI entry');
@@ -141,7 +164,9 @@ await writeFile(`${archives}/public-api.json`, JSON.stringify({ entries: publicA
 // 列对齐与截断补齐共享表格呈现，基础及图表组合各增加 128 字节 CSS 额度；JS 预算不变。
 // 反馈槽与局部尺寸、状态点基础样式及页码呈现实测增加约 225 gzip 字节；仅为基础及图表组合各增加 256 字节 CSS 额度。
 // 选择器公共部件与尺寸作用域使图表共享壳增加约 240 gzip 字节，保留依赖门禁，仅增加 128 字节额度。
-const performance = { budgets: { buttonMinified: 65536, buttonGzip: 16384, criticalCssGzip: 24192, reactInitialJsGzip: 161792, narrowServiceGzip: 4672,chartCssGzip:25024,chartJsGzip:172288 }, button: [], services: [], consumers: [] };
+// D3 核心消费使图表 JS 从 172,198 增至 173,485 gzip 字节（+1,287），仅将该项额度从 172,288 调至 173,568（+1,280）。
+// 图表 CSS 从 25,010 增至 25,148（+138），额度仅从 25,024 调至 25,152（+128）；基础 critical CSS 从约 24,192 增至 24,237（+45），额度调至 24,256（+64）。
+const performance = { budgets: { buttonMinified: 65536, buttonGzip: 16384, criticalCssGzip: 24256, reactInitialJsGzip: 161792, narrowServiceGzip: 4672,chartCssGzip:25152,chartJsGzip:173568 }, button: [], services: [], consumers: [] };
 await mkdir('.consumers', { recursive: true });
 // Recreate one generated cache so npm cannot reuse a stale same-version tarball.
 const runDirectory = resolve('.consumers/current');
@@ -160,6 +185,27 @@ await writeFile('.consumers/latest.json', JSON.stringify({ runDirectory }, null,
     // Keep this generated cache under xui's ownership; shared /tmp cache entries
     // may disappear while another install is consuming their content index.
     execFileSync('npm', ['install', '--no-audit', '--no-fund', '--ignore-scripts', '--cache', resolve('.consumers/npm-cache')], { cwd, stdio: 'inherit' });
+    let standardInstallListing='';
+    try{standardInstallListing=execFileSync('npm',['ls','--all','--parseable'],{cwd,encoding:'utf8'});}
+    catch(error){if(error.stdout)standardInstallListing=String(error.stdout);else throw error;}
+    const standardInstallPaths=standardInstallListing.trim().split(/\r?\n/);
+    const autoInstalledOptionalPeers=optionalEditorPeerNames.filter(name=>standardInstallPaths.some(path=>installedPackagePath(path,name)));
+    assert.deepEqual(autoInstalledOptionalPeers,[],'The standard React consumer must not auto-install optional editor peers');
+    const isolatedEntries=[];
+    for(const [specifier,label] of [['@coffeehc/xui-react','ui-react root'],['@coffeehc/xui-react/button','Button entry'],['@coffeehc/xui-react/lab','lab entry']]){
+        const result=await build({stdin:{contents:`import * as Entry from '${specifier}';globalThis.xuiEntry=Entry;`,resolveDir:cwd,sourcefile:'editor-free-entry.mjs'},bundle:true,write:false,format:'esm',platform:'browser',target:'es2022',metafile:true,plugins:[denyOptionalEditorEngines()]});
+        assert(Object.keys(result.metafile.inputs).every(file=>resolve(file).startsWith(`${cwd}/`)),`${label} escaped its standard standalone install`);
+        const contributing=contributingInputs(result.metafile.outputs);
+        assertNoOptionalEditorEngines(contributing.map(input=>input.path),label);
+        isolatedEntries.push({specifier,inputs:contributing.map(input=>input.path.replace(cwd+'/',''))});
+    }
+    const dependenciesWithOptionalPeers={...dependencies};
+    for(const name of optionalEditorPeerNames)dependenciesWithOptionalPeers[name]=config.devDependencies[name];
+    assert(config.devDependencies['@codemirror/lang-json'],'The writing demo requires a workspace-pinned JSON language extension');
+    dependenciesWithOptionalPeers['@codemirror/lang-json']=config.devDependencies['@codemirror/lang-json'];
+    await writeFile(`${cwd}/package.json`,JSON.stringify({name:`xui-${kind}-consumer`,private:true,type:'module',dependencies:dependenciesWithOptionalPeers},null,2));
+    execFileSync('npm', ['install', '--no-audit', '--no-fund', '--ignore-scripts', '--cache', resolve('.consumers/npm-cache')], { cwd, stdio: 'inherit' });
+    performance.optionalEditorEngines={optionalPeerNames:optionalEditorPeerNames,standardInstallMissingOptionalPeers:autoInstalledOptionalPeers,standardInstallEntries:isolatedEntries,isolatedEntries:[]};
     await cp(`examples/${kind}`, cwd, { recursive: true });
     await mkdir(`${cwd}/shared`,{recursive:true});
     await copyFile('examples/shared/bootstrap-browser.ts',`${cwd}/shared/bootstrap-browser.ts`);
@@ -217,6 +263,7 @@ await writeFile('.consumers/latest.json', JSON.stringify({ runDirectory }, null,
         const service=await build({stdin:{contents:`import {${symbol}} from '@coffeehc/xui-runtime/${entry}';window.xuiService=${symbol};`,resolveDir:cwd,sourcefile:'service-only.js'},bundle:true,format:'esm',minify:true,write:false,metafile:true,platform:'browser',target:'es2022'});
         const contributing=Object.values(service.metafile.outputs).flatMap(output=>Object.entries(output.inputs).filter(([,data])=>data.bytesInOutput>0).map(([path])=>path));
         assert(contributing.every(file=>resolve(file).startsWith(`${cwd}/`)),'Narrow service escaped its standalone install');
+        assertNoOptionalEditorEngines(contributing,`${entry} narrow service graph`);
         assert(!contributing.some(file=>/\/node_modules\/d3(?:-[^/]+)?\//.test(file)),`${entry} eagerly includes the optional D3 kernel`);
         assert(!contributing.some(file=>/\/(?:services-core|http-service|auth-service|download-service)\.js$/.test(file)),`${entry} pulls unrelated service implementations`);
         const bytes=service.outputFiles[0].contents,gzip=gzipSync(bytes).length;
@@ -226,6 +273,7 @@ await writeFile('.consumers/latest.json', JSON.stringify({ runDirectory }, null,
     for(const [entry,symbol,allowed] of [['bootstrap','bootstrap',['theme-service']],['bootstrap','disposeXuiServices',['theme-service']],['http','HTTPService',['http-service']],['auth','AuthService',['http-service','auth-service']],['download','DownloadService',['http-service','download-service']],['upload','UploadService',['http-service','upload-service']]]){
         const result=await build({stdin:{contents:`import {${symbol}} from '@coffeehc/xui-runtime/${entry}';window.xuiService=${symbol};`,resolveDir:cwd,sourcefile:'progressive-service.js'},bundle:true,format:'esm',minify:true,write:false,metafile:true,platform:'browser',target:'es2022'});
         const contributing=Object.values(result.metafile.outputs).flatMap(output=>Object.entries(output.inputs).filter(([,data])=>data.bytesInOutput>0).map(([path])=>path));
+        assertNoOptionalEditorEngines(contributing,`${entry} progressive service graph`);
         for(const implementation of ['http-service','auth-service','theme-service','route-core','i18n-core','menu-service-core','download-service','upload-service'])assert.equal(contributing.some(file=>file.endsWith('/'+implementation+'.js')),allowed.includes(implementation),`${entry} dependency: ${implementation}`);
         const bytes=result.outputFiles[0].contents;performance.services.push({entry,minified:bytes.length,gzip:gzipSync(bytes).length,contributing:contributing.map(file=>file.replace(cwd+'/',''))});
     }
@@ -273,6 +321,19 @@ await writeFile('.consumers/latest.json', JSON.stringify({ runDirectory }, null,
     const allValues = esm.map((entry, index) => `import * as Entry${index} from '${entry.specifier}';`).concat(available.filter(entry => entry.kind === 'css').map(entry => `import '${entry.specifier}';`)).join('\n') + `\nglobalThis.xuiPublicEntries={${esm.map((entry, index) => `${JSON.stringify(entry.specifier)}:Entry${index}`).join(',')}};`;
     const allEntriesBuild = await build({ stdin: { contents: allValues, resolveDir: cwd, sourcefile: 'public-entries.js' }, outdir: resolve(cwd, 'public-entries'), bundle: true, format: 'esm', platform: 'browser', target: 'es2022', write: false, metafile: true, define: { 'process.env.NODE_ENV': '"production"' } });
     assert(Object.keys(allEntriesBuild.metafile.inputs).every(file => resolve(file).startsWith(`${cwd}/`)), 'All-entry consumer escaped its standalone install');
+    for(const [entry,expectedPackages] of [
+        ['./richtext',['lexical','@lexical/react']],
+        ['./richtext-view',['lexical','@lexical/headless']],
+        ['./richtext-markdown',['lexical','@lexical/headless']],
+        ['./code-editor',['@codemirror/state','@codemirror/view','@codemirror/commands','@codemirror/language']],
+    ]){
+        const specifier=`@coffeehc/xui-react${entry.slice(1)}`;
+        const result=await build({stdin:{contents:`import * as Entry from '${specifier}';globalThis.xuiEntry=Entry;`,resolveDir:cwd,sourcefile:'specialty-engine-consumer.mjs'},bundle:true,write:false,format:'esm',platform:'browser',target:'es2022',metafile:true});
+        assert(Object.keys(result.metafile.inputs).every(file=>resolve(file).startsWith(`${cwd}/`)),`${entry} escaped its standalone install`);
+        const contributing=contributingInputs(result.metafile.outputs).map(input=>input.path);
+        for(const name of expectedPackages)assert(contributing.some(path=>containsPackageInput(path,name)),`${entry} did not bundle the installed ${name} engine`);
+        performance.optionalEditorEngines.isolatedEntries.push({specifier,engines:expectedPackages});
+    }
     console.log(`${kind}: every installed public ESM/CSS entry, named type and runtime export checked.`);
     await mkdir(`dist/${kind}`, { recursive: true });
     const result = await build({ entryPoints: [`${cwd}/app.${'tsx'}`], outfile: `dist/${kind}/app.js`, bundle: true, format: 'esm', platform: 'browser', target: 'es2022', jsx: 'automatic', minify: true, metafile: true, define: { 'process.env.NODE_ENV': '"production"' } });
@@ -718,6 +779,7 @@ await writeFile('.consumers/latest.json', JSON.stringify({ runDirectory }, null,
           const inputs=contributingInputs(Object.fromEntries(Object.entries(result.metafile.outputs).filter(([path])=>initial.has(resolve(path)))));
           assert(![...initial].some(path=>path.startsWith(output+'/pages/')),'A deferred page entered the bootstrap graph');
           assert(!inputs.some(({path})=>/\/node_modules\/(?:qrcode|jsbarcode|diff|react-markdown|remark-gfm|d3(?:-[^/]+)?)\//.test(path)),'An optional page dependency entered the bootstrap graph');
+          assertNoOptionalEditorEngines(inputs.map(input=>input.path),`${name} page bootstrap graph`);
           let gzip=0;for(const path of initial)gzip+=gzipSync(await readFile(path)).length;
           assert(gzip<=96*1024,`Page bootstrap gzip budget: ${gzip}/${96*1024}`);
           const styles=[...new Set(Object.values(pages).flatMap(page=>page.styles))];
@@ -776,6 +838,7 @@ await writeFile('.consumers/latest.json', JSON.stringify({ runDirectory }, null,
     await copyFile(require.resolve('@coffeehc/xui-theme/floating.css'), `${output}/optional.css`);
     execFileSync('node', [`${root}/node_modules/typescript/bin/tsc`, '--preserveSymlinks','--noEmit', '--strict', '--skipLibCheck', '--target', 'es2022', '--moduleResolution', 'bundler', '--module', 'esnext', '--jsx', 'react-jsx', 'foundation/app.tsx', 'foundation/heavy-panel.tsx'], { cwd, stdio: 'inherit' });
     const initial=initialOutputs(built.metafile,`${output}/app.js`);
+    assertNoOptionalEditorEngines(contributingInputs(Object.fromEntries(Object.entries(built.metafile.outputs).filter(([path])=>initial.has(resolve(path))))).map(input=>input.path),'Foundation bootstrap graph');
     let initialJs = 0, initialJsGzip = 0;
     for (const file of initial) {
         const bytes = await readFile(file);
@@ -797,8 +860,9 @@ await writeFile('.consumers/latest.json', JSON.stringify({ runDirectory }, null,
     performance.consumers.push({ kind, initialJs, initialJsGzip, inlineJs, inlineJsGzip, htmlGzip: gzipSync(html).length, criticalCss: css.length, criticalCssGzip: cssGzip, initialFiles: [...initial].map(file => file.replace(output + '/', '')).concat('theme-init.js'), optionalPanel: (await readFile(`${output}/heavy-panel.js`)).length });
     await writeFile(`${output}/metafile.json`, JSON.stringify(built.metafile, null, 2));
     for (const entry of ['', '/button']) {
-        const only = await build({ stdin: { contents: `import {Button} from '@coffeehc/xui-react${entry}';window.xuiButton=Button;`, resolveDir: cwd, sourcefile: 'button-only.js' }, bundle: true, format: 'esm', minify: true, write: false, metafile: true, platform: 'browser', target: 'es2022', define: { 'process.env.NODE_ENV': '"production"' } });
+        const only = await build({ stdin: { contents: `import {Button} from '@coffeehc/xui-react${entry}';window.xuiButton=Button;`, resolveDir: cwd, sourcefile: 'button-only.js' }, bundle: true, format: 'esm', minify: true, write: false, metafile: true, platform: 'browser', target: 'es2022', define: { 'process.env.NODE_ENV': '"production"' }, plugins:[denyOptionalEditorEngines()] });
         const contributing = contributingInputs(only.metafile.outputs);
+        assertNoOptionalEditorEngines(contributing.map(file=>file.path),`Button-only ${entry||'root'} graph`);
         assert(!contributing.some(file => /\/(?:dialog|tabs|menu|popover|combobox|select|toast)\/|\/dist\/(?:toggle-group|avatar|accordion|scroll-area|calendar|command|widgets-dom|sheet|alert-dialog|context-menu|download|api-key-http|business-log-http|auth|login|login-dom|business-log|business-log-dom|structured-log|structured-log-dom|api-key|api-key-dom|dialog|tabs|menu|menu-layout|navigation|breadcrumbs|carousel|popover|combobox|select|toast)\.js/.test(file.path)), 'Button-only includes unrelated component code');
         assert(!contributing.some(file=>/\/node_modules\/d3(?:-[^/]+)?\//.test(file.path)), 'Button-only includes optional D3 code');
         // 只消费按钮时不保留未使用的组件主题部件表。
@@ -823,7 +887,13 @@ for(const name of peerNames){
     peers[name]=JSON.parse(await readFile(`${matches[0]}/package.json`)).version;
     assert.equal(peers[name],config.devDependencies[name],`${name} version drift`);
 }
-const receipt={schemaVersion:1,sourceGeneration:generation,packages:packedPackages,publicApiSha256:await sha256(`${archives}/public-api.json`),performanceSha256:await sha256(`${archives}/performance-baseline.json`),consumer:relative(root,consumer),packageJsonSha256:await sha256(`${consumer}/package.json`),packageLockSha256:await sha256(`${consumer}/package-lock.json`),peers};
+const optionalPeerVersions={};
+for(const name of optionalEditorPeerNames){
+    const manifest=JSON.parse(await readFile(resolve(consumer,'node_modules',...name.split('/'),'package.json'),'utf8'));
+    assert.equal(manifest.version,config.devDependencies[name],`${name} optional peer version drift`);
+    optionalPeerVersions[name]=manifest.version;
+}
+const receipt={schemaVersion:1,sourceGeneration:generation,packages:packedPackages,publicApiSha256:await sha256(`${archives}/public-api.json`),performanceSha256:await sha256(`${archives}/performance-baseline.json`),consumer:relative(root,consumer),packageJsonSha256:await sha256(`${consumer}/package.json`),packageLockSha256:await sha256(`${consumer}/package-lock.json`),peers,optionalPeers:optionalPeerVersions};
 await writeFile(`${archives}/consumer-validation.json.tmp`,JSON.stringify(receipt,null,2)+'\n');
 await rename(`${archives}/consumer-validation.json.tmp`,`${archives}/consumer-validation.json`);
 console.log('Public layouts, dynamic panel entries, Button-only contribution and gzip gates passed.');

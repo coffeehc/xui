@@ -4,6 +4,26 @@
 
 
 
+## Web 专项：Charts、RichText 与 Lab（2026-11-17）
+
+本轮在已有 `5.0` 分支完成 Web 专项，验证后合入本地 main，三包版本继续为 5.0.0。Native 按用户要求排除，没有平台工程、原生 UI 契约或 Argus 修改。职责与接入边界见 [专项说明](SPECIALTIES_V5.md)、[公开入口](PUBLIC_API.md#web-专项入口) 和 [任务索引](TASKS.md#用-d3-图表分析记录并查看原始数据)。
+
+Charts 以 D3 为计算核心，9 个入口覆盖混合、折线、柱、面积、分类点、饼、环、散点与 OHLC。混合标记共享比例尺，数值轴保持真实间距与可读刻度，缺失不伪装成零，数据显示开关可由宿主确认。RichText 使用一个 Lexical editor/state，提供编辑、阅读、工具栏与无 DOM 的 Markdown 转换。CodeEditor 使用一个 CodeMirror view/state，语言与其它能力使用标准扩展。Lab 补齐表情、评论组合、民用日期日程和有界虚拟日志；已有相同职责继续复用。
+
+| 范围 | 当前证据 |
+| --- | --- |
+| 构建与类型 | 三包 sourceGeneration 一致：`9f6807e1581b7598cb17c4df2e1da4552020f98a1b9478ab6c669d2e575d0e2d`；build/typecheck 通过。455 个 Token、169 个包入口、147 个主题 family；覆盖表核对 224 个去重大写运行时值（根入口 214 个，加专项独有 10 个），不把子部件或类型另算组件。 |
+| 单元与文档 | 865/865 通过；含无 DOM 序列化、安全链接/文本、零值槽、未知节点、缺失数据、真实环孔、OHLC 校验、D3 原值刻度、日期与日志窗口、公开入口和引擎隔离。任务查询实际命中 D3、RichTextEditor、CodeMirror、评论与日志用法。 |
+| 新组件浏览器 | 15/15 通过。覆盖宿主接受/拒绝、格式与撤销重做、只读/禁用、required/外部表单/reset、模拟 IME 组合、损坏文档（含非必填）锁定与恢复、评论失败留稿、父只读传播、表情键盘、月导航与排除结束日、有界日志暂停/继续及行身份、混合坐标、数值间距、主题与显式 null 检查渲染、Portal 草稿与关闭回焦。 |
+| 正式示例页 | 15/15 通过：visualization/writing/lab 三页各验证浅/深色桌面、390px 窄屏与 200% 文字，并分别验证真正浏览器 200% 缩放。确认只请求当前页面入口、无文档横向溢出、无 pageerror。保存/发送失败保留草稿，成功后更新阅读区与线程。截图人工检查后修复数值轴浮点尾数、过窄图表卡和 Markdown 导出撑宽。 |
+| 既有图表回归 | 正式消费者上的 45/45 通过；涵盖六配色、light/dark/system、长中文/RTL/窄屏、数据表与真实值、状态保留、曲线、动画中断/卸载、触摸、减少动态效果与真正浏览器缩放。合计浏览器 75/75，无跳过。 |
+| 正式包隔离 | 未安装 16 个可选编辑 peer 的第一阶段，可以编译 root/Button/lab，拒绝引擎解析守卫通过；第二阶段显式安装可选 peer 与示例 JSON 语言扩展，全部公开 ESM/CSS/类型/runtime 消费通过。专项入口的贡献图确认使用真实 Lexical/CodeMirror；根入口、Button、窄服务、页面 bootstrap 和基础页不带编辑引擎。 |
+| 包体 | gzip 实测 Button 根入口 7,056 B、细入口 6,727 B；React 基础页首屏 152,546 B、critical CSS 24,237 B；既有图表消费者 JS 173,485 B、CSS 25,148 B。13 页 bootstrap 82,689 B；图表/正文/Lab 页面含共享依赖分别为 222,288 / 315,922 / 296,606 B，只在进入对应页面时加载。仅按实际增量调整 critical/chart 预算，Button、首屏 JS、服务上限不变。 |
+
+复验使用 `pnpm build`、`pnpm typecheck`、`pnpm test:unit`、`pnpm test:consumer`，以及 `playwright test tests/browser/specialties.spec.mjs tests/browser/specialty-pages.spec.mjs tests/browser/charts.spec.mjs`。本次本地生成的 consumer/performance/专项验证收据和截图保留在正常 `.artifacts` 产物目录，不随 Git 提交；源码中的测试和公开示例可重建证据。本轮没有修改 watch/冷启动流程，未重复运行此前已通过的这两类检查。
+
+边界：以上使用合成内存样本和正式包消费者，是库行为验证，不是消费产品、真实协同后端或生产集成验收；IME 使用浏览器组合事件模拟，不冒称真实输入法设备测试。Schedule 本轮是民用日期日/周/月日程，不包含小时排班、循环规则或时区分桶；富文本自定义节点由宿主注册并提供安全阅读投影；高密度 GL/3D 与 Native 不由本次结论推导。
+
 ## 基础配置与公共入口收尾（2026-11-17）
 
 本轮将内容、媒体、任务、集合、移动交互和动态表单的剩余配置一起接入，主题 family 从 82 扩大到 140（新增 58 类主题配置，并非新增 58 个组件）。原生 Table/Nav、Carousel、Typography、轻量展示部件、BottomSheet 与 SearchToolbar 也有独立主题部件。公共入口仍是 208 个大写运行时导出、158 个包入口；没有新增依赖或包入口。[完整配置](FOUNDATIONS_V5.md#内容媒体与任务组件配置收尾) · [覆盖清单](FOUNDATION_COVERAGE.md) · [任务查询](TASKS.md#配置内容媒体与任务组件)

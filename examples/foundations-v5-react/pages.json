@@ -88,5 +88,28 @@
       "extended-foundations",
       "creation-tools"
     ]
+  },
+  "visualization": {
+    "source": "visualization-workbench.tsx",
+    "exportName": "VisualizationWorkbench",
+    "styles": [
+      "chart",
+      "table-resize"
+    ]
+  },
+  "writing": {
+    "source": "writing-workbench.tsx",
+    "exportName": "WritingWorkbench",
+    "styles": [
+      "richtext"
+    ]
+  },
+  "lab": {
+    "source": "lab-workbench.tsx",
+    "exportName": "LabWorkbench",
+    "styles": [
+      "lab",
+      "collections"
+    ]
   }
 }

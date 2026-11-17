@@ -1,6 +1,7 @@
 import * as React from 'react';
 import type {ChartCategory} from '@coffeehc/xui-runtime/chart';
 import type {getCartesianGeometry} from './chart-geometry.js';
+import {compoundPart} from './foundation.js';
 
 /** Spend one series' reveal distance in input order, without drawing across null gaps. */
 export function getLineReveal(lengths:readonly number[],progress:number){
@@ -9,11 +10,11 @@ export function getLineReveal(lengths:readonly number[],progress:number){
 }
 interface Props {
  geometry:ReturnType<typeof getCartesianGeometry>;values:readonly (number|null)[];categories:readonly ChartCategory[];
- shape:number;activeId?:string;entering:boolean;progress:number;inspect:(index:number)=>void;
+ shape:number;activeId?:string;entering:boolean;progress:number;inspect:(index:number)=>void;showLine?:boolean;showPoints?:boolean;
 }
 interface Measurement {signature:string;lengths:number[];points:Map<number,number>}
 /** Read actual SVG arc lengths only at entry. React still owns every path and marker. */
-export function ChartLine({geometry,values,categories,shape,activeId,entering,progress,inspect}:Props){
+export function ChartLine({geometry,values,categories,shape,activeId,entering,progress,inspect,showLine=true,showPoints=true}:Props){
  const maskId=React.useId(),nodes=React.useRef(new Map<number,SVGPathElement>());
  const d=geometry.projectedLine(values),segments=entering?geometry.segments(values):[],signature=JSON.stringify(segments.map(segment=>segment.d));
  const [measurement,setMeasurement]=React.useState<Measurement>({signature:'',lengths:[],points:new Map()});
@@ -43,7 +44,7 @@ export function ChartLine({geometry,values,categories,shape,activeId,entering,pr
   {entering&&<defs><mask id={maskId} {...geometry.revealBounds} maskUnits="userSpaceOnUse" style={{maskType:'alpha'}}>
    {segments.map((segment,index)=><path key={index} ref={node=>{if(node)nodes.current.set(index,node);else nodes.current.delete(index);}} data-line-reveal-segment={index} d={segment.d} fill="none" stroke="currentColor" strokeWidth="max(var(--chart-line-width), var(--chart-line-width-emphasis))" strokeLinecap="butt" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1-(amounts[index]??0)}/>)}
   </mask></defs>}
-  <path className="xui-chart-line" d={d} mask={entering?`url(#${maskId})`:undefined}/>
-  {categories.map((category,index)=>values[index]===null?null:<path key={category.id} data-category-id={category.id} data-active={activeId===category.id} className="xui-chart-point" visibility={entering&&(!measured||progress<(measurement.points.get(index)??1))?'hidden':undefined} transform={`translate(${geometry.x(index)},${values[index]})${shape===2?' rotate(45)':''}`} d={geometry.marker(shape)} onPointerEnter={()=>inspect(index)} onClick={()=>inspect(index)}/>)}
+  {showLine&&<path {...compoundPart('chart','line')} className="xui-chart-line" d={d} mask={entering?`url(#${maskId})`:undefined}/>}
+  {showPoints&&categories.map((category,index)=>values[index]===null?null:<path {...compoundPart('chart','point')} key={category.id} data-category-id={category.id} data-active={activeId===category.id} className="xui-chart-point" visibility={entering&&(!measured||progress<(measurement.points.get(index)??1))?'hidden':undefined} transform={`translate(${geometry.x(index)},${values[index]})${shape===2?' rotate(45)':''}`} d={geometry.marker(shape)} onPointerEnter={()=>inspect(index)} onClick={()=>inspect(index)}/>)}
  </>;
 }

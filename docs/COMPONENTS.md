@@ -158,7 +158,7 @@ ApiKeyManager 一次性值复制与 StructuredLogExplorer 标识复制统一复�
 | `SearchInput` | value/onValueChange必需，clear/submit发意图；本地仅IME、reset与DOM ref | **不适用**：查询文本已有宿主owner，composition是平台事实；不与CommandPicker拥有query的情况混淆 | [Inputs](../packages/ui-react/src/text-inputs.tsx) |
 | `DataTable` | rows/columns/rowKey、status、selected/expanded及页/游标事实由宿主传入；layout helper只测量/投影 | **不适用查询Controller**：公共request guard仅防同回合重复动作，不能推进未确认分页或创建query/cache；行内业务控件保留自己的owner | [DataTable](../packages/ui-react/src/data-table.tsx)、[view helper](../packages/ui-react/src/collection-view.tsx) |
 | `CardGroup` | 与DataTable同一受控集合合同；卡片等高由真实内容测量 | **不适用查询Controller**：保留宿主rows/分页/请求与派生高度，不将renderCard中的业务草稿收进集合 | [CardGroup](../packages/ui-react/src/card-group.tsx) |
-| `LineChart`、`BarChart`、`PieChart` | 数据/status由宿主受控，临时读值与数据表开合由View管理，几何由实际CSS测量 | **不适用查询/选择Controller**：沿用宿主Resource，不新建请求、数据缓存或全局图表单例 | [Chart](../packages/ui-react/src/chart.tsx) |
+| `Chart`、`LineChart`、`BarChart`、`AreaChart`、`DotChart`、`PieChart`、`DonutChart`、`ScatterChart`、`CandlestickChart` | 数据/status由宿主受控；临时读值由View管理，数据表默认本地开合、可显式由宿主确认，几何由实际CSS测量 | **不适用查询/选择Controller**：沿用宿主Resource，不新建请求、数据缓存或全局图表单例 | [Chart](../packages/ui-react/src/chart.tsx) |
 | `DataTableFilter`、`DataTableToolbar` | 公开字段/toolbar布局，过滤值或children由宿主给定 | **不适用**：没有自己的查询状态，不因组件名称含Filter就创建查询owner | [DataTable](../packages/ui-react/src/data-table.tsx) |
 | `RenderBoundary` | React捕获render异常，以类实例error/resetKey/reset显示fallback | **不适用完整外部替换**：捕获与重新渲染受React生命周期约束；保留onError/reset，不造并行error store，不重试业务Promise | [Feedback](../packages/ui-react/src/feedback.tsx) |
 | `Image` | src/retryKey来自宿主；loading/loaded/error由img真实load/error/complete发布 | **不适用**：资源状态是浏览器事实，不能注入假ready或第二图片请求 | [Display](../packages/ui-react/src/display.tsx) |
@@ -1635,7 +1635,7 @@ NavigationMenu 未提供 item.icon 时，展开态继续使用完整名称，紧
 ## 公共图表
 
 
-正式入口为 @coffeehc/xui-react/chart，包含 LineChart、BarChart、PieChart；根入口同步导出，类型/纯计算在 @coffeehc/xui-runtime/chart。样式用正式 style.css，或 critical.css + chart.css（critical不含图表配方）。D3是内部精确版本依赖，不增加图表库 peer，React/ReactDOM/Base UI沿用宿主单实例。
+正式入口为 @coffeehc/xui-react/chart，包含 LineChart、BarChart、AreaChart、DotChart、Chart、PieChart、DonutChart、ScatterChart、CandlestickChart；图表根入口同步导出，类型/纯计算在 @coffeehc/xui-runtime/chart。样式用正式 style.css，或 critical.css + chart.css（critical不含图表配方）。D3是内部精确版本依赖，不增加图表库 peer，React/ReactDOM/Base UI沿用宿主单实例。
 
 4.2.41 计算内核按模块使用 d3-array 3.2.4（范围、刻度、求和）、d3-scale 4.0.2（线性/分类坐标与柱宽）和 d3-shape 3.2.0（折线、点形、饼与扇区）。只引入这些计算模块，未引入d3整包、DOM selection/axis/transition或fetch；React继续拥有SVG节点、事件、焦点及卸载。现有React props、runtime返回类型、Token和slot不变，消费者不传D3对象、不安装D3 peer、不复制路径。同步ESM由宿主bundler按使用裁剪，使用/chart的包图包含D3，Button和窄服务入口不包含D3；不是运行时加载CDN脚本。刻度采用D3 nice/ticks，具体间隔可能变化，零基线与有限极值合同保留。横轴仍为等距类别，不根据label解析时间或单位；未新增时间轴/缩放/堆叠能力。
 
@@ -1936,3 +1936,33 @@ SearchToolbar 动作区从5.0起尊重显式 Button.size，局部 ControlSizePro
 ## 只读字段与记录条目
 
 React 的 `/display` 与根入口公开 Item、MetadataList、ItemProps、MetadataListProps 和 MetadataEntryProps。组件参数、Entry 语义和主题部件见[记录展示](FOUNDATIONS_V5.md#记录展示)。
+
+## 图表专项与共享比例尺
+
+`/chart` 与根入口现在提供 Chart、LineChart、BarChart、AreaChart、DotChart、PieChart、DonutChart、ScatterChart、CandlestickChart。D3 是比例尺、曲线、面积、弧与数值坐标的核心；React 拥有 DOM、键盘、检查与焦点。不增加图表库 peer，所有图表共用 ChartFrame 的加载、错误、空态和原始数据表。正式入口与数据类型见 [PUBLIC_API](PUBLIC_API.md#web-专项入口)，[图表记录分析](../examples/foundations-v5-react/visualization-workbench.tsx) 使用同一组记录验证。
+
+Chart 的 series 声明 `mark: 'line'|'bar'|'area'|'dot'`，共享一条分类 X 轴与一条 Y 轴。只有 bar 序列占用分组柱宽；面积在 null 处断开；DotChart 不绘制连线。Line/Area/Chart 支持 linear、monotone、step。DonutChart 的 innerRadius 是 [0,1) 的半径比例，默认 .6；PieChart 保持实心。ScatterChart 接受 `{id,label,points:[{id,x,y,label?}],color?}` 序列，X/Y 均为有限数值，不将数值 X 退化为等间隔分类。CandlestickChart 接受稳定 id、有限数值 x、显示 label 和 open/high/low/close；X 不重复，高低包含开收，不虚构停盘或缺失成交。时间单位、交易日和时区格式由宿主在 formatX/label 中决定。数值图立即更新到确认值，分类图及饼/环沿用现有可关闭和减少动态效果的动画。
+
+所有图表支持 `showLegend/showXAxis/showYAxis`、`renderInspection`、`dataView/defaultDataView/onDataViewChange`、`controlSize/rootProps`。隐藏视觉轴与图例不删除数据；受控数据开关只有宿主确认才展开。数值图的表格列出每个散点的 X/Y 和每根蜡烛的四个原值；键盘按照宿主输入顺序检查，Home/End 定位端点，Escape 清除。不从坐标顺序推导业务排序。chart family 提供路径、点、柱、切片、轴、检查区与 dataToggle；active/expanded 状态映射真实检查/展开事实。
+
+## 富文本与代码编辑专项
+
+RichTextEditor 使用 Lexical 0.53 的标准 Extension composer，一个 editor 管理文档、选择和历史；value 是宿主确认的 SerializedEditorState，onValueChange 发出意图。宿主拒绝时恢复确认文档，组合输入完成前不强制替换。ref 获得同一 LexicalEditor，自定义 toolbar/plugins 使用标准 Lexical context/commands。默认工具栏提供撤销、重做、行内格式、列表、段落、标题、引用与代码块。nodes/extensions 是挂载期配置，宿主改变文档节点集合时显式更换 key；不隐式重建丢失历史。切换记录或文档身份时，宿主显式更换 key，避免混用不同文档的历史。
+
+RichTextView 是无 DOM 的只读 React 投影，默认支持文本格式、段落、标题、引用、列表、链接与代码块；未知自定义节点需要相同 nodes 注册和显式 renderNode 安全投影。文本不作为 HTML 注入，链接拒绝执行协议和凭据。`/richtext-markdown` 提供 headless 的 createRichTextState、markdownToRichTextState、richTextStateToMarkdown、richTextPlainText；Markdown 是规范化转换，不能表达的富文本样式不承诺无损。自定义语法通过标准 transformers 扩展，保存 JSON 作为完整文档时不依赖 Markdown 还原。
+
+CodeEditor 使用 CodeMirror 6 的同一 EditorView/EditorState；value/onValueChange、ref、extensions、lineNumbers、lineWrapping、tabSize、indentOnTab 可配置。语言、补全和 lint 使用 CodeMirror 标准扩展，由宿主安装，不提供另一份 textarea 文档。默认 Tab 离开编辑器；显式 indentOnTab 时 Escape 恢复 Tab 导航，重新聚焦恢复缩进。外部替换保留合法选区，宿主拒绝时恢复确认值，不把外部恢复加入编辑历史。
+
+两个编辑器接入 Field 的 label/help/error 与 aria 关联；支持 required、disabled/readOnly、name/form 的原生表单值。隐藏提交值来自宿主确认的 value；reset 由宿主更新 value，不替宿主清空数据。禁用不提交，只读可选择复制。损坏的富文档禁用编辑并给出安全错误，替换为有效 value 后恢复，不将异常详情呈现给用户。RichText 样式使用 critical.css + richtext.css；CodeEditor 使用 critical.css + lab.css。独立入口的 optional peer 见 [专项入口](PUBLIC_API.md#web-专项入口)，普通根入口、Button 与 lab 不导入这些引擎。
+
+## Web Lab 专项
+
+Lab 本轮提供 EmojiPicker、CommentComposer、CommentThread、Comments、Schedule、LogStream；CodeEditor 保持独立细入口。已有 Transfer、Tour、DiffViewer、Chat、MetricCard 等复用原入口，不用别名充当新组件。
+
+EmojiPicker 基于 CommandPicker action 模式，复用查询、分组、IME 和键盘 owner。默认只提供少量常用候选，完整 Unicode 与本地化数据由 options 注入，onPick 回传原始候选。disabled/readOnly/单项 disabled 都不能执行动作。
+
+Comments/CommentThread 复用 Comment 展示作者、正文、时间和反应。线程 id、评论 id、反应 id 稳定且不重复，反应 count 为非负安全整数。onResolve/onReact 只给出带身份的意图，确认状态和计数来自宿主；CommentComposer 的 value/onValueChange/onSubmit 也不自动成功或清空。pending 锁定重复发送，失败反馈与草稿同时保留。Ctrl/Meta+Enter 可发送，IME Enter 不提交。父 Comments 的 readOnly/disabled 通过上下文作用于自定义 composer，子组件不能解除父级约束。
+
+Schedule 以显式 ISO 民用日期提供 day/week/month 三种视图，复用 Calendar 的日期算术与月份边界；宿主持有 date/view/events。事件 startDate 包含，endDate 不含，省略 endDate 是单日。timeLabel 是宿主已按目标时区格式化的显示值。本实现不提供小时网格、拖拽排班、循环规则或跨时区时间分桶。只读仍可浏览日期，不执行事件动作；禁用锁定全部入口。
+
+LogStream 使用 VirtualList，height/rowHeight 是实际 CSS 像素测量，固定行高内容用省略显示，完整原始 message 仍在 DOM 文本/宿主记录中。默认保留最新 1000 条投影，可由 maxEntries 配置，省略条数明确显示。跟随只在实际底部或用户显式继续时前进；暂停后追加不跳到底，窗口移除旧条目时优先保持可见行身份。follow/onFollowChange 可由宿主控制，拒绝继续不会抢滚动。组件不建立网络连接、不缓存或持久化业务日志。样式使用 critical.css + lab.css + collections.css。

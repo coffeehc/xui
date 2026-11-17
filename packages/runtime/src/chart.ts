@@ -6,6 +6,10 @@ export interface ChartCategory {id:string;label:string}
 /** Explicit palette slots keep colors stable when the host reorders series. */
 export type ChartColor=1|2|3|4|5|6;
 export interface ChartSeries {id:string;label:string;values:readonly (number|null)[];color?:ChartColor}
+/** 混合图的标记类型共享同一组分类、值域和交互坐标。 */
+export type ChartMark='line'|'bar'|'area'|'dot';
+/** 每条序列声明标记，数据仍由宿主按分类顺序提供。 */
+export interface ChartMarkSeries extends ChartSeries {mark:ChartMark}
 export interface ChartSlice {id:string;label:string;value:number;color?:ChartColor}
 export type ChartStatus='idle'|'loading'|'ready'|'refreshing'|'error';
 export interface ChartDomain {min:number;max:number;ticks:readonly number[]}

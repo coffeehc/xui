@@ -651,3 +651,43 @@ import {ImageCropper,SignaturePad} from '@coffeehc/xui-react/creative-media';
 正式示例可访问 `?review&presentation`、`?assets&presentation`、`?report&presentation`，在同一工作台切换主题和尺寸。[内容审核](../examples/foundations-v5-react/content-review.tsx) · [素材发布](../examples/foundations-v5-react/asset-workbench.tsx) · [经营报表](../examples/foundations-v5-react/report-workbench.tsx)
 
 本任务复验 [BROWSER-002、BROWSER-011](ADOPTION_CHECKLIST.md#逐项浏览器验收矩阵)，并按上述交互边界用例检查只读、宿主拒绝和 Portal 回焦。
+
+## 用 D3 图表分析记录并查看原始数据
+
+关键词：D3、图表、混合图、面积图、点图、环图、散点图、蜡烛图、OHLC、Chart、AreaChart、DotChart、DonutChart、ScatterChart、CandlestickChart
+
+```tsx
+import { Chart, AreaChart, DotChart, DonutChart, ScatterChart, CandlestickChart } from '@coffeehc/xui-react/chart';
+```
+
+分类图按稳定 category/series id 对齐，null 表示缺失；Chart 的 mark 决定线、柱、面积或点，共用同一比例尺。数值 X/Y 使用 ScatterChart，真实开高低收使用 CandlestickChart。数据、单位、时区由宿主提供。数据表开关可受控，主题选择 chart parts，不复制 SVG 计算。[图表合同](COMPONENTS.md#图表专项与共享比例尺) · [记录分析示例](../examples/foundations-v5-react/visualization-workbench.tsx) · [SPECIALTY-001](ADOPTION_CHECKLIST.md#web-专项验收)
+
+## 编辑富文本并保存结构化正文
+
+关键词：富文本编辑、RichTextEditor、RichTextView、Lexical、富文本文档、正文格式、Markdown导入、Markdown导出
+
+```tsx
+import { RichTextEditor, RichTextView, markdownToRichTextState, richTextStateToMarkdown } from '@coffeehc/xui-react/richtext';
+```
+
+宿主持有确认 JSON、草稿和保存结果，编辑器使用一个 Lexical 状态。保存失败保留草稿；只读阅读与格式化工具栏共用节点契约。需要服务端转换时改从 richtext-markdown 导入纯 headless helpers。显式安装该产物的 Lexical 可选 peer，使用 richtext.css。[编辑合同](COMPONENTS.md#富文本与代码编辑专项) · [正文示例](../examples/foundations-v5-react/writing-workbench.tsx) · [SPECIALTY-002](ADOPTION_CHECKLIST.md#web-专项验收)
+
+## 编辑代码并接入语言扩展
+
+关键词：CodeEditor、CodeMirror、代码编辑、代码补全、语法高亮、代码撤销
+
+```tsx
+import { CodeEditor } from '@coffeehc/xui-react/code-editor';
+```
+
+value 为宿主确认文本，extensions 接受标准 CodeMirror 扩展。宿主安装可选引擎与需要的语言包；默认 Tab 离开，显式缩进时 Escape 解除。原生表单提交确认值，宿主 reset 更新 value。[编辑合同](COMPONENTS.md#富文本与代码编辑专项) · [协作诊断示例](../examples/foundations-v5-react/lab-workbench.tsx) · [SPECIALTY-003](ADOPTION_CHECKLIST.md#web-专项验收)
+
+## 组合评论线程、表情、日程与流式日志
+
+关键词：Comments、CommentThread、CommentComposer、EmojiPicker、Schedule、LogStream、评论线程、选择表情、月日程、周日程、日志跟随
+
+```tsx
+import { Comments, CommentThread, CommentComposer, EmojiPicker, Schedule, LogStream } from '@coffeehc/xui-react/lab';
+```
+
+评论与反应只发意图，宿主确认后更新计数和清空草稿；只读约束传给 composer。表情使用候选原身份。Schedule 使用民用日期和不含结束日，时区格式归宿主。LogStream 用有界虚拟窗口与可暂停跟随，不替代业务日志查询服务。[Lab 合同](COMPONENTS.md#web-lab-专项) · [协作诊断示例](../examples/foundations-v5-react/lab-workbench.tsx) · [SPECIALTY-004](ADOPTION_CHECKLIST.md#web-专项验收)

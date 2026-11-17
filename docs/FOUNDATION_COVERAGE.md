@@ -1,15 +1,29 @@
 # 公共基础出口覆盖清单
 
-此表逐项核对 `packages/ui-react/src/index.tsx` 导出的运行时大写值，纯类型出口不列入。校验器按当前 barrel 与 `foundation.tsx` 注册表实时比对名称、来源模块和 family；新增、缺失、重复出口及不存在的 family 会使文档检查失败。
+此表逐项核对 所有 manifest 公开 React 入口导出的运行时大写值（根入口与专项入口按同一符号去重），纯类型出口不列入。校验器按当前公开入口与 `foundation.tsx` 注册表实时比对名称、来源模块和 family；新增、缺失、重复出口及不存在的 family 会使文档检查失败。
 
 “主题直连”表示出口直接使用一个登记 family；“组合覆盖”列出实际复用的 family 与用途；“服务/上下文”及“结构/实用”明确没有独立皮肤；“后置专项”不会计作普通基础组件覆盖。
 
-当前覆盖分布：主题直连 156 · 组合覆盖 29 · 服务/上下文 6 · 结构/实用 14 · 后置专项 3。家族数由注册表检查，不在这里另存副本。
-
-Charts 的 `BarChart`、`LineChart`、`PieChart` 属于后置专项。当前公共运行时出口没有独立富文本编辑器（RichText）、实验室组件（Lab）或原生平台组件（Native）；`NativeSelect` 是 Web 原生选择控件，按 `select` family 覆盖。
+专项通过细入口提供；RichText 与 CodeEditor 不进入根入口，避免普通组件消费时解析可选编辑引擎。Native 不在本轮范围内；NativeSelect 仍是 Web 原生选择控件。图表现在使用 chart family，与其他主题直连组件同样登记，不再标为后置专项。
 
 | 运行时出口 | 来源模块 | 覆盖分类 | 主题 family | 覆盖依据 |
 | --- | --- | --- | --- | --- |
+| `Chart` | `packages/ui-react/src/chart.tsx` | 主题直连 | `chart` | 使用登记的 chart 部件；宿主确认数据，专项入口按需导入。 |
+| `AreaChart` | `packages/ui-react/src/chart.tsx` | 主题直连 | `chart` | 使用登记的 chart 部件；宿主确认数据，专项入口按需导入。 |
+| `DotChart` | `packages/ui-react/src/chart.tsx` | 主题直连 | `chart` | 使用登记的 chart 部件；宿主确认数据，专项入口按需导入。 |
+| `DonutChart` | `packages/ui-react/src/chart.tsx` | 主题直连 | `chart` | 使用登记的 chart 部件；宿主确认数据，专项入口按需导入。 |
+| `ScatterChart` | `packages/ui-react/src/chart-numeric.tsx` | 主题直连 | `chart` | 使用登记的 chart 部件；宿主确认数据，专项入口按需导入。 |
+| `CandlestickChart` | `packages/ui-react/src/chart-numeric.tsx` | 主题直连 | `chart` | 使用登记的 chart 部件；宿主确认数据，专项入口按需导入。 |
+| `RichTextEditor` | `packages/ui-react/src/richtext.tsx` | 主题直连 | `richText` | 使用登记的 richText 部件；宿主确认数据，专项入口按需导入。 |
+| `RichTextEditorToolbar` | `packages/ui-react/src/richtext.tsx` | 主题直连 | `richText` | 使用登记的 richText 部件；宿主确认数据，专项入口按需导入。 |
+| `RichTextView` | `packages/ui-react/src/richtext-view.tsx` | 主题直连 | `richText` | 使用登记的 richText 部件；宿主确认数据，专项入口按需导入。 |
+| `CodeEditor` | `packages/ui-react/src/code-editor.tsx` | 主题直连 | `codeEditor` | 使用登记的 codeEditor 部件；宿主确认数据，专项入口按需导入。 |
+| `EmojiPicker` | `packages/ui-react/src/emoji-picker.tsx` | 主题直连 | `emojiPicker` | 使用登记的 emojiPicker 部件；宿主确认数据，专项入口按需导入。 |
+| `CommentComposer` | `packages/ui-react/src/comments.tsx` | 主题直连 | `comments` | 使用登记的 comments 部件；宿主确认数据，专项入口按需导入。 |
+| `CommentThread` | `packages/ui-react/src/comments.tsx` | 主题直连 | `comments` | 使用登记的 comments 部件；宿主确认数据，专项入口按需导入。 |
+| `Comments` | `packages/ui-react/src/comments.tsx` | 主题直连 | `comments` | 使用登记的 comments 部件；宿主确认数据，专项入口按需导入。 |
+| `Schedule` | `packages/ui-react/src/schedule.tsx` | 主题直连 | `schedule` | 使用登记的 schedule 部件；宿主确认数据，专项入口按需导入。 |
+| `LogStream` | `packages/ui-react/src/log-stream.tsx` | 主题直连 | `logStream` | 使用登记的 logStream 部件；宿主确认数据，专项入口按需导入。 |
 | `Accordion` | `packages/ui-react/src/accordion.tsx` | 主题直连 | `accordion` | 公开根节点或部件直接使用 `accordion` 主题 family。 |
 | `AdminSetupForm` | `packages/ui-react/src/admin-setup.tsx` | 组合覆盖 | `field`、`input`、`inputGroup`、`tooltip`、`button`、`alert` | 自有用户名、提交和错误节点分别实例化 Field/Input、Button、Alert；NewPasswordFields 继续实例化密码字段、输入组及 Tooltip。 |
 | `AdminSetupPage` | `packages/ui-react/src/admin-setup.tsx` | 组合覆盖 | `field`、`input`、`inputGroup`、`tooltip`、`button`、`alert` | 只将 AdminSetupForm 放入 AuthPage 的原生页面结构；没有 Surface family 部件。 |
@@ -26,7 +40,7 @@ Charts 的 `BarChart`、`LineChart`、`PieChart` 属于后置专项。当前公�
 | `AvatarGroup` | `packages/ui-react/src/avatar.tsx` | 主题直连 | `avatarGroup` | 公开根节点或部件直接使用 `avatarGroup` 主题 family。 |
 | `BackToTop` | `packages/ui-react/src/collection-tools.tsx` | 主题直连 | `backToTop` | 公开根节点或部件直接使用 `backToTop` 主题 family。 |
 | `Badge` | `packages/ui-react/src/feedback.tsx` | 主题直连 | `badge` | 公开根节点或部件直接使用 `badge` 主题 family。 |
-| `BarChart` | `packages/ui-react/src/chart.tsx` | 后置专项 | — | 图表为用户后置的 Charts 专项，本轮不计入普通 Web 基础主题覆盖。 |
+| `BarChart` | `packages/ui-react/src/chart.tsx` | 主题直连 | `chart` | 图表骨架、路径、检查及数据开关使用 chart family；D3 只负责计算。 |
 | `Barcode` | `packages/ui-react/src/barcode.tsx` | 主题直连 | `barcode` | 公开根节点或部件直接使用 `barcode` 主题 family。 |
 | `Blockquote` | `packages/ui-react/src/reading.tsx` | 主题直连 | `blockquote` | 公开根节点或部件直接使用 `blockquote` 主题 family。 |
 | `BottomSheet` | `packages/ui-react/src/bottom-sheet.tsx` | 主题直连 | `bottomSheet` | 公开根节点或部件直接使用 `bottomSheet` 主题 family。 |
@@ -107,7 +121,7 @@ Charts 的 `BarChart`、`LineChart`、`PieChart` 属于后置专项。当前公�
 | `KeyValueEditor` | `packages/ui-react/src/key-value-editor.tsx` | 主题直连 | `keyValueEditor` | 公开根节点或部件直接使用 `keyValueEditor` 主题 family。 |
 | `LanguageSelect` | `packages/ui-react/src/language.tsx` | 组合覆盖 | `select` | LanguageSelectView 只包装 SimpleSelect；select/control 等主题部件由 SimpleSelect 提供。 |
 | `Lightbox` | `packages/ui-react/src/media-viewer.tsx` | 主题直连 | `lightbox` | 公开根节点或部件直接使用 `lightbox` 主题 family。 |
-| `LineChart` | `packages/ui-react/src/chart.tsx` | 后置专项 | — | 图表为用户后置的 Charts 专项，本轮不计入普通 Web 基础主题覆盖。 |
+| `LineChart` | `packages/ui-react/src/chart.tsx` | 主题直连 | `chart` | 图表骨架、路径、检查及数据开关使用 chart family；D3 只负责计算。 |
 | `LinkedText` | `packages/ui-react/src/display.tsx` | 主题直连 | `linkedText` | 公开根节点或部件直接使用 `linkedText` 主题 family。 |
 | `List` | `packages/ui-react/src/lists.tsx` | 主题直连 | `list` | 公开根节点或部件直接使用 `list` 主题 family。 |
 | `LoadingState` | `packages/ui-react/src/feedback.tsx` | 主题直连 | `loadingState` | 公开根节点或部件直接使用 `loadingState` 主题 family。 |
@@ -138,7 +152,7 @@ Charts 的 `BarChart`、`LineChart`、`PieChart` 属于后置专项。当前公�
 | `PasswordChangeForm` | `packages/ui-react/src/password-change.tsx` | 组合覆盖 | `field`、`input`、`inputGroup`、`button`、`alert`、`tooltip` | 当前密码和 NewPasswordFields 实例化字段、输入组、按钮与 Tooltip；结果使用 Alert，不渲染 Result。 |
 | `PasswordInput` | `packages/ui-react/src/text-inputs.tsx` | 组合覆盖 | `input`、`inputGroup` | PasswordInput 用 InputGroup.Root/Addon/Button 包住公开 Input；主题标记来自这两个子部件。 |
 | `PasswordStrengthInput` | `packages/ui-react/src/password.tsx` | 组合覆盖 | `input`、`inputGroup` | 内部复用 PasswordInput；强度计量器是原生 meter，没有 progress family。 |
-| `PieChart` | `packages/ui-react/src/chart.tsx` | 后置专项 | — | 图表为用户后置的 Charts 专项，本轮不计入普通 Web 基础主题覆盖。 |
+| `PieChart` | `packages/ui-react/src/chart.tsx` | 主题直连 | `chart` | 图表骨架、路径、检查及数据开关使用 chart family；D3 只负责计算。 |
 | `Popover` | `packages/ui-react/src/popover.tsx` | 主题直连 | `popover` | 公开根节点或部件直接使用 `popover` 主题 family。 |
 | `Progress` | `packages/ui-react/src/feedback.tsx` | 主题直连 | `progress` | 公开根节点或部件直接使用 `progress` 主题 family。 |
 | `QRCode` | `packages/ui-react/src/qr-code.tsx` | 主题直连 | `qrCode` | 编码图直接使用 qrCode 部件。 |

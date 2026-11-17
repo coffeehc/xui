@@ -2,14 +2,14 @@
   "contractVersion": "5.0.0",
   "defaultTheme": "XUI Electric Violet",
   "defaultMode": "dark",
-  "defaultTokenCount": 450,
+  "defaultTokenCount": 455,
   "source": {
     "path": "docs/design-sources/precision-engineering-console.v1.txt",
     "sha256": "868135809aee6535a78beb54c495286579565a85af4ac46507e8a89f247e321f",
     "authority": "user-provided-design",
     "resolution": "Body Colors, Elevation & Depth and component states override the approximate YAML palette; light mode is derived. Button hover/pressed keep the established action-primary semantic recipes so product brand overrides inherit all states."
   },
-  "defaultCssSha256": "220a718bd0780a9a69c2f77f80aa7655bec36fe3afef336083b3bcc9db7f6e6d",
+  "defaultCssSha256": "e66b28f7bad1854665d88f07924c6ce2721015367d1bbc9d1b8249505fd86f75",
   "protocolBoundarySha256": "3b3243d0e3c07fa2df75c967bb8f26759325501468681a56cd20da3f06fd8dad",
   "previousContract": {
     "repository": "https://github.com/coffeehc/xagent.git",
@@ -97,7 +97,9 @@
     "4.2.15 adds safe prose links, the standard Toast.View and immediate scope clearing, Resource-owned module/CSS leases, and existing-ThemeService sRGB readback. No new palette, UI skin, authentication or business loading owner.",
     "4.2.16 adds optional desktop compact-sidebar hover/focus reveal without Controller writes or main reflow, aligns compact footer compositions, and narrows expanded width to 16vw bounded by derived 192/224px with the existing viewport cap.",
     "4.2.17 adds optional transparent Button/Disclosure text actions using existing foreground/action/focus/disabled roles. Default variants, geometry and state owners remain unchanged.",
-    "4.2.17 adds optional text navigation appearance and warning foreground semantics, with transparent surfaces in every opted-in state, local item projection, preserved focus/disabled/routing owners, and inherited public label/icon colors. No warning soft surface is introduced."
+    "4.2.17 adds optional text navigation appearance and warning foreground semantics, with transparent surfaces in every opted-in state, local item projection, preserved focus/disabled/routing owners, and inherited public label/icon colors. No warning soft surface is introduced.",
+    "新增图表面积填充透明度公共配置，复用现有 D3 曲线、比例尺和数据表。",
+    "Web 专项集中登记富文本/代码编辑高度、日程最小宽度及面积透明度；455 个 Token，Native 不在本轮范围。"
   ],
   "architectureReference": {
     "path": "docs/design-sources/stitch-token-architecture.v1.txt",

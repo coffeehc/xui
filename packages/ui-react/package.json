@@ -342,6 +342,42 @@
     "./notification-center": {
       "types": "./dist/notification-center.d.ts",
       "import": "./dist/notification-center.js"
+    },
+    "./richtext": {
+      "types": "./dist/richtext.d.ts",
+      "import": "./dist/richtext.js"
+    },
+    "./richtext-view": {
+      "types": "./dist/richtext-view.d.ts",
+      "import": "./dist/richtext-view.js"
+    },
+    "./richtext-markdown": {
+      "types": "./dist/richtext-markdown.d.ts",
+      "import": "./dist/richtext-markdown.js"
+    },
+    "./code-editor": {
+      "types": "./dist/code-editor.d.ts",
+      "import": "./dist/code-editor.js"
+    },
+    "./emoji-picker": {
+      "types": "./dist/emoji-picker.d.ts",
+      "import": "./dist/emoji-picker.js"
+    },
+    "./comments": {
+      "types": "./dist/comments.d.ts",
+      "import": "./dist/comments.js"
+    },
+    "./schedule": {
+      "types": "./dist/schedule.d.ts",
+      "import": "./dist/schedule.js"
+    },
+    "./log-stream": {
+      "types": "./dist/log-stream.d.ts",
+      "import": "./dist/log-stream.js"
+    },
+    "./lab": {
+      "types": "./dist/lab.d.ts",
+      "import": "./dist/lab.js"
     }
   },
   "types": "./dist/index.d.ts",
@@ -349,7 +385,23 @@
     "@base-ui/react": ">=1.7.0 <2",
     "@coffeehc/xui-runtime": "5.0.0",
     "react": ">=19.2.8 <20",
-    "react-dom": ">=19.2.8 <20"
+    "react-dom": ">=19.2.8 <20",
+    "@codemirror/commands": "6.11.1",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.15",
+    "@lexical/code": "0.53.0",
+    "@lexical/headless": "0.53.0",
+    "@lexical/history": "0.53.0",
+    "@lexical/html": "0.53.0",
+    "@lexical/link": "0.53.0",
+    "@lexical/list": "0.53.0",
+    "@lexical/markdown": "0.53.0",
+    "@lexical/react": "0.53.0",
+    "@lexical/rich-text": "0.53.0",
+    "@lexical/selection": "0.53.0",
+    "lexical": "0.53.0",
+    "@lezer/highlight": "1.2.5"
   },
   "devDependencies": {
     "@coffeehc/xui-runtime": "workspace:*",
@@ -365,5 +417,55 @@
     "qrcode": "1.5.4",
     "react-markdown": "10.1.0",
     "remark-gfm": "4.0.1"
+  },
+  "peerDependenciesMeta": {
+    "@codemirror/commands": {
+      "optional": true
+    },
+    "@codemirror/language": {
+      "optional": true
+    },
+    "@codemirror/state": {
+      "optional": true
+    },
+    "@codemirror/view": {
+      "optional": true
+    },
+    "@lexical/code": {
+      "optional": true
+    },
+    "@lexical/headless": {
+      "optional": true
+    },
+    "@lexical/history": {
+      "optional": true
+    },
+    "@lexical/html": {
+      "optional": true
+    },
+    "@lexical/link": {
+      "optional": true
+    },
+    "@lexical/list": {
+      "optional": true
+    },
+    "@lexical/markdown": {
+      "optional": true
+    },
+    "@lexical/react": {
+      "optional": true
+    },
+    "@lexical/rich-text": {
+      "optional": true
+    },
+    "@lexical/selection": {
+      "optional": true
+    },
+    "lexical": {
+      "optional": true
+    },
+    "@lezer/highlight": {
+      "optional": true
+    }
   }
 }

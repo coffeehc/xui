@@ -67,6 +67,13 @@ const css = compileComponentTheme('research', [
 
 | 组件 | 公开 part |
 | --- | --- |
+| chart | root、region、content、legend、legendItem、swatch、viewport、yAxis、axisMeasure、tick、plot、grid、series、line、area、point、bar、xAxis、category、inspection、placeholder、dataToggle、dataTable、slice、number |
+| richText | root、editor、placeholder、toolbar、tool |
+| codeEditor | root、viewport、status |
+| emojiPicker | root、group、option |
+| comments | root、comment、replies、actions、input、submit、feedback |
+| schedule | root、toolbar、grid、day、date、events、event、empty |
+| logStream | root、toolbar、viewport、entry、time、level、message、empty |
 | table | root、container、caption、head、body、row、headerCell、cell、expandedRow、expandButton、sortButton |
 | nav | root、item |
 | carousel | root、controlsSlot、controls、previous、next、playback、indicators、indicator、viewport、slide、placeholder、status |

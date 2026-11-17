@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile,access } from 'node:fs/promises';
 import { relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
@@ -181,7 +181,12 @@ export function validateCoverage(documentation, runtimeExports, themeFamilies) {
 
 export async function checkFoundationCoverage(packageRoot = root) {
   const indexPath = resolve(packageRoot, 'packages/ui-react/src/index.tsx');
-  const program = ts.createProgram([indexPath], {
+  const manifest=JSON.parse(await readFile(resolve(packageRoot,'packages/ui-react/package.json'),'utf8'));
+  const entryPaths=await Promise.all(Object.values(manifest.exports).filter(entry=>entry.import).map(async entry=>{
+    const base=resolve(packageRoot,'packages/ui-react/src',entry.import.replace('./dist/','').replace(/\.js$/,''));
+    try{await access(base+'.tsx');return base+'.tsx';}catch{return base+'.ts';}
+  }));
+  const program = ts.createProgram(entryPaths, {
     target: ts.ScriptTarget.ES2022,
     module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler,
@@ -191,7 +196,12 @@ export async function checkFoundationCoverage(packageRoot = root) {
   });
   const indexSource = program.getSourceFile(indexPath);
   if (!indexSource) throw new Error('Missing ui-react runtime barrel source');
-  const runtimeExports = collectRuntimeExports(indexSource, program.getTypeChecker(), packageRoot);
+  const checker=program.getTypeChecker(),all=entryPaths.flatMap(path=>{
+    const source=program.getSourceFile(path);if(!source)throw new Error(`Missing public entry source: ${path}`);
+    return collectRuntimeExports(source,checker,packageRoot);
+  });
+  assertNoConflictingExports(all);
+  const runtimeExports=[...new Map(all.map(entry=>[entry.name,entry])).values()];
   const themeFamilies = collectThemeFamilies(await readFile(resolve(packageRoot, 'packages/ui-react/src/foundation.tsx'), 'utf8'));
   const documentation = await readFile(resolve(packageRoot, 'docs/FOUNDATION_COVERAGE.md'), 'utf8');
   return validateCoverage(documentation, runtimeExports, themeFamilies);
