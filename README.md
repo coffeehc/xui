@@ -9,6 +9,7 @@
 | [DESIGN](docs/DESIGN.md) | 唯一完整设计规范与默认主题生成源 |
 | [COMPONENTS](docs/COMPONENTS.md) | 组件使用、组合、状态与生命周期，按章节查阅 |
 | [5.0 基础组件](docs/FOUNDATIONS_V5.md) | 布局、工具栏、字段、局部尺寸与公开样式配置 |
+| [5.0.0 定版](docs/RELEASE_5.0.0.md) | 冻结范围、固定版本采用与后续维护约定 |
 | [PUBLIC_API](docs/PUBLIC_API.md) | 全部公开入口、HTTP/认证/Key/日志运行时合同 |
 | [VALIDATION](docs/VALIDATION.md) | 实际验证结果、未完成与未测范围 |
 | [PUBLIC_REQUESTS](docs/PUBLIC_REQUESTS.md) | 消费项目公共能力请求、当前状态与验收边界 |

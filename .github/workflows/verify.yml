@@ -13,7 +13,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - name: Install standard CJK validation fonts
         run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk && fc-match "sans-serif:lang=zh-cn"
       - name: Build and validate public consumers
@@ -52,6 +52,14 @@ jobs:
           path: test-results
       - name: Watch, cold start and complete browser suite
         run: pnpm test:watch && pnpm test:cold-start && pnpm test:browser
+      - name: Cross-browser foundation and specialty acceptance
+        run: pnpm exec playwright test -c playwright.cross-browser.config.mjs
+      - name: Preserve cross-browser evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cross-browser-acceptance
+          path: test-results
       - name: Read release state
         id: release
         run: node -e "require('node:fs').appendFileSync(process.env.GITHUB_OUTPUT, 'versioned=' + Boolean(require('./packages/theme/package.json').version) + '\n')"
