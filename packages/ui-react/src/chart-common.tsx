@@ -39,11 +39,12 @@ export type LineChartCurve='linear'|'monotone'|'step';
 export interface LineChartProps extends CartesianChartProps {
   /** Defaults to linear. monotone preserves y monotonicity; step changes at the x midpoint. */
   curve?:LineChartCurve;
+  yTickMode?:'auto'|'integer';
 }
 export type BarChartProps=CartesianChartProps;
 /** 混合序列共享同一比例尺，mark 只决定如何绘制当前序列。 */
 export interface MixedChartProps extends Omit<CartesianChartProps,'series'> {series:readonly ChartMarkSeries[];curve?:LineChartCurve}
-export type AreaChartProps=LineChartProps;
+export type AreaChartProps=Omit<LineChartProps,'yTickMode'>;
 export type DotChartProps=CartesianChartProps;
 /** 内半径为外半径的比例，取值范围 [0,1)。 */
 export interface DonutChartProps extends PieChartProps {innerRadius?:number}

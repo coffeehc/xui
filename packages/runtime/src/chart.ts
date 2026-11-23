@@ -28,17 +28,23 @@ export function validateChartData(categories:readonly ChartCategory[],series:rea
   for(const item of series)if(item.values.length!==categories.length||Array.from(item.values).some(value=>value!==null&&(typeof value!=='number'||!Number.isFinite(value))))throw new TypeError('Chart series require one finite number or null per category');
 }
 /** Both Cartesian charts include zero; an all-zero domain is 0..1 rather than a fabricated value. */
-export function getChartDomain(series:readonly ChartSeries[]):ChartDomain{
+export function getChartDomain(series:readonly ChartSeries[], yTickMode:'auto'|'integer'='auto'):ChartDomain{
   const values=function*(){yield 0;for(const item of series)for(const value of item.values)if(value!==null)yield value;};
   let [min=0,max=0]=extent(values());
+  if(yTickMode!=='auto' && yTickMode!=='integer')throw new TypeError('Unknown yTickMode');
+  if(yTickMode==='integer'){
+    min=Math.floor(min);
+    max=Math.ceil(max);
+  }
   if(min===max)max=1;
   // D3's raw tick step can overflow or underflow for otherwise finite samples.
   // Preserve the public finite-domain guarantee before calling that algorithm.
   const span=max-min;
   if(Number.isFinite(span)&&span/4>0){
-    const [start,end]=nice(min,max,4);
+    const count=yTickMode==='integer'?Math.min(4,span):4;
+    const [start,end]=nice(min,max,count);
     if(Number.isFinite(start)&&Number.isFinite(end)&&start<end){
-      const values=ticks(start,end,4);
+      const values=ticks(start,end,count);
       if(values.length>=2&&values.every(Number.isFinite))return {min:start,max:end,ticks:values};
     }
   }

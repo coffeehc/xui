@@ -10,9 +10,9 @@ import {ChartFrame,usePlotSize,revealPlotX,defaults,number,percent,part,type Car
 export type {ChartProps,ChartLabels,CartesianChartProps,LineChartCurve,MixedChartProps,AreaChartProps,DotChartProps,LineChartProps,BarChartProps,PieChartProps,DonutChartProps,ChartInspection} from './chart-common.js';
 export {ScatterChart,CandlestickChart,type ScatterChartProps,type CandlestickChartProps,type ChartPoint,type ChartPointSeries,type ChartCandle} from './chart-numeric.js';
 type Inspection={categoryId:string;seriesId:string};
-function CartesianChart({categories,series,kind,curve='linear',...props}:Omit<CartesianChartProps,'series'>&{series:readonly (ChartSeries|ChartMarkSeries)[];kind:ChartMark|'mixed';curve?:LineChartCurve}){
+function CartesianChart({categories,series,kind,curve='linear',yTickMode,...props}:Omit<CartesianChartProps,'series'>&{series:readonly (ChartSeries|ChartMarkSeries)[];kind:ChartMark|'mixed';curve?:LineChartCurve;yTickMode?:LineChartProps['yTickMode']}){
   validateChartData(categories,series);
-  const labels={...defaults,...props.labels},format=props.formatValue??number,domain=getChartDomain(series),plot=usePlotSize(),[active,setActive]=React.useState<Inspection|null>(null);
+  const labels={...defaults,...props.labels},format=props.formatValue??number,domain=getChartDomain(series,yTickMode),plot=usePlotSize(),[active,setActive]=React.useState<Inspection|null>(null);
   const mark=(item:ChartSeries|ChartMarkSeries):ChartMark=>kind==='mixed'?('mark' in item?item.mark:undefined!):kind;
   if(series.some(item=>!['line','bar','area','dot'].includes(mark(item))))throw new TypeError('Unknown chart mark');
   const geometry=getCartesianGeometry(categories,series,domain,plot,curve,series.filter(item=>mark(item)==='bar'));

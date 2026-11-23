@@ -1,4 +1,5 @@
 import {test as base,expect,chromium} from '@playwright/test';
+import {createFixture} from "./in-memory-fixture.mjs";
 import {paint,roleColor} from './semantic-paint.mjs';
 import {chromiumLaunchOptions} from './chromium-launch-options.mjs';
 import {captureZoomViewport} from './zoom-capture.mjs';
@@ -197,4 +198,18 @@ for(const mode of ['light','dark','system'])test(`charts ${mode} genuine browser
     await plot(page,'line').press('Home');await expect(card(page,'line').locator('.xui-chart-inspection')).toHaveText('跨区域研发团队完整的中文采样日期与窗口名称 1 · 研发团队的实际采样与完整长中文系列名称: 60');await expect(plot(page,'line')).toHaveAttribute('data-motion','idle');await noOverflow(page);
     await card(page,'pie').getByRole('button',{name:'查看数据表格'}).click();await expect(card(page,'pie').getByRole('table')).toBeVisible();await info.attach(`charts-${mode}-real-zoom.png`,{body:await captureZoomViewport(page),contentType:'image/png'});await info.attach('zoom.json',{body:JSON.stringify({before,after:await page.evaluate(()=>({dpr:devicePixelRatio,width:innerWidth,font:getComputedStyle(document.documentElement).fontSize,cssZoom:getComputedStyle(document.documentElement).zoom,pinch:visualViewport.scale}))}),contentType:'application/json'});
   }finally{await context.close();}
+});
+
+test('整数纵轴的重合采样点仍可按时段逐系列读值',async({page})=>{
+ const fixture=createFixture("import {LineChart} from '@coffeehc/xui-react/chart';");
+ await fixture(page,`function App(){return <LineChart title="请求" yTickMode="integer"
+   categories={['早','午','晚'].map(id=>({id,label:id}))}
+   series={[{id:'calls',label:'调用',values:[0,1,2]},{id:'events',label:'事件',values:[2,1,0]}]}/>;}`);
+ await expect(page.locator('.xui-chart-y-axis .xui-chart-tick')).toHaveText(['0','1','2']);
+ await expect(page.locator('.xui-chart-grid')).toHaveCount(3);
+ const plot=page.locator('.xui-chart-plot'),value=page.locator('.xui-chart-inspection');
+ await plot.press('ArrowRight');
+ await expect(value).toHaveText('午 · 调用: 1');
+ await plot.press('ArrowDown');
+ await expect(value).toHaveText('午 · 事件: 1');
 });

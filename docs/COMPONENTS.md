@@ -1641,6 +1641,8 @@ NavigationMenu 未提供 item.icon 时，展开态继续使用完整名称，紧
 
 共同 props：title 必填；headingLevel/description/actions/footerMeta/footerActions/className/id复用Card；status为idle/loading/ready/refreshing/error，缺省ready；error为宿主批准的安全文字，onRetry只发重试意图；labels覆盖全部内置文字，formatValue只格式化显示。数据全受控，不提供loader、URL、周期、聚合或业务时区选项。就近读值与数据表开合仅是View内临时交互，不建立查询Controller；宿主已有Resource继续拥有请求/取消/迟到/刷新。
 
+计数折线图可设置 `yTickMode="integer"`。纵轴网格与标签使用同一组整数位置，低流量 0～2 显示 0、1、2，大范围自动增大步长。默认 `auto` 保留连续刻度，原始系列值和键盘读值保持原有精度。
+
 LineChartProps新增可选 `curve?: LineChartCurve`，React `/chart` 与根入口导出 `LineChartCurve = 'linear' | 'monotone' | 'step'`。默认linear保持直线；monotone对应D3 curveMonotoneX，横坐标按类别递增，平滑穿过真实采样点且相邻点之间不产生额外极值；step对应curveStep，在相邻横坐标中点跳变，不代表业务状态发生时刻。配置作用于同图所有系列，只改变连线路径，不改变原始值、采样点、轴、图例、颜色、键盘读值、数据表或请求。三种模式均在null处结束当前段；单独采样点仍保留点形，全缺失仍为空态。JS无效配置明确拒绝，不静默替换；BarChart/PieChart没有此配置。不接受D3工厂或任意字符串，内部D3类型不暴露。
 
 三类图共用 `animation?: boolean`，缺省true，false立即呈现；不向Card/DOM透传。所有图表的首次进入和数据更新统一使用 `--motion-duration-chart`（默认900ms），全部复用 `--motion-easing`，不另开时长/速度API。首次有效测量后，折线与曲线沿真实路径长度从起点绘制到终点，采样点在路径到达时显示；null分开的连续段按顺序绘制，空隙不产生连接线。原有实/虚/点线编码保持；单个孤立点没有可绘制线段，按所属位置显示。柱从真实0基线生长、饼顺时针展开；单正项保持circle并短暂放大半径。数据更新只过渡屏幕坐标/扇区边界，不把动画中间值当采样；图例、就近读值、百分比和数据表立即使用最新确认原值。指针/键盘开始读值时立即完成当前动画，让标记与读值一致。

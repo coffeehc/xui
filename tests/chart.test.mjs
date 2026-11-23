@@ -154,3 +154,17 @@ test('numeric-only Cartesian projections exactly retain D3 normalization and int
   assert.equal(geometry.y(value),scaleLinear([min,max],[237.25,0])(value));
  }
 });
+
+test('整数纵轴覆盖计数和负值，默认纵轴保留连续刻度',()=>{
+ const domain=(values,mode)=>getChartDomain([{...series[0],values}],mode);
+ assert.deepEqual(domain([0,1,2],'integer').ticks,[0,1,2]);
+ assert.deepEqual(domain([0,1,2]).ticks,[0,.5,1,1.5,2]);
+ assert.deepEqual(domain([0,0],'integer').ticks,[0,1]);
+ assert.deepEqual(domain([-.2,.4],'integer').ticks,[-1,0,1]);
+ for(const values of [[0,900000],[-Number.MAX_VALUE,Number.MAX_VALUE]]){
+   const {ticks}=domain(values,'integer');
+   assert.ok(ticks.every(Number.isInteger));
+   assert.equal(ticks.length,new Set(ticks).size);
+   assert.ok(ticks.length<=10);
+ }
+});
