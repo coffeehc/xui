@@ -61,6 +61,7 @@ export function TreeList({ label, items, selectedId, onSelect, expandedIds, onEx
   const prefix = React.useId();
   const rowId = (id: string) => prefix + '-item-' + encodeURIComponent(id);
   const [cursor, setCursor] = React.useState<string | null>(null);
+  const lastClickedRow = React.useRef<string | null>(null);
   const search = React.useRef({ text: '', at: 0 });
   const expanded = new Set(expandedIds);
   const { parents, visible, expandedUnloaded } = indexTree(items, expanded);
@@ -150,11 +151,16 @@ export function TreeList({ label, items, selectedId, onSelect, expandedIds, onEx
       return <div {...part('item')} key={node.id} id={id} role="treeitem" aria-labelledby={labelId}
         aria-busy={pending && node.loadState === 'loading' || undefined} aria-expanded={branch ? open : undefined} aria-selected={selectedId === node.id}>
         <div {...part('row')} className="xui-tree-row" data-active={active === node.id} onClick={event => {
+          const previousRow = lastClickedRow.current;
+          lastClickedRow.current = null;
           if (isRowAction(event)) return;
           root.current?.focus({preventScroll:true});
           setCursor(node.id);
           if (branch && (event.target as Element).closest('[data-tree-toggle]')) toggle(node);
-          else onSelect(node.id);
+          else {
+            lastClickedRow.current = node.id;
+            if (event.detail < 2 || previousRow !== node.id) onSelect(node.id);
+          }
         }} onDoubleClick={event => {
           if (!isRowAction(event) && !(event.target as Element).closest('[data-tree-toggle]')) onRowDoubleClick?.(node, event);
         }} onContextMenu={event => {

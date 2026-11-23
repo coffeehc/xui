@@ -418,7 +418,9 @@ runtime `/data-table` 的 getDataTableSelectionState(keys,value) 与 setDataTabl
 | 分栏手势生命周期 | 原有 value/onValueChange 与指针捕获 | 拖动实时提出比例；Escape/pointercancel/失去捕获可恢复本次手势仍拥有的起点。受控宿主可拒绝恢复。禁用、方向/边界变化、独立外部比例替换或退出会释放监听与捕获，不覆盖外部确认值；禁用把手退出 Tab。 |
 | 树与附件 | TreeList、Upload 的公开主题部件 | 树的 active 为键盘游标，selected 是宿主选择，expanded 是分支状态。Upload 部件共用原 data-slot 和 Controller，样式不启动请求或生成进度；文件无效状态与只读根可配置。 |
 
-TreeList 的未加载目录使用 `{expandable:true}` 并省略 `children`。初始展开、宿主程序展开和鼠标或键盘展开共用受控展开集合。未加载的空闲目录每次进入展开集合时调用一次 `onLoadChildren(node)`。宿主按 ID 去重、缓存、回填直接子节点，以 `loadState="loading" | "error"` 表示等待和可重试状态。等待和重试文案由 `loadingLabel/retryLabel` 提供。返回 `children:[]` 表示已加载的空目录。加载结果只更新节点，收起后的结果不会重新展开。单击选中沿用 `onSelect`，双击和右键分别通过 `onRowDoubleClick(node,event)`、`onRowContextMenu(node,event)` 接入，宿主可在右键回调中阻止浏览器菜单。`renderRowActions(node)` 渲染独立行末操作。
+TreeList 的未加载目录使用 `{expandable:true}` 并省略 `children`。初始展开、宿主程序展开和鼠标或键盘展开共用受控展开集合。未加载的空闲目录每次进入展开集合时调用一次 `onLoadChildren(node)`。宿主按 ID 去重、缓存、回填直接子节点，以 `loadState="loading" | "error"` 表示等待和可重试状态。等待和重试文案由 `loadingLabel/retryLabel` 提供。返回 `children:[]` 表示已加载的空目录。加载结果只更新节点，收起后的结果不会重新展开。
+
+单击立即调用一次 `onSelect`。双击同一行共选择一次、打开一次。打开操作和右键菜单分别通过 `onRowDoubleClick(node,event)`、`onRowContextMenu(node,event)` 接入，宿主可在右键回调中阻止浏览器菜单。`renderRowActions(node)` 渲染独立行末操作。
 
 主题部件总表与源码声明由文档守卫逐项比对，缺失、陈旧及重复部件均拒绝。部件状态元数据使用纯初始化，未使用主题编译器的普通 Button 消费不会保留整份注册表，正式独立消费者同时检查此边界。Calendar 的 day 另支持 endpoint/outside；TreeList 的 row 支持 active，item/row/toggle 支持 expanded，item/row/toggle/label 支持 selected。Upload 的 file 携带 invalid，root 携带 readOnly/disabled；Resizable.handle 携带 disabled/pressed。其余通用状态仅匹配实际携带相应事实的 DOM。
 

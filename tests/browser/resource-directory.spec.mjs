@@ -73,9 +73,10 @@ test('目录首次加载、失败重试、收起期间回填和独立行操作',
   await fixture(page,`function App(){
     const [node,setNode]=React.useState({id:'dir',label:'目录',expandable:true});
     const [expanded,setExpanded]=React.useState([]);
+    window.expansions??=[];
     window.update=patch=>setNode(previous=>({...previous,...patch}));
     window.events??=[];
-    return <TreeList label="文件树" items={[node]} expandedIds={expanded} onExpandedChange={setExpanded}
+    return <TreeList label="文件树" items={[node]} expandedIds={expanded} onExpandedChange={ids=>{window.expansions.push(ids);setExpanded(ids);}}
       selectedId={null} onSelect={id=>window.events.push('select '+id)}
       onLoadChildren={n=>{window.events.push('load '+n.id);window.update({loadState:'loading'});}}
       onRowDoubleClick={n=>window.events.push('open '+n.id)}
@@ -93,15 +94,21 @@ test('目录首次加载、失败重试、收起期间回填和独立行操作',
   await expect(dir).toHaveAttribute('aria-expanded','false');
   await dir.locator('[data-tree-toggle]').click();
   const file=tree.getByRole('treeitem',{name:'文件',exact:true});
+  await file.getByText('文件').click();
+  expect(await page.evaluate(()=>window.events.splice(0))).toEqual(['load dir','load dir','select file']);
   await file.getByText('文件').dblclick();
   await file.getByText('文件').click({button:'right'});
   await file.getByRole('button').press('Enter');
-  expect(await page.evaluate(()=>window.events)).toEqual(['load dir','load dir','select file','select file','open file','menu file','action file']);
+  await dir.getByText('目录',{exact:true}).click({button:'right'});
+  await dir.getByRole('button',{name:'操作',exact:true}).first().dblclick();
+  expect(await page.evaluate(()=>window.events)).toEqual(['select file','open file','menu file','action file','menu dir','action dir','action dir']);
+  expect(await page.evaluate(()=>window.expansions)).toEqual([['dir'],[],['dir']]);
   await page.evaluate(()=>window.update({children:[]}));
   await expect(dir).not.toHaveAttribute('aria-expanded',/.+/);
   await tree.press('ArrowRight');
   expect(await page.evaluate(()=>window.events.filter(e=>e==='load dir').length)).toBe(0);
 });
+
 test('受控展开在初始挂载和宿主展开时各通知一次', async ({page}) => {
   const fixture=createFixture("import {TreeList} from '@coffeehc/xui-react/tree-list';");
   await fixture(page,`function App(){
