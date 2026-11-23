@@ -1955,6 +1955,8 @@ RichTextView 是无 DOM 的只读 React 投影，默认支持文本格式、段�
 
 CodeEditor 使用 CodeMirror 6 的同一 EditorView/EditorState；value/onValueChange、ref、extensions、lineNumbers、lineWrapping、tabSize、indentOnTab 可配置。语言、补全和 lint 使用 CodeMirror 标准扩展，由宿主安装，不提供另一份 textarea 文档。默认 Tab 离开编辑器；显式 indentOnTab 时 Escape 恢复 Tab 导航，重新聚焦恢复缩进。外部替换保留合法选区，宿主拒绝时恢复确认值，不把外部恢复加入编辑历史。
 
+CodeEditor 默认使用限高布局。在有明确可用高度的面板中设置 `layout="fill"`，编辑视口占用标题、帮助、状态栏之外的剩余高度，长文在编辑区内滚动。普通受控输入仅同步文本，编辑选项与自定义扩展分别更新。宿主应复用扩展实例。
+
 两个编辑器接入 Field 的 label/help/error 与 aria 关联；支持 required、disabled/readOnly、name/form 的原生表单值。隐藏提交值来自宿主确认的 value；reset 由宿主更新 value，不替宿主清空数据。禁用不提交，只读可选择复制。损坏的富文档禁用编辑并给出安全错误，替换为有效 value 后恢复，不将异常详情呈现给用户。RichText 样式使用 critical.css + richtext.css；CodeEditor 使用 critical.css + lab.css。独立入口的 optional peer 见 [专项入口](PUBLIC_API.md#web-专项入口)，普通根入口、Button 与 lab 不导入这些引擎。
 
 ## Web Lab 专项

@@ -131,3 +131,45 @@ test('散点与蜡烛图的检查渲染可显式返回 null，不恢复默认内
  await charts(page,`window.inspections=[];const renderInspection=value=>{window.inspections.push(value);return null;};function App(){return <><ScatterChart title="散点" renderInspection={renderInspection} series={[{id:'s',label:'S',points:[{id:'a',x:0,y:0}]}]}/><CandlestickChart title="蜡烛" renderInspection={renderInspection} candles={[{id:'a',label:'A',x:0,open:1,high:2,low:0,close:1}]}/></>;}`);
  const plots=page.locator('svg.xui-chart-plot');await plots.nth(0).focus();await plots.nth(1).focus();await expect.poll(()=>page.evaluate(()=>window.inspections.length)).toBeGreaterThanOrEqual(2);for(const node of await page.locator('.xui-chart-inspection').all())await expect(node).toHaveText('');
 });
+
+test('CodeMirror 填满面板并在输入、中文组字和撤销时保持扩展',async({page,browserName})=>{
+ await page.setViewportSize({width:1280,height:850});
+ const fixture=createFixture("import {CodeEditor} from '@coffeehc/xui-react/code-editor';import {EditorView} from '@codemirror/view';");
+ await fixture(page,`const original=Array.from({length:100},(_,i)=>'行'+i).join('\\n');
+ const alternative=EditorView.lineWrapping;
+ const observer=EditorView.updateListener.of(update=>{window.reconfigs+=update.transactions.filter(t=>t.reconfigured).length;});
+ function App(){
+   const [value,setValue]=React.useState(original),[readOnly,setReadOnly]=React.useState(false),[layout,setLayout]=React.useState('fill');
+   const [extra,setExtra]=React.useState(false);window.changeExtensions=setExtra;
+   window.reconfigs??=0; window.changeMode=setReadOnly; window.changeLayout=setLayout;window.value=value;
+   return <div style={{height:699}}><CodeEditor layout={layout} label="文件" readOnly={readOnly} value={value} onValueChange={setValue} extensions={extra?[observer,alternative]:[observer]}/></div>;
+ }`);
+ const input=page.getByRole('textbox',{name:'文件'}),scroller=page.locator('.cm-scroller');
+ const fill=await scroller.boundingBox();
+ expect(fill.height).toBeGreaterThan(600);
+ expect(await scroller.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
+ const title=page.locator('.xui-code-editor label'),status=page.locator('[data-xui-code-editor-part="status"]').last();
+ const headerBox=await title.boundingBox(),statusBox=await status.boundingBox();
+ expect(headerBox.y+headerBox.height).toBeLessThanOrEqual(fill.y);
+ expect(statusBox.y).toBeGreaterThanOrEqual(fill.y+fill.height-1);
+ await scroller.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+ expect(await scroller.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+ expect(await title.boundingBox()).toEqual(headerBox);
+ expect(await status.boundingBox()).toEqual(statusBox);
+ await input.focus();
+ await input.press('ControlOrMeta+Home');
+ await page.keyboard.insertText('A');
+ await composeDraft(input,'中文');
+ await commitDraft(input,'中文',browserName);
+ await expect.poll(()=>page.evaluate(()=>window.value.startsWith('A中文'))).toBe(true);
+ await input.press('ControlOrMeta+z');
+ await expect.poll(()=>page.evaluate(()=>window.value.includes('中文'))).toBe(false);
+ expect(await page.evaluate(()=>window.reconfigs)).toBe(0);
+ await page.evaluate(()=>window.changeMode(true));
+ await expect(input).toHaveAttribute('contenteditable','false');
+ expect(await page.evaluate(()=>window.reconfigs)).toBe(1);
+ await page.evaluate(()=>window.changeExtensions(true));
+ await expect.poll(()=>page.evaluate(()=>window.reconfigs)).toBe(2);
+ await page.evaluate(()=>window.changeLayout('bounded'));
+ await expect.poll(async()=>(await scroller.boundingBox()).height).toBeLessThan(fill.height);
+});
