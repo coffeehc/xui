@@ -100,5 +100,39 @@ test('目录首次加载、失败重试、收起期间回填和独立行操作',
   await page.evaluate(()=>window.update({children:[]}));
   await expect(dir).not.toHaveAttribute('aria-expanded',/.+/);
   await tree.press('ArrowRight');
-  expect(await page.evaluate(()=>window.events.filter(e=>e==='load dir').length)).toBe(2);
+  expect(await page.evaluate(()=>window.events.filter(e=>e==='load dir').length)).toBe(0);
+});
+test('受控展开在初始挂载和宿主展开时各通知一次', async ({page}) => {
+  const fixture=createFixture("import {TreeList} from '@coffeehc/xui-react/tree-list';");
+  await fixture(page,`function App(){
+    const [expanded,setExpanded]=React.useState(['artifacts']);
+    const [states,setStates]=React.useState({});
+    window.patch=(id,patch)=>setStates(previous=>({...previous,[id]:{...previous[id],...patch}}));
+    window.expand=setExpanded;
+    window.loads??=[];
+    const items=['artifacts','src'].map(id=>({id,label:id,expandable:true,...states[id]}));
+    return <React.StrictMode><TreeList label="工作区" items={items} expandedIds={expanded}
+      onExpandedChange={setExpanded} selectedId={null} onSelect={()=>{}}
+      onLoadChildren={node=>window.loads.push(node.id)}/></React.StrictMode>;
+  }`);
+  const item=id=>page.getByRole('treeitem',{name:id,exact:true});
+  const loads=()=>page.evaluate(()=>window.loads);
+  await expect.poll(loads).toEqual(['artifacts']);
+  await page.getByRole('tree').press('ArrowRight');
+  await page.evaluate(()=>window.patch('artifacts',{}));
+  await page.evaluate(()=>window.expand(['artifacts','src']));
+  await expect.poll(loads).toEqual(['artifacts','src']);
+  await page.evaluate(()=>window.patch('artifacts',{loadState:'loading'}));
+  await expect(item('artifacts')).toHaveAttribute('aria-busy','true');
+  await page.evaluate(()=>window.expand(['src']));
+  await expect(item('artifacts')).toHaveAttribute('aria-expanded','false');
+  await page.evaluate(()=>window.expand(['src','artifacts']));
+  await expect(item('artifacts')).toHaveAttribute('aria-expanded','true');
+  await page.evaluate(()=>window.patch('artifacts',{loadState:'error'}));
+  await item('artifacts').getByRole('button',{name:'重试'}).click();
+  await expect.poll(loads).toEqual(['artifacts','src','artifacts']);
+  await page.evaluate(()=>window.patch('artifacts',{children:[]}));
+  await expect(item('artifacts')).not.toHaveAttribute('aria-expanded',/.+/);
+  await page.getByRole('tree').press('ArrowRight');
+  expect(await loads()).toEqual(['artifacts','src','artifacts']);
 });

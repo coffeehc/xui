@@ -37,6 +37,7 @@ function isRowAction(event: React.MouseEvent<HTMLDivElement>) {
 function indexTree(items: readonly TreeListNode[], expanded: Set<string>) {
   const parents = new Map<string, string | null>();
   const visible: TreeListNode[] = [];
+  const expandedUnloaded: TreeListNode[] = [];
   function visit(nodes: readonly TreeListNode[], parent: string | null, shown: boolean) {
     for (const node of nodes) {
       if (!node.id.trim() || !node.label.trim() || parents.has(node.id)) {
@@ -44,11 +45,12 @@ function indexTree(items: readonly TreeListNode[], expanded: Set<string>) {
       }
       parents.set(node.id, parent);
       if (shown) visible.push(node);
+      if (expanded.has(node.id) && node.expandable && node.children === undefined) expandedUnloaded.push(node);
       if (node.children) visit(node.children, node.id, shown && expanded.has(node.id));
     }
   }
   visit(items, null, true);
-  return { parents, visible };
+  return { parents, visible, expandedUnloaded };
 }
 
 export function TreeList({ label, items, selectedId, onSelect, expandedIds, onExpandedChange,
@@ -61,7 +63,22 @@ export function TreeList({ label, items, selectedId, onSelect, expandedIds, onEx
   const [cursor, setCursor] = React.useState<string | null>(null);
   const search = React.useRef({ text: '', at: 0 });
   const expanded = new Set(expandedIds);
-  const { parents, visible } = indexTree(items, expanded);
+  const { parents, visible, expandedUnloaded } = indexTree(items, expanded);
+  const notified = React.useRef(new Set<string>());
+  React.useEffect(() => {
+    const previous = notified.current;
+    // 每次连续展开只通知一次。宿主可能在后续渲染才回填加载状态。
+    const current = new Set<string>();
+    notified.current = current;
+    for (const node of expandedUnloaded) {
+      if (previous.has(node.id)) {
+        current.add(node.id);
+      } else if (onLoadChildren && (node.loadState ?? 'idle') === 'idle') {
+        current.add(node.id);
+        onLoadChildren(node);
+      }
+    }
+  }, [expandedUnloaded, onLoadChildren]);
   const visibleIds = new Set(visible.map(node => node.id));
   function nearestVisible(id: string | null) {
     while (id !== null && !visibleIds.has(id)) id = parents.get(id) ?? null;
@@ -82,7 +99,6 @@ export function TreeList({ label, items, selectedId, onSelect, expandedIds, onEx
     if (next.has(id)) next.delete(id);
     else next.add(id);
     onExpandedChange([...next]);
-    if (next.has(id) && node.children === undefined && node.loadState !== 'loading') onLoadChildren?.(node);
   }
   function handleKey(event: React.KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event);
