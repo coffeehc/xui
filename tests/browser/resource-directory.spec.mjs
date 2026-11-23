@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {createFixture} from "./in-memory-fixture.mjs";
 
 for (const width of [390,1280]) {
   test('在资源目录选择、折叠并查看负责人 ' + width, async ({page}) => {
@@ -65,4 +66,39 @@ test('RTL 树按方向展开，焦点停在同一棵树内', async ({page}) => {
   await tree.press('Home');
   await tree.press('Tab');
   await expect(page.getByRole('button',{name:'查看另外 2 位负责人'})).toBeFocused();
+});
+
+test('目录首次加载、失败重试、收起期间回填和独立行操作', async ({page}) => {
+  const fixture=createFixture("import {TreeList} from '@coffeehc/xui-react/tree-list';");
+  await fixture(page,`function App(){
+    const [node,setNode]=React.useState({id:'dir',label:'目录',expandable:true});
+    const [expanded,setExpanded]=React.useState([]);
+    window.update=patch=>setNode(previous=>({...previous,...patch}));
+    window.events??=[];
+    return <TreeList label="文件树" items={[node]} expandedIds={expanded} onExpandedChange={setExpanded}
+      selectedId={null} onSelect={id=>window.events.push('select '+id)}
+      onLoadChildren={n=>{window.events.push('load '+n.id);window.update({loadState:'loading'});}}
+      onRowDoubleClick={n=>window.events.push('open '+n.id)}
+      onRowContextMenu={(n,e)=>{e.preventDefault();window.events.push('menu '+n.id);}}
+      renderRowActions={n=><button onClick={()=>window.events.push('action '+n.id)}>操作</button>}/>;
+  }`);
+  const tree=page.getByRole('tree'),dir=tree.getByRole('treeitem',{name:'目录',exact:true});
+  await tree.press('ArrowRight');
+  await expect(dir).toHaveAttribute('aria-busy','true');
+  await tree.press('ArrowRight');
+  await page.evaluate(()=>window.update({loadState:'error'}));
+  await dir.getByRole('button',{name:'重试'}).click();
+  await tree.press('ArrowLeft');
+  await page.evaluate(()=>window.update({children:[{id:'file',label:'文件'}]}));
+  await expect(dir).toHaveAttribute('aria-expanded','false');
+  await dir.locator('[data-tree-toggle]').click();
+  const file=tree.getByRole('treeitem',{name:'文件',exact:true});
+  await file.getByText('文件').dblclick();
+  await file.getByText('文件').click({button:'right'});
+  await file.getByRole('button').press('Enter');
+  expect(await page.evaluate(()=>window.events)).toEqual(['load dir','load dir','select file','select file','open file','menu file','action file']);
+  await page.evaluate(()=>window.update({children:[]}));
+  await expect(dir).not.toHaveAttribute('aria-expanded',/.+/);
+  await tree.press('ArrowRight');
+  expect(await page.evaluate(()=>window.events.filter(e=>e==='load dir').length)).toBe(2);
 });

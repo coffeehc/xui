@@ -2,6 +2,7 @@
   .xui-tree-list {min-inline-size:0;}
   .xui-tree-list [role='group'] {padding-inline-start:var(--space-content-gap);}
   .xui-tree-row {display:flex;align-items:center;min-block-size:var(--control-height);padding-inline-end:var(--space-control-gap);overflow-wrap:anywhere;border-radius:var(--radius-sm);cursor:pointer;}
+  .xui-tree-actions {margin-inline-start:auto;}
   .xui-tree-row:hover {background:var(--interaction-hover);}
   .xui-tree-list [aria-selected='true']>.xui-tree-row {background:var(--interaction-selected);color:var(--interaction-selected-foreground);}
   .xui-tree-list:focus-visible .xui-tree-row[data-active='true'] {outline:var(--focus-width) solid var(--interaction-focus);outline-offset:calc(-1 * var(--focus-width));}
