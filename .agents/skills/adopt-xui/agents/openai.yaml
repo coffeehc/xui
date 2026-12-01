@@ -1,4 +1,4 @@
 interface:
   display_name: "接入与升级 xui / baseservice"
-  short_description: "按任务查组件、用法和示例，支持完整接入、定向升级与页面验收"
-  default_prompt: "使用 $adopt-xui，按任务查找组件与示例，按授权选择完整接入、定向升级、自查、设计或主题生成；定向任务只验受影响页面/slot与必要回归，StructuredLogExplorer走专项流程，公共缺口交给xui。"
+  short_description: "按用户任务选择交互与组件，查找公开用法、示例和验收项，支持接入与升级"
+  default_prompt: "使用 $adopt-xui，按项目采用版本的 xUI 设计规范判断当前页面的交互与组件，再查同版本的公开接口、示例和适用验收项。"
