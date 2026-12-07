@@ -146,6 +146,29 @@ export type ToastViewportState = {
 export type ToastViewportProps = PartProps<'div', ToastViewportState>&{controlSize?:ControlSize};
 function Viewport({ ref, controlSize, ...props }: ToastViewportProps) {
     const {controller, state, returnFocus} = useToastContext(), local = React.useRef<HTMLDivElement | null>(null), lease = React.useRef<ToastViewBinding | null>(null), focusWithin = React.useRef(false);
+    const hoverBridge = React.useRef<(() => void) | null>(null);
+    const stopHoverBridge = () => { const release = hoverBridge.current; hoverBridge.current = null; release?.(); };
+    const leaveHover = () => {
+        stopHoverBridge(); lease.current?.setPaused('hover', false);
+        if (!local.current?.contains(local.current.ownerDocument.activeElement)) lease.current?.setExpanded(false);
+    };
+    const containsPointer = (event: {clientX: number; clientY: number; pointerType: string}) => {
+        const node = local.current;
+        if (!node || event.pointerType === 'touch' || !node.querySelector('.xui-toast:not([inert]):not([data-starting-style])')) return false;
+        const rect = node.getBoundingClientRect();
+        return event.clientX >= rect.left && event.clientX < rect.right && event.clientY >= rect.top && event.clientY < rect.bottom;
+    };
+    const bridgeHover = (event: React.PointerEvent) => {
+        if (!containsPointer(event)) { leaveHover(); return; }
+        // Gaps target the page, but crossing them must not collapse older toasts.
+        // Retain the existing hover lease only until the pointer leaves this box.
+        stopHoverBridge();
+        const doc = local.current!.ownerDocument, win = doc.defaultView!;
+        const move = (next: PointerEvent) => { if (!containsPointer(next)) leaveHover(); };
+        doc.addEventListener('pointermove', move); win.addEventListener('blur', leaveHover);
+        hoverBridge.current = () => { doc.removeEventListener('pointermove', move); win.removeEventListener('blur', leaveHover); };
+    };
+    React.useLayoutEffect(() => { if (!state.toasts.length) leaveHover(); }, [controller, state.toasts.length]);
     React.useLayoutEffect(() => {
         const node = local.current;
         if (!node)
@@ -182,7 +205,7 @@ function Viewport({ ref, controlSize, ...props }: ToastViewportProps) {
             }
         };
         doc.addEventListener('keydown', hotkey);
-        return () => {const hadFocus = focusWithin.current, target = returnFocus.current; observer.disconnect(); win.removeEventListener('resize', presentation); doc.removeEventListener('keydown', hotkey); binding.release(); if(hadFocus)queueMicrotask(()=>{if(doc.activeElement===doc.body&&target?.isConnected)target.focus({preventScroll:true});}); if (lease.current === binding)
+        return () => {const hadFocus = focusWithin.current, target = returnFocus.current; stopHoverBridge(); observer.disconnect(); win.removeEventListener('resize', presentation); doc.removeEventListener('keydown', hotkey); binding.release(); if(hadFocus)queueMicrotask(()=>{if(doc.activeElement===doc.body&&target?.isConnected)target.focus({preventScroll:true});}); if (lease.current === binding)
             lease.current = null; };
     }, [controller, returnFocus]);
     React.useLayoutEffect(()=>{if(state.toasts.length||!focusWithin.current)return;const node=local.current,target=returnFocus.current;queueMicrotask(()=>{if((document.activeElement===document.body||document.activeElement===node)&&target?.isConnected)target.focus({preventScroll:true});});},[state.toasts.length,returnFocus]);
@@ -191,15 +214,14 @@ function Viewport({ ref, controlSize, ...props }: ToastViewportProps) {
         // Keep the permanent announcement region available while modal isolation
         // hides page content. Each Toast.Root supplies its own live priority.
         role: 'region', 'aria-label': 'Notifications', 'aria-live':'off', tabIndex: -1, 'data-expanded': state.expanded ? '' : undefined,
-        onPointerEnter: () => { lease.current?.setPaused('hover', true); lease.current?.setExpanded(true); },
-        onPointerLeave: () => { lease.current?.setPaused('hover', false); if (!local.current?.contains(document.activeElement))
-            lease.current?.setExpanded(false); },
+        onPointerEnter: () => { stopHoverBridge(); lease.current?.setPaused('hover', true); lease.current?.setExpanded(true); },
+        onPointerLeave: bridgeHover,
         onFocusCapture: (event: React.FocusEvent) => { focusWithin.current=true; if (event.relatedTarget instanceof HTMLElement && !local.current?.contains(event.relatedTarget))
             returnFocus.current = event.relatedTarget; lease.current?.setPaused('focus', true); lease.current?.setExpanded(true); },
         onBlurCapture: (event: React.FocusEvent) => { if (!local.current?.contains(event.relatedTarget as Node)) {
             if(event.relatedTarget!==null&&event.relatedTarget!==document.body)focusWithin.current=false;
             lease.current?.setPaused('focus', false);
-            if (!local.current?.matches(':hover'))
+            if (!local.current?.matches(':hover') && !hoverBridge.current)
                 lease.current?.setExpanded(false);
         } },
     });
@@ -263,7 +285,9 @@ function useToastSwipe(owner: Pick<Context, 'controller' | 'nodes' | 'returnFocu
         controller.close(id);
       } else setMovement({x: 0, y: 0, direction: undefined});
     },
-    onLostPointerCapture: cancel,
+    // Native touch first captures the hit child implicitly. Its loss bubbles
+    // when Root takes the capture; only losing Root's own capture cancels us.
+    onLostPointerCapture(event: React.PointerEvent) { if (event.target === event.currentTarget) cancel(); },
     onPointerCancel: cancel,
   }};
 }

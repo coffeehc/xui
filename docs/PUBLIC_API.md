@@ -1450,3 +1450,8 @@ React `/table` 的 TableActions 支持具名动作与按容器宽度收纳；`/a
 | `@coffeehc/xui-react/lab` <!-- public-entry: @coffeehc/xui-react/lab --> | 聚合 EmojiPicker、Comments/CommentThread/CommentComposer、Schedule、LogStream | CodeEditor 按独立入口导入，避免 lab 用户解析其引擎 | [协作诊断](../examples/foundations-v5-react/lab-workbench.tsx) |
 | `@coffeehc/xui-theme/richtext.css` <!-- public-entry: @coffeehc/xui-theme/richtext.css --> | 富文本可选样式，包含于 style/components，不在 critical 中 | [富文本](COMPONENTS.md#富文本与代码编辑专项) | [正文编辑](../examples/foundations-v5-react/writing-workbench.tsx) |
 | `@coffeehc/xui-theme/lab.css` <!-- public-entry: @coffeehc/xui-theme/lab.css --> | Lab/CodeEditor 可选样式，包含于 style/components，不在 critical 中 | [Lab](COMPONENTS.md#web-lab-专项) | [协作诊断](../examples/foundations-v5-react/lab-workbench.tsx) |
+
+
+### Toast 指针透传（5.0.1）
+
+无新增props/Controller/请求接口。正式主题的Toast viewport空白、间隙和不可见退出项默认透传指针，可见Root保留交互；Toast.View.viewportProps及高级parts保持兼容。规则与宿主边界见[Toast指针命中边界](COMPONENTS.md#toast-指针命中边界501)。

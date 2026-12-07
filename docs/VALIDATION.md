@@ -2,6 +2,18 @@
 
 > 证据可用性：本文件保留历次执行记录；标注“历史本地路径”的报告与截图未随 Git 提供，不是可点击或可由干净检出复核的证据。历史通过结论不等于本次复验；当前验证范围与限制见对应日期章节。仍有相对链接的文件继续由文档检查严格核验。
 
+## Toast 空白命中与退出阶段透传（5.0.1，2026-12-07）
+
+Argus报告固定5.0.0 / `88c2dc840ab0157c16b61cad20f5e0bce6dd5847` 的Toast viewport空白遮挡页头按钮。本轮基线为main `884741c`，已有6条未推送提交且tracked工作区干净，全部保留。只读比较上述固定源码，相关Toast命中样式一致；旧5.0.0独立正式消费者中，标准Toast.View与parts两个真实指针用例均按预期失败：elementFromPoint命中viewport而非后方按钮。旧消费者sourceGeneration为 `51317c9c71109b7eceaab9252447bc90a363ca93d33c45dee10e28b2f4e1c7eb`，不冒充Argus实际产品运行。
+
+公共floating.css使viewport空白透传、可见Root交互，starting/ending/inert项不命中。仅改CSS的扩大检查发现跨间隙时旧通知会收拢，故沿用既有View租约保持悬停，真正离开范围、窗口失焦、清空/替换/卸载时释放临时指针观察，不新增计时器/Controller。原生触摸检查另发现子节点隐式捕获交接的lostpointercapture冒泡会误取消滑动，现仅Root真正丢失捕获时取消；pointercancel行为保留。无API/业务/请求owner变化，viewportProps定位兼容。
+
+build、typecheck、32项定向Node测试通过。三个5.0.1 tarball独立消费者的169个公开ESM/CSS/types入口、React/ReactDOM19.2.8和Base UI1.7.0单实例及既有体积门禁通过，无源码alias或新依赖；critical+floating CSS gzip 24237/24256字节，预算未改。sourceGeneration为 `04b4a562e2a9afbf09dee0a311e07a11b2ae18af6f8cf537d59ebe821eec9d04`。
+
+最终Chromium **73/73通过，0失败/跳过/重试/flaky**：12项命中专项及既有Toast/布局回归，覆盖标准View/parts、公开定位、内边距/间隙/仍在DOM且inert/opacity=0的退出项、清空区域、真实后方按钮点击、可见关闭/动作、悬停与跨间隙访问、计时、F6/Escape/回焦、原生触摸从标题开始的滑动且不误触后方、滚动、light/dark/system、六套配色、390px、文字/阅读缩放与真实Chrome200%缩放。补充1737×1080定位1项，以及加强opacity=0断言后的同两项退出用例均通过。截图使用正式CSS；指针收据同时记录坐标、目标和前后点击计数。浏览器早期失败均保留归因：旧包确实遮挡；首轮新增用例有错误的非稳定退出项定位，已按条目内容修正；原生触摸和跨间隙问题已修复并重验。
+
+复现：`pnpm build`、`pnpm typecheck`、`node --test tests/toast-controller.test.mjs tests/contract.test.mjs tests/docs.test.mjs`、`pnpm test:consumer`；`pnpm exec playwright test tests/browser/toast-hit-test.spec.mjs tests/browser/toast.spec.mjs tests/browser/toast-layout.spec.mjs --workers=2 --retries=0`。正式归档的validation/evidence保存checks、逐用例结果、指针收据和浅深色/退出截图。未跑全仓套件、Firefox/WebKit、读屏器及Argus实际页面/后端；未修改消费项目，也不把本轮Toast验证当成对原有6条提交功能的复验。
+
 ## 5.0.0 本地定版（2026-11-17）
 
 theme、runtime、React 三包统一冻结为 5.0.0，Web 基础组件、主题部件、任务索引及 Charts/RichText/Lab 专项按[定版范围](RELEASE_5.0.0.md)收口。此前已验证的 5.0 功能已合入本地 main；本轮仅完成定版验证、输入法组合边界、开发验证清理和正式归档流程。按用户明确要求暂不推送，不发布 npm，也未执行本次 GitHub 远端 CI。

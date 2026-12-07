@@ -303,6 +303,7 @@ Icon/color参数从1.2.0提供；固定1.1.3消费方须先升级正式包再验
 | TOAST-004 | 通知焦点与播报 | 新增不抢焦点；F6/Tab/Escape与关闭后回焦；polite/assertive 按真实优先级，必要错误原位持续 | DOM语义、键盘与动作焦点；读屏器未测须单独注明 | [通知合同](DESIGN.md#通知队列与视图合同) |
 | TOAST-005 | 普通保存/复制等页面级临时通知 | 使用现有公共Toast及同一owner，不插入临时Alert/Card/横幅/提示行，不与页面块重复；完整页复制通知在模态打开期间仍可播报、无正文位移；持续错误/关键结果不只放Toast，控件原位反馈沿原合同，轮询不逐次报成功 | 每个触发点、Provider/Controller身份、持续状态入口和通知次数 | [反馈归属](DESIGN.md#反馈位置与保留时间) |
 | TOAST-006 | 连续触发通知并等待自动关闭/手动关闭 | 同视口同范围未变化内容的几何/节点/滚动/草稿与选区保持，焦点不无故转移，主动进入通知及关闭按公共合同回焦；不以大留白/固定反馈高度/裁切/隐藏正文掩盖跳动，必要内容增长单独归因 | 出现前/显示中/两种关闭后的bounding rect、DOM身份与交互记录；不能只给截图或CLS | [几何验收](DESIGN.md#反馈位置与保留时间) |
+| TOAST-007 | Toast默认及公开viewportProps定位 | viewport内边距、条目间隙、不可见退出项和清空区域不拦截页面按钮；可见卡片内关闭/操作仍执行，悬停暂停、触摸、滚动、F6/回焦保持 | elementFromPoint前后命中、真实指针点击、退出阶段、空白处计时、桌面/窄屏与放大 | [Toast命中边界](COMPONENTS.md#toast-指针命中边界501) |
 | CTRL-017 | 页面使用 Alert 或 ErrorState | 文案与 severity 来自真实业务结果；重试按钮只在真实可重试时出现，Alert 不吞掉表单错误关联 | HTTP/业务错误夹具、aria-describedby 与回调次数 | [COMPONENTS 局部失败反馈](COMPONENTS.md#局部失败反馈与离线边界) · [DESIGN 表单、搜索与反馈](DESIGN.md#表单搜索与反馈) |
 | CTRL-018 | 页面使用 PasswordInput 显隐按钮 | 显隐按钮保留正常 Tab 顺序及可访问名称/`aria-pressed`；不得使用 `tabIndex=-1` 或 `aria-hidden` 隐藏交互 | Tab 录像、DOM 属性与密码输入节点 identity | [COMPONENTS 密码输入](COMPONENTS.md#密码输入) |
 | CTRL-019 | DateTimePicker 使用 required 或清空 | 清空回调为 null；具名输入的 FormData 与浏览器 required validity 一致，不因 required 隐藏清空入口 | React 表单 FormData、validity 与回调计数 | [COMPONENTS 日期时间选择](COMPONENTS.md#日期时间选择) · [DESIGN 表单反馈](DESIGN.md#表单搜索与反馈) |

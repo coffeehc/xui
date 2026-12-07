@@ -121,7 +121,7 @@ components:
 
 采用 Overview、Colors、Typography、Layout、Elevation & Depth、Shapes、Components、Do's and Don'ts 八段及可选 YAML token 前言组织。此组织方式不要求安装组件库、外部服务、特定设计工具或格式 CLI。
 
-规范版本：5.0.0。主题、运行时和 React 包与本规范使用同一版本。升级按固定源码 SHA、sourceGeneration、公开合同变化与消费实例核对，已有产品分别记录验收结果。
+规范版本：5.0.1。主题、运行时和 React 包与本规范使用同一版本。升级按固定源码 SHA、sourceGeneration、公开合同变化与消费实例核对，已有产品分别记录验收结果。
 
 Tokenizer 用一个搜索输入管理一组稳定 ID。宿主拥有已选值和查询提交时机，候选列表、标签和移除操作沿用 Combobox 的键盘语义。样式可按公开部件和尺寸配置，见[多值筛选](FOUNDATIONS_V5.md#可搜索的多值筛选)。
 
@@ -2551,6 +2551,8 @@ Toast独立宽度使用toast-width=24rem（根16px时384px，扣除viewport焦�
 Icon、Title、Description、Actions、Action、Close均为公开parts；Close缺省为装饰×图形并保留可翻译aria-label，显式文字/render可继续使用。无负margin、绝对定位、固定正文高度或宿主私有CSS。长中文、无标题、URL/技术长串、RTL、浅深system、根字号/界面/真实浏览器200%均检查首行关闭可达、正文完整、空操作区零占位及独立焦点。默认5秒与暂停、回焦、clear/scopeKey和同一Controller合同不因排版改变。
 
 runtime ToastController 是集合、进入/关闭阶段、可见上限、超时与暂停原因的唯一 owner。React 只投影 DOM、测量手势、转发动画完成和实际焦点。无 View、隐藏文档、窗口失焦、悬停、焦点及正在手势期间暂停计时，恢复剩余时间；被可见上限隐藏的项暂停。仅更新文案保留剩余时间；显式 timeout 更新或同 id add 重新计算该项时限，-1 表示不自动关闭，省略或0采用配置默认（5秒）；旧动画和旧 Promise 不得修改新实例或复活关闭项。默认右滑关闭，纵向保留浏览器滚动；显式上下滑会接管对应触控手势。手势 CSS 位移是实时指针测量，不是设计尺寸默认值。
+
+5.0.1：Toast viewport 的内边距、条目间隙和空白区域不接收指针；仅可见、非 inert 的通知卡片接收指针。开始及退出阶段的不可见卡片也不阻挡下方页面；无通知时不留下透明遮挡。宿主通过公开 viewportProps 调整位置沿用相同规则。可见卡片的关闭、操作、悬停暂停、触摸手势、滚动与键盘焦点继续由既有 Controller/View 管理，不增加覆盖层或页面禁用状态。
 
 新增通知不抢焦点；F6 聚焦通知区域，Tab 进入动作，再次 F6 返回原位置，Escape/关闭把焦点移至其余可见通知或原位置。普通通知 polite，高优先级 assertive；关闭或不可见项退出交互。重要错误持续显示在所属内容区域，不能只放自动消失 Toast。借用 Controller 退出 View 时释放 DOM/暂停租约，不销毁宿主队列；默认实例真实退出时销毁。完整双模式、迁移差异和可执行验证分别见 COMPONENTS、PUBLIC_API 与 VALIDATION。
 

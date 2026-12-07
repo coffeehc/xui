@@ -1970,3 +1970,8 @@ Comments/CommentThread 复用 Comment 展示作者、正文、时间和反应。
 Schedule 以显式 ISO 民用日期提供 day/week/month 三种视图，复用 Calendar 的日期算术与月份边界；宿主持有 date/view/events。事件 startDate 包含，endDate 不含，省略 endDate 是单日。timeLabel 是宿主已按目标时区格式化的显示值。本实现不提供小时网格、拖拽排班、循环规则或跨时区时间分桶。只读仍可浏览日期，不执行事件动作；禁用锁定全部入口。
 
 LogStream 使用 VirtualList，height/rowHeight 是实际 CSS 像素测量，固定行高内容用省略显示，完整原始 message 仍在 DOM 文本/宿主记录中。默认保留最新 1000 条投影，可由 maxEntries 配置，省略条数明确显示。跟随只在实际底部或用户显式继续时前进；暂停后追加不跳到底，窗口移除旧条目时优先保持可见行身份。follow/onFollowChange 可由宿主控制，拒绝继续不会抢滚动。组件不建立网络连接、不缓存或持久化业务日志。样式使用 critical.css + lab.css + collections.css。
+
+
+### Toast 指针命中边界（5.0.1）
+
+正式主题默认让 viewport 的内边距、条目间隙、退出项所占区域及空队列区域透传指针；只有可见、非 inert 的 Toast.Root 接收命中。标准 Toast.View 和高级 parts 使用同一规则，公开 viewportProps 的定位不改变该边界。下方普通按钮在无可见通知覆盖的位置可点击；可见通知本身仍遮挡其实际卡片范围，并正常支持关闭、操作、悬停暂停、触摸及焦点。直接进入空白不启动悬停暂停；从可见卡片跨越间隙时保持已有悬停/展开，离开整个视口后释放，避免旧通知来不及点击就收拢。间隙始终透传实际点击；清空、替换和卸载释放临时指针观察。键盘仍可按F6进入通知，长列表仍从可见卡片滚动。原生触摸从标题等子节点开始时，隐式捕获交给Root所产生的子节点lostpointercapture不取消滑动；Root真正失去捕获或收到pointercancel时仍取消并释放暂停。不要给整个 viewport 加 pointer-events:auto 或把它作为透明页面遮罩；不需要消费者穿透私有DOM补CSS。
